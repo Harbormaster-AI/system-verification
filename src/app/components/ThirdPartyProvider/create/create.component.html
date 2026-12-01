@@ -1,0 +1,82 @@
+<div class="card">
+	<div class="card-header">
+		<h5 class="mb-0">{{ title }}</h5>
+	</div>
+
+	<div class="card-body">
+																																																																																																<mat-form-field appearance="outline">
+								<mat-label>name</mat-label>
+								<input matInput ngDefaultControl placeholder="name" name="thirdPartyProvider.name" [(ngModel)]="thirdPartyProvider.name">
+								<mat-hint></mat-hint>
+							</mat-form-field>
+																																										 				@if (thirdPartyProviderForm.controls['thirdPartyProvider.name'].invalid && (thirdPartyProviderForm.controls['thirdPartyProvider.name'].dirty || thirdPartyProviderForm.controls['thirdPartyProvider.name'].touched)) {
+					<div class="alert alert-danger">
+						@if (thirdPartyProviderForm.controls['thirdPartyProvider.name'].errors?.['required'])  {
+							<div>
+								thirdPartyProvider.name is required.
+							</div>
+						}
+					</div>
+				}
+					<p>
+																																																																																				<mat-form-field appearance="outline">
+								<mat-label>registrationId</mat-label>
+								<input matInput ngDefaultControl placeholder="registrationId" name="thirdPartyProvider.registrationId" [(ngModel)]="thirdPartyProvider.registrationId">
+								<mat-hint></mat-hint>
+							</mat-form-field>
+																																										 				@if (thirdPartyProviderForm.controls['thirdPartyProvider.registrationId'].invalid && (thirdPartyProviderForm.controls['thirdPartyProvider.registrationId'].dirty || thirdPartyProviderForm.controls['thirdPartyProvider.registrationId'].touched)) {
+					<div class="alert alert-danger">
+						@if (thirdPartyProviderForm.controls['thirdPartyProvider.registrationId'].errors?.['required'])  {
+							<div>
+								thirdPartyProvider.registrationId is required.
+							</div>
+						}
+					</div>
+				}
+					<p>
+																																																																																				<mat-form-field appearance="outline">
+								<mat-label>website</mat-label>
+								<input matInput ngDefaultControl placeholder="website" name="thirdPartyProvider.website" [(ngModel)]="thirdPartyProvider.website">
+								<mat-hint></mat-hint>
+							</mat-form-field>
+																																										 				@if (thirdPartyProviderForm.controls['thirdPartyProvider.website'].invalid && (thirdPartyProviderForm.controls['thirdPartyProvider.website'].dirty || thirdPartyProviderForm.controls['thirdPartyProvider.website'].touched)) {
+					<div class="alert alert-danger">
+						@if (thirdPartyProviderForm.controls['thirdPartyProvider.website'].errors?.['required'])  {
+							<div>
+								thirdPartyProvider.website is required.
+							</div>
+						}
+					</div>
+				}
+					<p>
+																																																								<mat-form-field appearance="outline">
+					<mat-label>Bank</mat-label>
+					<mat-select placeholder="Bank"  [(ngModel)]="bank">
+						@for (bank of banks; track bank.bankId) {
+							<mat-option name="thirdPartyProvider.Bank" ngDefaultControl
+							            [value]="bank.bankId">
+								{{bank.name}}
+							</mat-option>
+						}
+					</mat-select>
+				</mat-form-field>
+																	<p>
+																																																																							<mat-form-field appearance="outline">
+					<mat-label>Consents</mat-label>
+					<mat-select placeholder="Consents" multiple [(ngModel)]="consents">
+						@for (consent of consents; track consent.consentId) {
+							<mat-option name="thirdPartyProvider.Consents" ngDefaultControl
+							            [value]="consent.consentId">
+								{{consent.grantedOn}}
+							</mat-option>
+						}
+					</mat-select>
+				</mat-form-field>
+																	<p>
+																						 																							 																							 																										 																										 										<button
+				(click)="addThirdPartyProvider(thirdPartyProvider.name, thirdPartyProvider.registrationId, thirdPartyProvider.website, thirdPartyProvider.Bank, thirdPartyProvider.Consents)"
+							[disabled]="thirdPartyProviderForm.pristine || thirdPartyProviderForm.invalid"
+							class="btn btn-primary">add
+		</button>
+	</div> <!-- panel body -->
+</div> <!-- panel panel-primary -->
