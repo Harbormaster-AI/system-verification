@@ -1,0 +1,83 @@
+<div class="card">
+	<div class="card-header">
+		<h5 class="mb-0">{{ title }}</h5>
+	</div>
+
+	<div class="card-body">
+																	 																																																																															<mat-form-field appearance="outline">
+								<mat-label>documentNumber</mat-label>
+								<input matInput ngDefaultControl placeholder="documentNumber" name="identityDocument.documentNumber" [(ngModel)]="identityDocument.documentNumber">
+								<mat-hint></mat-hint>
+							</mat-form-field>
+																																										 				@if (identityDocumentForm.controls['identityDocument.documentNumber'].invalid && (identityDocumentForm.controls['identityDocument.documentNumber'].dirty || identityDocumentForm.controls['identityDocument.documentNumber'].touched)) {
+					<div class="alert alert-danger">
+						@if (identityDocumentForm.controls['identityDocument.documentNumber'].errors?.['required'])  {
+							<div>
+								identityDocument.documentNumber is required.
+							</div>
+						}
+					</div>
+				}
+					<p>
+					 																																																																															<mat-form-field appearance="outline">
+								<mat-label>issuingCountry</mat-label>
+								<input matInput ngDefaultControl placeholder="issuingCountry" name="identityDocument.issuingCountry" [(ngModel)]="identityDocument.issuingCountry">
+								<mat-hint></mat-hint>
+							</mat-form-field>
+																																										 				@if (identityDocumentForm.controls['identityDocument.issuingCountry'].invalid && (identityDocumentForm.controls['identityDocument.issuingCountry'].dirty || identityDocumentForm.controls['identityDocument.issuingCountry'].touched)) {
+					<div class="alert alert-danger">
+						@if (identityDocumentForm.controls['identityDocument.issuingCountry'].errors?.['required'])  {
+							<div>
+								identityDocument.issuingCountry is required.
+							</div>
+						}
+					</div>
+				}
+					<p>
+					 																																																																															<mat-form-field appearance="outline">
+								<mat-label>expirationDate</mat-label>
+								<input matInput ngDefaultControl [matDatepicker]="picker" placeholder="expirationDate" name="identityDocument.expirationDate" [(ngModel)]="identityDocument.expirationDate">
+								<mat-datepicker-toggle matSuffix [for]="picker"></mat-datepicker-toggle>
+								<mat-datepicker #picker></mat-datepicker>
+								<mat-hint></mat-hint>
+							</mat-form-field>
+																																																															 				@if (identityDocumentForm.controls['identityDocument.expirationDate'].invalid && (identityDocumentForm.controls['identityDocument.expirationDate'].dirty || identityDocumentForm.controls['identityDocument.expirationDate'].touched)) {
+					<div class="alert alert-danger">
+						@if (identityDocumentForm.controls['identityDocument.expirationDate'].errors?.['required'])  {
+							<div>
+								identityDocument.expirationDate is required.
+							</div>
+						}
+					</div>
+				}
+					<p>
+					 																																							 								 								<mat-form-field appearance="outline">
+					<mat-label>KycProfile</mat-label>
+					<mat-select placeholder="KycProfile"   [compareWith]="compareFn"  [(ngModel)]="identityDocument.kycProfile">
+						@for (kycProfile of kycProfiles; track kycProfile.kycProfileId) {
+							<mat-option name="identityDocument.kycProfile" ngDefaultControl
+							            [value]="kycProfile.kycProfileId">
+								{{kycProfile.profileId}}
+							</mat-option>
+						}
+					</mat-select>
+				</mat-form-field>
+																	<p>
+					 																																				<mat-form-field appearance="outline">
+						<mat-label>DocumentType</mat-label>
+						<mat-select placeholder="DocumentType" name="identityDocument.documentType" [(ngModel)]="identityDocument.documentType">
+							@for (IdentityDocumentType of IdentityDocumentTypes; track IdentityDocumentType) {
+								<mat-option ngDefaultControl [value]="IdentityDocumentType">
+									{{IdentityDocumentType}}
+								</mat-option>
+							}
+						</mat-select>
+					</mat-form-field>
+																																	<p>
+																 						 																	 						 																	 						 																				 						 																	 						 										<button
+				(click)="updateIdentityDocument(identityDocument.documentNumber, identityDocument.issuingCountry, identityDocument.expirationDate, identityDocument.KycProfile, identityDocument.DocumentType)"
+							[disabled]="identityDocumentForm.pristine || identityDocumentForm.invalid"
+							class="btn btn-primary">update
+		</button>
+	</div> <!-- panel body -->
+</div> <!-- panel panel-primary -->

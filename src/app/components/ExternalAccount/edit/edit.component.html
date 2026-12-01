@@ -1,0 +1,127 @@
+<div class="card">
+	<div class="card-header">
+		<h5 class="mb-0">{{ title }}</h5>
+	</div>
+
+	<div class="card-body">
+																	 																																																																															<mat-form-field appearance="outline">
+								<mat-label>name</mat-label>
+								<input matInput ngDefaultControl placeholder="name" name="externalAccount.name" [(ngModel)]="externalAccount.name">
+								<mat-hint></mat-hint>
+							</mat-form-field>
+																																										 				@if (externalAccountForm.controls['externalAccount.name'].invalid && (externalAccountForm.controls['externalAccount.name'].dirty || externalAccountForm.controls['externalAccount.name'].touched)) {
+					<div class="alert alert-danger">
+						@if (externalAccountForm.controls['externalAccount.name'].errors?.['required'])  {
+							<div>
+								externalAccount.name is required.
+							</div>
+						}
+					</div>
+				}
+					<p>
+					 																																																																															<mat-form-field appearance="outline">
+								<mat-label>iban</mat-label>
+								<input matInput ngDefaultControl placeholder="iban" name="externalAccount.iban" [(ngModel)]="externalAccount.iban">
+								<mat-hint></mat-hint>
+							</mat-form-field>
+																																										 				@if (externalAccountForm.controls['externalAccount.iban'].invalid && (externalAccountForm.controls['externalAccount.iban'].dirty || externalAccountForm.controls['externalAccount.iban'].touched)) {
+					<div class="alert alert-danger">
+						@if (externalAccountForm.controls['externalAccount.iban'].errors?.['required'])  {
+							<div>
+								externalAccount.iban is required.
+							</div>
+						}
+					</div>
+				}
+					<p>
+					 																																																																															<mat-form-field appearance="outline">
+								<mat-label>accountNumber</mat-label>
+								<input matInput ngDefaultControl placeholder="accountNumber" name="externalAccount.accountNumber" [(ngModel)]="externalAccount.accountNumber">
+								<mat-hint></mat-hint>
+							</mat-form-field>
+																																										 				@if (externalAccountForm.controls['externalAccount.accountNumber'].invalid && (externalAccountForm.controls['externalAccount.accountNumber'].dirty || externalAccountForm.controls['externalAccount.accountNumber'].touched)) {
+					<div class="alert alert-danger">
+						@if (externalAccountForm.controls['externalAccount.accountNumber'].errors?.['required'])  {
+							<div>
+								externalAccount.accountNumber is required.
+							</div>
+						}
+					</div>
+				}
+					<p>
+					 																																																																															<mat-form-field appearance="outline">
+								<mat-label>bic</mat-label>
+								<input matInput ngDefaultControl placeholder="bic" name="externalAccount.bic" [(ngModel)]="externalAccount.bic">
+								<mat-hint></mat-hint>
+							</mat-form-field>
+																																										 				@if (externalAccountForm.controls['externalAccount.bic'].invalid && (externalAccountForm.controls['externalAccount.bic'].dirty || externalAccountForm.controls['externalAccount.bic'].touched)) {
+					<div class="alert alert-danger">
+						@if (externalAccountForm.controls['externalAccount.bic'].errors?.['required'])  {
+							<div>
+								externalAccount.bic is required.
+							</div>
+						}
+					</div>
+				}
+					<p>
+					 																																																																															<mat-form-field appearance="outline">
+								<mat-label>bankName</mat-label>
+								<input matInput ngDefaultControl placeholder="bankName" name="externalAccount.bankName" [(ngModel)]="externalAccount.bankName">
+								<mat-hint></mat-hint>
+							</mat-form-field>
+																																										 				@if (externalAccountForm.controls['externalAccount.bankName'].invalid && (externalAccountForm.controls['externalAccount.bankName'].dirty || externalAccountForm.controls['externalAccount.bankName'].touched)) {
+					<div class="alert alert-danger">
+						@if (externalAccountForm.controls['externalAccount.bankName'].errors?.['required'])  {
+							<div>
+								externalAccount.bankName is required.
+							</div>
+						}
+					</div>
+				}
+					<p>
+					 																																																																															<mat-form-field appearance="outline">
+								<mat-label>country</mat-label>
+								<input matInput ngDefaultControl placeholder="country" name="externalAccount.country" [(ngModel)]="externalAccount.country">
+								<mat-hint></mat-hint>
+							</mat-form-field>
+																																										 				@if (externalAccountForm.controls['externalAccount.country'].invalid && (externalAccountForm.controls['externalAccount.country'].dirty || externalAccountForm.controls['externalAccount.country'].touched)) {
+					<div class="alert alert-danger">
+						@if (externalAccountForm.controls['externalAccount.country'].errors?.['required'])  {
+							<div>
+								externalAccount.country is required.
+							</div>
+						}
+					</div>
+				}
+					<p>
+					 																																							 								 								<mat-form-field appearance="outline">
+					<mat-label>Customer</mat-label>
+					<mat-select placeholder="Customer"   [compareWith]="compareFn"  [(ngModel)]="externalAccount.customer">
+						@for (customer of customers; track customer.customerId) {
+							<mat-option name="externalAccount.customer" ngDefaultControl
+							            [value]="customer.customerId">
+								{{customer.firstName}}
+							</mat-option>
+						}
+					</mat-select>
+				</mat-form-field>
+																	<p>
+					 																																																						 								 								<mat-form-field appearance="outline">
+					<mat-label>Transactions</mat-label>
+					<mat-select placeholder="Transactions" multiple  [compareWith]="compareFn"  [(ngModel)]="externalAccount.transactions">
+						@for (transaction of transactions; track transaction.transactionId) {
+							<mat-option name="externalAccount.transactions" ngDefaultControl
+							            [value]="transaction.transactionId">
+								{{transaction.bookingDate}}
+							</mat-option>
+						}
+					</mat-select>
+				</mat-form-field>
+																	<p>
+																 						 																	 						 																	 						 																	 						 																	 						 																	 						 																				 						 																				 						 										<button
+				(click)="updateExternalAccount(externalAccount.name, externalAccount.iban, externalAccount.accountNumber, externalAccount.bic, externalAccount.bankName, externalAccount.country, externalAccount.Customer, externalAccount.Transactions)"
+							[disabled]="externalAccountForm.pristine || externalAccountForm.invalid"
+							class="btn btn-primary">update
+		</button>
+	</div> <!-- panel body -->
+</div> <!-- panel panel-primary -->

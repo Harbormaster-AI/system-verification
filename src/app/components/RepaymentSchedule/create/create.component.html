@@ -1,0 +1,121 @@
+<div class="card">
+	<div class="card-header">
+		<h5 class="mb-0">{{ title }}</h5>
+	</div>
+
+	<div class="card-body">
+																																																																																																<input matInput placeholder="installmentNumber" name="repaymentSchedule.installmentNumber" [(ngModel)]="repaymentSchedule.installmentNumber">
+																																																															 				@if (repaymentScheduleForm.controls['repaymentSchedule.installmentNumber'].invalid && (repaymentScheduleForm.controls['repaymentSchedule.installmentNumber'].dirty || repaymentScheduleForm.controls['repaymentSchedule.installmentNumber'].touched)) {
+					<div class="alert alert-danger">
+						@if (repaymentScheduleForm.controls['repaymentSchedule.installmentNumber'].errors?.['required'])  {
+							<div>
+								repaymentSchedule.installmentNumber is required.
+							</div>
+						}
+					</div>
+				}
+					<p>
+																																																																																				<mat-form-field appearance="outline">
+								<mat-label>dueDate</mat-label>
+								<input matInput ngDefaultControl [matDatepicker]="picker" placeholder="dueDate" name="repaymentSchedule.dueDate" [(ngModel)]="repaymentSchedule.dueDate">
+								<mat-datepicker-toggle matSuffix [for]="picker"></mat-datepicker-toggle>
+								<mat-datepicker #picker></mat-datepicker>
+								<mat-hint></mat-hint>
+							</mat-form-field>
+																																																															 				@if (repaymentScheduleForm.controls['repaymentSchedule.dueDate'].invalid && (repaymentScheduleForm.controls['repaymentSchedule.dueDate'].dirty || repaymentScheduleForm.controls['repaymentSchedule.dueDate'].touched)) {
+					<div class="alert alert-danger">
+						@if (repaymentScheduleForm.controls['repaymentSchedule.dueDate'].errors?.['required'])  {
+							<div>
+								repaymentSchedule.dueDate is required.
+							</div>
+						}
+					</div>
+				}
+					<p>
+																																																																																				<mat-form-field appearance="outline">
+								<mat-label>principalDue</mat-label>
+								<input matInput ngDefaultControl placeholder="principalDue" name="repaymentSchedule.principalDue" [(ngModel)]="repaymentSchedule.principalDue">
+								<mat-hint></mat-hint>
+							</mat-form-field>
+																																										 				@if (repaymentScheduleForm.controls['repaymentSchedule.principalDue'].invalid && (repaymentScheduleForm.controls['repaymentSchedule.principalDue'].dirty || repaymentScheduleForm.controls['repaymentSchedule.principalDue'].touched)) {
+					<div class="alert alert-danger">
+						@if (repaymentScheduleForm.controls['repaymentSchedule.principalDue'].errors?.['required'])  {
+							<div>
+								repaymentSchedule.principalDue is required.
+							</div>
+						}
+					</div>
+				}
+					<p>
+																																																																																				<mat-form-field appearance="outline">
+								<mat-label>interestDue</mat-label>
+								<input matInput ngDefaultControl placeholder="interestDue" name="repaymentSchedule.interestDue" [(ngModel)]="repaymentSchedule.interestDue">
+								<mat-hint></mat-hint>
+							</mat-form-field>
+																																										 				@if (repaymentScheduleForm.controls['repaymentSchedule.interestDue'].invalid && (repaymentScheduleForm.controls['repaymentSchedule.interestDue'].dirty || repaymentScheduleForm.controls['repaymentSchedule.interestDue'].touched)) {
+					<div class="alert alert-danger">
+						@if (repaymentScheduleForm.controls['repaymentSchedule.interestDue'].errors?.['required'])  {
+							<div>
+								repaymentSchedule.interestDue is required.
+							</div>
+						}
+					</div>
+				}
+					<p>
+																																																																																				<mat-form-field appearance="outline">
+								<mat-label>totalDue</mat-label>
+								<input matInput ngDefaultControl placeholder="totalDue" name="repaymentSchedule.totalDue" [(ngModel)]="repaymentSchedule.totalDue">
+								<mat-hint></mat-hint>
+							</mat-form-field>
+																																										 				@if (repaymentScheduleForm.controls['repaymentSchedule.totalDue'].invalid && (repaymentScheduleForm.controls['repaymentSchedule.totalDue'].dirty || repaymentScheduleForm.controls['repaymentSchedule.totalDue'].touched)) {
+					<div class="alert alert-danger">
+						@if (repaymentScheduleForm.controls['repaymentSchedule.totalDue'].errors?.['required'])  {
+							<div>
+								repaymentSchedule.totalDue is required.
+							</div>
+						}
+					</div>
+				}
+					<p>
+																																																								<mat-form-field appearance="outline">
+					<mat-label>LoanAccount</mat-label>
+					<mat-select placeholder="LoanAccount"  [(ngModel)]="repaymentSchedule.loanAccount">
+						@for (loanAccount of loanAccounts; track loanAccount.loanAccountId) {
+							<mat-option name="repaymentSchedule.loanAccount" ngDefaultControl
+							            [value]="loanAccount.loanAccountId">
+								{{loanAccount.loanNumber}}
+							</mat-option>
+						}
+					</mat-select>
+				</mat-form-field>
+																	<p>
+																																																								<mat-form-field appearance="outline">
+					<mat-label>Payment</mat-label>
+					<mat-select placeholder="Payment"  [(ngModel)]="repaymentSchedule.payment">
+						@for (loanPayment of loanPayments; track loanPayment.loanPaymentId) {
+							<mat-option name="repaymentSchedule.payment" ngDefaultControl
+							            [value]="loanPayment.loanPaymentId">
+								{{loanPayment.paymentReference}}
+							</mat-option>
+						}
+					</mat-select>
+				</mat-form-field>
+																	<p>
+																																									<mat-form-field appearance="outline">
+						<mat-label>Status</mat-label>
+						<mat-select placeholder="Status" name="repaymentSchedule.status" [(ngModel)]="repaymentSchedule.status">
+							@for (InstallmentStatus of InstallmentStatuss; track InstallmentStatus) {
+								<mat-option ngDefaultControl [value]="InstallmentStatus">
+									{{InstallmentStatus}}
+								</mat-option>
+							}
+						</mat-select>
+					</mat-form-field>
+																																	<p>
+																						 																							 																							 																							 																							 																										 																										 																							 										<button
+				(click)="addRepaymentSchedule(repaymentSchedule.installmentNumber, repaymentSchedule.dueDate, repaymentSchedule.principalDue, repaymentSchedule.interestDue, repaymentSchedule.totalDue, repaymentSchedule.LoanAccount, repaymentSchedule.Payment, repaymentSchedule.Status)"
+							[disabled]="repaymentScheduleForm.pristine || repaymentScheduleForm.invalid"
+							class="btn btn-primary">add
+		</button>
+	</div> <!-- panel body -->
+</div> <!-- panel panel-primary -->

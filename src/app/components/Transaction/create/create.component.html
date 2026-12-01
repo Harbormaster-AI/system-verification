@@ -1,0 +1,193 @@
+<div class="card">
+	<div class="card-header">
+		<h5 class="mb-0">{{ title }}</h5>
+	</div>
+
+	<div class="card-body">
+																																																																																																<mat-form-field appearance="outline">
+								<mat-label>bookingDate</mat-label>
+								<input matInput ngDefaultControl [matDatepicker]="picker" placeholder="bookingDate" name="transaction.bookingDate" [(ngModel)]="transaction.bookingDate">
+								<mat-datepicker-toggle matSuffix [for]="picker"></mat-datepicker-toggle>
+								<mat-datepicker #picker></mat-datepicker>
+								<mat-hint></mat-hint>
+							</mat-form-field>
+																																																															 				@if (transactionForm.controls['transaction.bookingDate'].invalid && (transactionForm.controls['transaction.bookingDate'].dirty || transactionForm.controls['transaction.bookingDate'].touched)) {
+					<div class="alert alert-danger">
+						@if (transactionForm.controls['transaction.bookingDate'].errors?.['required'])  {
+							<div>
+								transaction.bookingDate is required.
+							</div>
+						}
+					</div>
+				}
+					<p>
+																																																																																				<mat-form-field appearance="outline">
+								<mat-label>valueDate</mat-label>
+								<input matInput ngDefaultControl [matDatepicker]="picker" placeholder="valueDate" name="transaction.valueDate" [(ngModel)]="transaction.valueDate">
+								<mat-datepicker-toggle matSuffix [for]="picker"></mat-datepicker-toggle>
+								<mat-datepicker #picker></mat-datepicker>
+								<mat-hint></mat-hint>
+							</mat-form-field>
+																																																															 				@if (transactionForm.controls['transaction.valueDate'].invalid && (transactionForm.controls['transaction.valueDate'].dirty || transactionForm.controls['transaction.valueDate'].touched)) {
+					<div class="alert alert-danger">
+						@if (transactionForm.controls['transaction.valueDate'].errors?.['required'])  {
+							<div>
+								transaction.valueDate is required.
+							</div>
+						}
+					</div>
+				}
+					<p>
+																																																																																				<mat-form-field appearance="outline">
+								<mat-label>amount</mat-label>
+								<input matInput ngDefaultControl placeholder="amount" name="transaction.amount" [(ngModel)]="transaction.amount">
+								<mat-hint></mat-hint>
+							</mat-form-field>
+																																										 				@if (transactionForm.controls['transaction.amount'].invalid && (transactionForm.controls['transaction.amount'].dirty || transactionForm.controls['transaction.amount'].touched)) {
+					<div class="alert alert-danger">
+						@if (transactionForm.controls['transaction.amount'].errors?.['required'])  {
+							<div>
+								transaction.amount is required.
+							</div>
+						}
+					</div>
+				}
+					<p>
+																																																																																				<mat-form-field appearance="outline">
+								<mat-label>description</mat-label>
+								<input matInput ngDefaultControl placeholder="description" name="transaction.description" [(ngModel)]="transaction.description">
+								<mat-hint></mat-hint>
+							</mat-form-field>
+																																										 				@if (transactionForm.controls['transaction.description'].invalid && (transactionForm.controls['transaction.description'].dirty || transactionForm.controls['transaction.description'].touched)) {
+					<div class="alert alert-danger">
+						@if (transactionForm.controls['transaction.description'].errors?.['required'])  {
+							<div>
+								transaction.description is required.
+							</div>
+						}
+					</div>
+				}
+					<p>
+																																																								<mat-form-field appearance="outline">
+					<mat-label>Account</mat-label>
+					<mat-select placeholder="Account"  [(ngModel)]="transaction.account">
+						@for (account of accounts; track account.accountId) {
+							<mat-option name="transaction.account" ngDefaultControl
+							            [value]="account.accountId">
+								{{account.accountName}}
+							</mat-option>
+						}
+					</mat-select>
+				</mat-form-field>
+																	<p>
+																																																								<mat-form-field appearance="outline">
+					<mat-label>ExternalCounterparty</mat-label>
+					<mat-select placeholder="ExternalCounterparty"  [(ngModel)]="transaction.externalCounterparty">
+						@for (externalAccount of externalAccounts; track externalAccount.externalAccountId) {
+							<mat-option name="transaction.externalCounterparty" ngDefaultControl
+							            [value]="externalAccount.externalAccountId">
+								{{externalAccount.name}}
+							</mat-option>
+						}
+					</mat-select>
+				</mat-form-field>
+																	<p>
+																																																								<mat-form-field appearance="outline">
+					<mat-label>PaymentCard</mat-label>
+					<mat-select placeholder="PaymentCard"  [(ngModel)]="transaction.paymentCard">
+						@for (paymentCard of paymentCards; track paymentCard.paymentCardId) {
+							<mat-option name="transaction.paymentCard" ngDefaultControl
+							            [value]="paymentCard.paymentCardId">
+								{{paymentCard.embossedName}}
+							</mat-option>
+						}
+					</mat-select>
+				</mat-form-field>
+																	<p>
+																																																								<mat-form-field appearance="outline">
+					<mat-label>FundsTransfer</mat-label>
+					<mat-select placeholder="FundsTransfer"  [(ngModel)]="transaction.fundsTransfer">
+						@for (fundsTransfer of fundsTransfers; track fundsTransfer.fundsTransferId) {
+							<mat-option name="transaction.fundsTransfer" ngDefaultControl
+							            [value]="fundsTransfer.fundsTransferId">
+								{{fundsTransfer.transferReference}}
+							</mat-option>
+						}
+					</mat-select>
+				</mat-form-field>
+																	<p>
+																																																								<mat-form-field appearance="outline">
+					<mat-label>FxTrade</mat-label>
+					<mat-select placeholder="FxTrade"  [(ngModel)]="transaction.fxTrade">
+						@for (fXTrade of fXTrades; track fXTrade.fXTradeId) {
+							<mat-option name="transaction.fxTrade" ngDefaultControl
+							            [value]="fXTrade.fXTradeId">
+								{{fXTrade.tradeReference}}
+							</mat-option>
+						}
+					</mat-select>
+				</mat-form-field>
+																	<p>
+																																																								<mat-form-field appearance="outline">
+					<mat-label>Dispute</mat-label>
+					<mat-select placeholder="Dispute"  [(ngModel)]="transaction.dispute">
+						@for (dispute of disputes; track dispute.disputeId) {
+							<mat-option name="transaction.dispute" ngDefaultControl
+							            [value]="dispute.disputeId">
+								{{dispute.disputeReference}}
+							</mat-option>
+						}
+					</mat-select>
+				</mat-form-field>
+																	<p>
+																																									<mat-form-field appearance="outline">
+						<mat-label>Direction</mat-label>
+						<mat-select placeholder="Direction" name="transaction.direction" [(ngModel)]="transaction.direction">
+							@for (TransactionDirection of TransactionDirections; track TransactionDirection) {
+								<mat-option ngDefaultControl [value]="TransactionDirection">
+									{{TransactionDirection}}
+								</mat-option>
+							}
+						</mat-select>
+					</mat-form-field>
+																																	<p>
+																																									<mat-form-field appearance="outline">
+						<mat-label>TransactionType</mat-label>
+						<mat-select placeholder="TransactionType" name="transaction.transactionType" [(ngModel)]="transaction.transactionType">
+							@for (TransactionType of TransactionTypes; track TransactionType) {
+								<mat-option ngDefaultControl [value]="TransactionType">
+									{{TransactionType}}
+								</mat-option>
+							}
+						</mat-select>
+					</mat-form-field>
+																																	<p>
+																																									<mat-form-field appearance="outline">
+						<mat-label>Status</mat-label>
+						<mat-select placeholder="Status" name="transaction.status" [(ngModel)]="transaction.status">
+							@for (TransactionStatus of TransactionStatuss; track TransactionStatus) {
+								<mat-option ngDefaultControl [value]="TransactionStatus">
+									{{TransactionStatus}}
+								</mat-option>
+							}
+						</mat-select>
+					</mat-form-field>
+																																	<p>
+																																									<mat-form-field appearance="outline">
+						<mat-label>Channel</mat-label>
+						<mat-select placeholder="Channel" name="transaction.channel" [(ngModel)]="transaction.channel">
+							@for (ChannelType of ChannelTypes; track ChannelType) {
+								<mat-option ngDefaultControl [value]="ChannelType">
+									{{ChannelType}}
+								</mat-option>
+							}
+						</mat-select>
+					</mat-form-field>
+																																	<p>
+																						 																							 																							 																							 																										 																										 																										 																										 																										 																										 																							 																							 																							 																							 										<button
+				(click)="addTransaction(transaction.bookingDate, transaction.valueDate, transaction.amount, transaction.description, transaction.Account, transaction.ExternalCounterparty, transaction.PaymentCard, transaction.FundsTransfer, transaction.FxTrade, transaction.Dispute, transaction.Direction, transaction.TransactionType, transaction.Status, transaction.Channel)"
+							[disabled]="transactionForm.pristine || transactionForm.invalid"
+							class="btn btn-primary">add
+		</button>
+	</div> <!-- panel body -->
+</div> <!-- panel panel-primary -->

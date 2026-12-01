@@ -1,0 +1,146 @@
+<div class="card">
+	<div class="card-header">
+		<h5 class="mb-0">{{ title }}</h5>
+	</div>
+
+	<div class="card-body">
+																																																																																																<mat-form-field appearance="outline">
+								<mat-label>cardNumber</mat-label>
+								<input matInput ngDefaultControl placeholder="cardNumber" name="paymentCard.cardNumber" [(ngModel)]="paymentCard.cardNumber">
+								<mat-hint></mat-hint>
+							</mat-form-field>
+																																										 				@if (paymentCardForm.controls['paymentCard.cardNumber'].invalid && (paymentCardForm.controls['paymentCard.cardNumber'].dirty || paymentCardForm.controls['paymentCard.cardNumber'].touched)) {
+					<div class="alert alert-danger">
+						@if (paymentCardForm.controls['paymentCard.cardNumber'].errors?.['required'])  {
+							<div>
+								paymentCard.cardNumber is required.
+							</div>
+						}
+					</div>
+				}
+					<p>
+																																																																																				<mat-form-field appearance="outline">
+								<mat-label>embossedName</mat-label>
+								<input matInput ngDefaultControl placeholder="embossedName" name="paymentCard.embossedName" [(ngModel)]="paymentCard.embossedName">
+								<mat-hint></mat-hint>
+							</mat-form-field>
+																																										 				@if (paymentCardForm.controls['paymentCard.embossedName'].invalid && (paymentCardForm.controls['paymentCard.embossedName'].dirty || paymentCardForm.controls['paymentCard.embossedName'].touched)) {
+					<div class="alert alert-danger">
+						@if (paymentCardForm.controls['paymentCard.embossedName'].errors?.['required'])  {
+							<div>
+								paymentCard.embossedName is required.
+							</div>
+						}
+					</div>
+				}
+					<p>
+																																																																																				<input matInput placeholder="expiryMonth" name="paymentCard.expiryMonth" [(ngModel)]="paymentCard.expiryMonth">
+																																																															 				@if (paymentCardForm.controls['paymentCard.expiryMonth'].invalid && (paymentCardForm.controls['paymentCard.expiryMonth'].dirty || paymentCardForm.controls['paymentCard.expiryMonth'].touched)) {
+					<div class="alert alert-danger">
+						@if (paymentCardForm.controls['paymentCard.expiryMonth'].errors?.['required'])  {
+							<div>
+								paymentCard.expiryMonth is required.
+							</div>
+						}
+					</div>
+				}
+					<p>
+																																																																																				<input matInput placeholder="expiryYear" name="paymentCard.expiryYear" [(ngModel)]="paymentCard.expiryYear">
+																																																															 				@if (paymentCardForm.controls['paymentCard.expiryYear'].invalid && (paymentCardForm.controls['paymentCard.expiryYear'].dirty || paymentCardForm.controls['paymentCard.expiryYear'].touched)) {
+					<div class="alert alert-danger">
+						@if (paymentCardForm.controls['paymentCard.expiryYear'].errors?.['required'])  {
+							<div>
+								paymentCard.expiryYear is required.
+							</div>
+						}
+					</div>
+				}
+					<p>
+																																																								<mat-form-field appearance="outline">
+					<mat-label>Bank</mat-label>
+					<mat-select placeholder="Bank"  [(ngModel)]="paymentCard.bank">
+						@for (bank of banks; track bank.bankId) {
+							<mat-option name="paymentCard.bank" ngDefaultControl
+							            [value]="bank.bankId">
+								{{bank.name}}
+							</mat-option>
+						}
+					</mat-select>
+				</mat-form-field>
+																	<p>
+																																																								<mat-form-field appearance="outline">
+					<mat-label>Account</mat-label>
+					<mat-select placeholder="Account"  [(ngModel)]="paymentCard.account">
+						@for (account of accounts; track account.accountId) {
+							<mat-option name="paymentCard.account" ngDefaultControl
+							            [value]="account.accountId">
+								{{account.accountName}}
+							</mat-option>
+						}
+					</mat-select>
+				</mat-form-field>
+																	<p>
+																																																								<mat-form-field appearance="outline">
+					<mat-label>Customer</mat-label>
+					<mat-select placeholder="Customer"  [(ngModel)]="paymentCard.customer">
+						@for (customer of customers; track customer.customerId) {
+							<mat-option name="paymentCard.customer" ngDefaultControl
+							            [value]="customer.customerId">
+								{{customer.firstName}}
+							</mat-option>
+						}
+					</mat-select>
+				</mat-form-field>
+																	<p>
+																																																																							<mat-form-field appearance="outline">
+					<mat-label>Transactions</mat-label>
+					<mat-select placeholder="Transactions" multiple [(ngModel)]="paymentCard.transactions">
+						@for (transaction of transactions; track transaction.transactionId) {
+							<mat-option name="paymentCard.transactions" ngDefaultControl
+							            [value]="transaction.transactionId">
+								{{transaction.bookingDate}}
+							</mat-option>
+						}
+					</mat-select>
+				</mat-form-field>
+																	<p>
+																																									<mat-form-field appearance="outline">
+						<mat-label>CardType</mat-label>
+						<mat-select placeholder="CardType" name="paymentCard.cardType" [(ngModel)]="paymentCard.cardType">
+							@for (CardType of CardTypes; track CardType) {
+								<mat-option ngDefaultControl [value]="CardType">
+									{{CardType}}
+								</mat-option>
+							}
+						</mat-select>
+					</mat-form-field>
+																																	<p>
+																																									<mat-form-field appearance="outline">
+						<mat-label>CardStatus</mat-label>
+						<mat-select placeholder="CardStatus" name="paymentCard.cardStatus" [(ngModel)]="paymentCard.cardStatus">
+							@for (CardStatus of CardStatuss; track CardStatus) {
+								<mat-option ngDefaultControl [value]="CardStatus">
+									{{CardStatus}}
+								</mat-option>
+							}
+						</mat-select>
+					</mat-form-field>
+																																	<p>
+																																									<mat-form-field appearance="outline">
+						<mat-label>Network</mat-label>
+						<mat-select placeholder="Network" name="paymentCard.network" [(ngModel)]="paymentCard.network">
+							@for (CardNetwork of CardNetworks; track CardNetwork) {
+								<mat-option ngDefaultControl [value]="CardNetwork">
+									{{CardNetwork}}
+								</mat-option>
+							}
+						</mat-select>
+					</mat-form-field>
+																																	<p>
+																						 																							 																							 																							 																										 																										 																										 																										 																							 																							 																							 										<button
+				(click)="addPaymentCard(paymentCard.cardNumber, paymentCard.embossedName, paymentCard.expiryMonth, paymentCard.expiryYear, paymentCard.Bank, paymentCard.Account, paymentCard.Customer, paymentCard.Transactions, paymentCard.CardType, paymentCard.CardStatus, paymentCard.Network)"
+							[disabled]="paymentCardForm.pristine || paymentCardForm.invalid"
+							class="btn btn-primary">add
+		</button>
+	</div> <!-- panel body -->
+</div> <!-- panel panel-primary -->
