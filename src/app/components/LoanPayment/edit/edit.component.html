@@ -1,106 +1,190 @@
 <div class="card">
-	<div class="card-header">
-		<h5 class="mb-0">{{ title }}</h5>
-	</div>
+  <div class="card-header">
+    <h5 class="mb-0">{{ title }}</h5>
+  </div>
 
-	<div class="card-body">
-																	 																																																																															<mat-form-field appearance="outline">
-								<mat-label>paymentReference</mat-label>
-								<input matInput ngDefaultControl placeholder="paymentReference" name="loanPayment.paymentReference" [(ngModel)]="loanPayment.paymentReference">
-								<mat-hint></mat-hint>
-							</mat-form-field>
-																																										 				@if (loanPaymentForm.controls['loanPayment.paymentReference'].invalid && (loanPaymentForm.controls['loanPayment.paymentReference'].dirty || loanPaymentForm.controls['loanPayment.paymentReference'].touched)) {
-					<div class="alert alert-danger">
-						@if (loanPaymentForm.controls['loanPayment.paymentReference'].errors?.['required'])  {
-							<div>
-								loanPayment.paymentReference is required.
-							</div>
-						}
-					</div>
-				}
-					<p>
-					 																																																																															<mat-form-field appearance="outline">
-								<mat-label>amount</mat-label>
-								<input matInput ngDefaultControl placeholder="amount" name="loanPayment.amount" [(ngModel)]="loanPayment.amount">
-								<mat-hint></mat-hint>
-							</mat-form-field>
-																																										 				@if (loanPaymentForm.controls['loanPayment.amount'].invalid && (loanPaymentForm.controls['loanPayment.amount'].dirty || loanPaymentForm.controls['loanPayment.amount'].touched)) {
-					<div class="alert alert-danger">
-						@if (loanPaymentForm.controls['loanPayment.amount'].errors?.['required'])  {
-							<div>
-								loanPayment.amount is required.
-							</div>
-						}
-					</div>
-				}
-					<p>
-					 																																																																															<mat-form-field appearance="outline">
-								<mat-label>paymentDate</mat-label>
-								<input matInput ngDefaultControl [matDatepicker]="picker" placeholder="paymentDate" name="loanPayment.paymentDate" [(ngModel)]="loanPayment.paymentDate">
-								<mat-datepicker-toggle matSuffix [for]="picker"></mat-datepicker-toggle>
-								<mat-datepicker #picker></mat-datepicker>
-								<mat-hint></mat-hint>
-							</mat-form-field>
-																																																															 				@if (loanPaymentForm.controls['loanPayment.paymentDate'].invalid && (loanPaymentForm.controls['loanPayment.paymentDate'].dirty || loanPaymentForm.controls['loanPayment.paymentDate'].touched)) {
-					<div class="alert alert-danger">
-						@if (loanPaymentForm.controls['loanPayment.paymentDate'].errors?.['required'])  {
-							<div>
-								loanPayment.paymentDate is required.
-							</div>
-						}
-					</div>
-				}
-					<p>
-					 																																							 								 								<mat-form-field appearance="outline">
-					<mat-label>LoanAccount</mat-label>
-					<mat-select placeholder="LoanAccount"   [compareWith]="compareFn"  [(ngModel)]="loanPayment.loanAccount">
-						@for (loanAccount of loanAccounts; track loanAccount.loanAccountId) {
-							<mat-option name="loanPayment.loanAccount" ngDefaultControl
-							            [value]="loanAccount.loanAccountId">
-								{{loanAccount.loanNumber}}
-							</mat-option>
-						}
-					</mat-select>
-				</mat-form-field>
-																	<p>
-					 																																							 								 								<mat-form-field appearance="outline">
-					<mat-label>Transaction</mat-label>
-					<mat-select placeholder="Transaction"   [compareWith]="compareFn"  [(ngModel)]="loanPayment.transaction">
-						@for (transaction of transactions; track transaction.transactionId) {
-							<mat-option name="loanPayment.transaction" ngDefaultControl
-							            [value]="transaction.transactionId">
-								{{transaction.bookingDate}}
-							</mat-option>
-						}
-					</mat-select>
-				</mat-form-field>
-																	<p>
-					 																																				<mat-form-field appearance="outline">
-						<mat-label>Method</mat-label>
-						<mat-select placeholder="Method" name="loanPayment.method" [(ngModel)]="loanPayment.method">
-							@for (PaymentMethod of PaymentMethods; track PaymentMethod) {
-								<mat-option ngDefaultControl [value]="PaymentMethod">
-									{{PaymentMethod}}
-								</mat-option>
-							}
-						</mat-select>
-					</mat-form-field>
-																																	<p>
-					 																																				<mat-form-field appearance="outline">
-						<mat-label>Status</mat-label>
-						<mat-select placeholder="Status" name="loanPayment.status" [(ngModel)]="loanPayment.status">
-							@for (PaymentStatus of PaymentStatuss; track PaymentStatus) {
-								<mat-option ngDefaultControl [value]="PaymentStatus">
-									{{PaymentStatus}}
-								</mat-option>
-							}
-						</mat-select>
-					</mat-form-field>
-																																	<p>
-																 						 																	 						 																	 						 																				 						 																				 						 																	 						 																	 						 										<button
-				(click)="updateLoanPayment(loanPayment.paymentReference, loanPayment.amount, loanPayment.paymentDate, loanPayment.LoanAccount, loanPayment.Transaction, loanPayment.Method, loanPayment.Status)"
-							[disabled]="loanPaymentForm.pristine || loanPaymentForm.invalid"
-							class="btn btn-primary">update
-		</button>
-	</div> <!-- panel body -->
-</div> <!-- panel panel-primary -->
+  <div class="card-body">
+    <mat-form-field appearance="outline">
+      <mat-label>paymentReference</mat-label>
+      <input
+        matInput
+        ngDefaultControl
+        placeholder="paymentReference"
+        name="loanPayment.paymentReference"
+        [(ngModel)]="loanPayment.paymentReference"
+      />
+      <mat-hint></mat-hint>
+    </mat-form-field>
+    @if (
+      loanPaymentForm.controls["loanPayment.paymentReference"].invalid &&
+      (loanPaymentForm.controls["loanPayment.paymentReference"].dirty ||
+        loanPaymentForm.controls["loanPayment.paymentReference"].touched)
+    ) {
+      <div class="alert alert-danger">
+        @if (
+          loanPaymentForm.controls["loanPayment.paymentReference"].errors?.[
+            "required"
+          ]
+        ) {
+          <div>loanPayment.paymentReference is required.</div>
+        }
+      </div>
+    }
+    <p>
+      <mat-form-field appearance="outline">
+        <mat-label>amount</mat-label>
+        <input
+          matInput
+          ngDefaultControl
+          placeholder="amount"
+          name="loanPayment.amount"
+          [(ngModel)]="loanPayment.amount"
+        />
+        <mat-hint></mat-hint>
+      </mat-form-field>
+      @if (
+        loanPaymentForm.controls["loanPayment.amount"].invalid &&
+        (loanPaymentForm.controls["loanPayment.amount"].dirty ||
+          loanPaymentForm.controls["loanPayment.amount"].touched)
+      ) {
+        <div class="alert alert-danger">
+          @if (
+            loanPaymentForm.controls["loanPayment.amount"].errors?.["required"]
+          ) {
+            <div>loanPayment.amount is required.</div>
+          }
+        </div>
+      }
+    </p>
+
+    <p>
+      <mat-form-field appearance="outline">
+        <mat-label>paymentDate</mat-label>
+        <input
+          matInput
+          ngDefaultControl
+          [matDatepicker]="picker"
+          placeholder="paymentDate"
+          name="loanPayment.paymentDate"
+          [(ngModel)]="loanPayment.paymentDate"
+        />
+        <mat-datepicker-toggle matSuffix [for]="picker"></mat-datepicker-toggle>
+        <mat-datepicker #picker></mat-datepicker>
+        <mat-hint></mat-hint>
+      </mat-form-field>
+      @if (
+        loanPaymentForm.controls["loanPayment.paymentDate"].invalid &&
+        (loanPaymentForm.controls["loanPayment.paymentDate"].dirty ||
+          loanPaymentForm.controls["loanPayment.paymentDate"].touched)
+      ) {
+        <div class="alert alert-danger">
+          @if (
+            loanPaymentForm.controls["loanPayment.paymentDate"].errors?.[
+              "required"
+            ]
+          ) {
+            <div>loanPayment.paymentDate is required.</div>
+          }
+        </div>
+      }
+    </p>
+
+    <p>
+      <mat-form-field appearance="outline">
+        <mat-label>LoanAccount</mat-label>
+        <mat-select
+          placeholder="LoanAccount"
+          [compareWith]="compareFn"
+          [(ngModel)]="loanPayment.loanAccount"
+        >
+          @for (loanAccount of loanAccounts; track loanAccount.loanAccountId) {
+            <mat-option
+              name="loanPayment.loanAccount"
+              ngDefaultControl
+              [value]="loanAccount.loanAccountId"
+            >
+              {{ loanAccount.loanNumber }}
+            </mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+    </p>
+
+    <p>
+      <mat-form-field appearance="outline">
+        <mat-label>Transaction</mat-label>
+        <mat-select
+          placeholder="Transaction"
+          [compareWith]="compareFn"
+          [(ngModel)]="loanPayment.transaction"
+        >
+          @for (transaction of transactions; track transaction.transactionId) {
+            <mat-option
+              name="loanPayment.transaction"
+              ngDefaultControl
+              [value]="transaction.transactionId"
+            >
+              {{ transaction.bookingDate }}
+            </mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+    </p>
+
+    <p>
+      <mat-form-field appearance="outline">
+        <mat-label>Method</mat-label>
+        <mat-select
+          placeholder="Method"
+          name="loanPayment.method"
+          [(ngModel)]="loanPayment.method"
+        >
+          @for (PaymentMethod of PaymentMethods; track PaymentMethod) {
+            <mat-option ngDefaultControl [value]="PaymentMethod">
+              {{ PaymentMethod }}
+            </mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+    </p>
+
+    <p>
+      <mat-form-field appearance="outline">
+        <mat-label>Status</mat-label>
+        <mat-select
+          placeholder="Status"
+          name="loanPayment.status"
+          [(ngModel)]="loanPayment.status"
+        >
+          @for (PaymentStatus of PaymentStatuss; track PaymentStatus) {
+            <mat-option ngDefaultControl [value]="PaymentStatus">
+              {{ PaymentStatus }}
+            </mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+    </p>
+
+    <p>
+      <button
+        (click)="
+          updateLoanPayment(
+            loanPayment.paymentReference,
+            loanPayment.amount,
+            loanPayment.paymentDate,
+            loanPayment.LoanAccount,
+            loanPayment.Transaction,
+            loanPayment.Method,
+            loanPayment.Status
+          )
+        "
+        [disabled]="loanPaymentForm.pristine || loanPaymentForm.invalid"
+        class="btn btn-primary"
+      >
+        update
+      </button>
+    </p>
+  </div>
+  <!-- panel body -->
+</div>
+<!-- panel panel-primary -->
