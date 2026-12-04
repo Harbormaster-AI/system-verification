@@ -1,0 +1,196 @@
+<div class="card">
+	<div class="card-header">
+		<h5 class="mb-0">{{ title }}</h5>
+	</div>
+
+	<div class="card-body">
+																	 																																																																															<mat-form-field appearance="outline">
+								<mat-label>name</mat-label>
+								<input matInput ngDefaultControl placeholder="name" name="bank.name" [(ngModel)]="bank.name">
+								<mat-hint></mat-hint>
+							</mat-form-field>
+																																										 				@if (bankForm.controls['bank.name'].invalid && (bankForm.controls['bank.name'].dirty || bankForm.controls['bank.name'].touched)) {
+					<div class="alert alert-danger">
+						@if (bankForm.controls['bank.name'].errors?.['required'])  {
+							<div>
+								bank.name is required.
+							</div>
+						}
+					</div>
+				}
+					<p>
+					 																																																																															<mat-form-field appearance="outline">
+								<mat-label>legalName</mat-label>
+								<input matInput ngDefaultControl placeholder="legalName" name="bank.legalName" [(ngModel)]="bank.legalName">
+								<mat-hint></mat-hint>
+							</mat-form-field>
+																																										 				@if (bankForm.controls['bank.legalName'].invalid && (bankForm.controls['bank.legalName'].dirty || bankForm.controls['bank.legalName'].touched)) {
+					<div class="alert alert-danger">
+						@if (bankForm.controls['bank.legalName'].errors?.['required'])  {
+							<div>
+								bank.legalName is required.
+							</div>
+						}
+					</div>
+				}
+					<p>
+					 																																																																															<mat-form-field appearance="outline">
+								<mat-label>swiftBic</mat-label>
+								<input matInput ngDefaultControl placeholder="swiftBic" name="bank.swiftBic" [(ngModel)]="bank.swiftBic">
+								<mat-hint></mat-hint>
+							</mat-form-field>
+																																										 				@if (bankForm.controls['bank.swiftBic'].invalid && (bankForm.controls['bank.swiftBic'].dirty || bankForm.controls['bank.swiftBic'].touched)) {
+					<div class="alert alert-danger">
+						@if (bankForm.controls['bank.swiftBic'].errors?.['required'])  {
+							<div>
+								bank.swiftBic is required.
+							</div>
+						}
+					</div>
+				}
+					<p>
+					 																																																																															<mat-form-field appearance="outline">
+								<mat-label>headquartersCountry</mat-label>
+								<input matInput ngDefaultControl placeholder="headquartersCountry" name="bank.headquartersCountry" [(ngModel)]="bank.headquartersCountry">
+								<mat-hint></mat-hint>
+							</mat-form-field>
+																																										 				@if (bankForm.controls['bank.headquartersCountry'].invalid && (bankForm.controls['bank.headquartersCountry'].dirty || bankForm.controls['bank.headquartersCountry'].touched)) {
+					<div class="alert alert-danger">
+						@if (bankForm.controls['bank.headquartersCountry'].errors?.['required'])  {
+							<div>
+								bank.headquartersCountry is required.
+							</div>
+						}
+					</div>
+				}
+					<p>
+					 																																																																															<mat-form-field appearance="outline">
+								<mat-label>website</mat-label>
+								<input matInput ngDefaultControl placeholder="website" name="bank.website" [(ngModel)]="bank.website">
+								<mat-hint></mat-hint>
+							</mat-form-field>
+																																										 				@if (bankForm.controls['bank.website'].invalid && (bankForm.controls['bank.website'].dirty || bankForm.controls['bank.website'].touched)) {
+					<div class="alert alert-danger">
+						@if (bankForm.controls['bank.website'].errors?.['required'])  {
+							<div>
+								bank.website is required.
+							</div>
+						}
+					</div>
+				}
+					<p>
+					 																																																						 								 								<mat-form-field appearance="outline">
+					<mat-label>Branches</mat-label>
+					<mat-select placeholder="Branches" multiple  [compareWith]="compareFn"  [(ngModel)]="bank.branches">
+						@for (branch of branchs; track branch.branchId) {
+							<mat-option name="bank.branches" ngDefaultControl
+							            [value]="branch.branchId">
+								{{branch.name}}
+							</mat-option>
+						}
+					</mat-select>
+				</mat-form-field>
+																	<p>
+					 																																																						 								 								<mat-form-field appearance="outline">
+					<mat-label>Products</mat-label>
+					<mat-select placeholder="Products" multiple  [compareWith]="compareFn"  [(ngModel)]="bank.products">
+						@for (bankingProduct of bankingProducts; track bankingProduct.bankingProductId) {
+							<mat-option name="bank.products" ngDefaultControl
+							            [value]="bankingProduct.bankingProductId">
+								{{bankingProduct.name}}
+							</mat-option>
+						}
+					</mat-select>
+				</mat-form-field>
+																	<p>
+					 																																																						 								 								<mat-form-field appearance="outline">
+					<mat-label>Customers</mat-label>
+					<mat-select placeholder="Customers" multiple  [compareWith]="compareFn"  [(ngModel)]="bank.customers">
+						@for (customer of customers; track customer.customerId) {
+							<mat-option name="bank.customers" ngDefaultControl
+							            [value]="customer.customerId">
+								{{customer.firstName}}
+							</mat-option>
+						}
+					</mat-select>
+				</mat-form-field>
+																	<p>
+					 																																																						 								 								<mat-form-field appearance="outline">
+					<mat-label>Accounts</mat-label>
+					<mat-select placeholder="Accounts" multiple  [compareWith]="compareFn"  [(ngModel)]="bank.accounts">
+						@for (account of accounts; track account.accountId) {
+							<mat-option name="bank.accounts" ngDefaultControl
+							            [value]="account.accountId">
+								{{account.accountName}}
+							</mat-option>
+						}
+					</mat-select>
+				</mat-form-field>
+																	<p>
+					 																																																						 								 								<mat-form-field appearance="outline">
+					<mat-label>PaymentCards</mat-label>
+					<mat-select placeholder="PaymentCards" multiple  [compareWith]="compareFn"  [(ngModel)]="bank.paymentCards">
+						@for (paymentCard of paymentCards; track paymentCard.paymentCardId) {
+							<mat-option name="bank.paymentCards" ngDefaultControl
+							            [value]="paymentCard.paymentCardId">
+								{{paymentCard.embossedName}}
+							</mat-option>
+						}
+					</mat-select>
+				</mat-form-field>
+																	<p>
+					 																																																						 								 								<mat-form-field appearance="outline">
+					<mat-label>LoanAccounts</mat-label>
+					<mat-select placeholder="LoanAccounts" multiple  [compareWith]="compareFn"  [(ngModel)]="bank.loanAccounts">
+						@for (loanAccount of loanAccounts; track loanAccount.loanAccountId) {
+							<mat-option name="bank.loanAccounts" ngDefaultControl
+							            [value]="loanAccount.loanAccountId">
+								{{loanAccount.loanNumber}}
+							</mat-option>
+						}
+					</mat-select>
+				</mat-form-field>
+																	<p>
+					 																																																						 								 								<mat-form-field appearance="outline">
+					<mat-label>ExchangeRates</mat-label>
+					<mat-select placeholder="ExchangeRates" multiple  [compareWith]="compareFn"  [(ngModel)]="bank.exchangeRates">
+						@for (exchangeRate of exchangeRates; track exchangeRate.exchangeRateId) {
+							<mat-option name="bank.exchangeRates" ngDefaultControl
+							            [value]="exchangeRate.exchangeRateId">
+								{{exchangeRate.baseCurrency}}
+							</mat-option>
+						}
+					</mat-select>
+				</mat-form-field>
+																	<p>
+					 																																																						 								 								<mat-form-field appearance="outline">
+					<mat-label>Consents</mat-label>
+					<mat-select placeholder="Consents" multiple  [compareWith]="compareFn"  [(ngModel)]="bank.consents">
+						@for (consent of consents; track consent.consentId) {
+							<mat-option name="bank.consents" ngDefaultControl
+							            [value]="consent.consentId">
+								{{consent.grantedOn}}
+							</mat-option>
+						}
+					</mat-select>
+				</mat-form-field>
+																	<p>
+					 																																																						 								 								<mat-form-field appearance="outline">
+					<mat-label>ThirdPartyProviders</mat-label>
+					<mat-select placeholder="ThirdPartyProviders" multiple  [compareWith]="compareFn"  [(ngModel)]="bank.thirdPartyProviders">
+						@for (thirdPartyProvider of thirdPartyProviders; track thirdPartyProvider.thirdPartyProviderId) {
+							<mat-option name="bank.thirdPartyProviders" ngDefaultControl
+							            [value]="thirdPartyProvider.thirdPartyProviderId">
+								{{thirdPartyProvider.name}}
+							</mat-option>
+						}
+					</mat-select>
+				</mat-form-field>
+																	<p>
+																 						 																	 						 																	 						 																	 						 																	 						 																				 						 																				 						 																				 						 																				 						 																				 						 																				 						 																				 						 																				 						 																				 						 										<button
+				(click)="updateBank(bank.name, bank.legalName, bank.swiftBic, bank.headquartersCountry, bank.website, bank.branches, bank.products, bank.customers, bank.accounts, bank.paymentCards, bank.loanAccounts, bank.exchangeRates, bank.consents, bank.thirdPartyProviders)"
+							[disabled]="bankForm.pristine || bankForm.invalid"
+							class="btn btn-primary">update
+		</button>
+	</div> <!-- panel body -->
+</div> <!-- panel panel-primary -->
