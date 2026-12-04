@@ -9,24 +9,26 @@ public class ExchangeRate : IValidatableObject
 {
     public Guid Id { get; set; } = Guid.NewGuid();
 
- [Required]
-[Length(0, int.MaxValue)]
-public required virtual string BaseCurrency { get; set; } 
- [Required]
-[Length(0, int.MaxValue)]
-public required virtual string CounterCurrency { get; set; } 
- [Required]
-public required virtual decimal Rate { get; set; } 
- [Required]
-public required virtual DateOnly AsOf { get; set; } 
- [Required]
-[Length(0, int.MaxValue)]
-public required virtual string Source { get; set; } 
-public virtual Bank? Bank { get; set; } 
-public virtual ICollection<FXTrade> FxTrades { get; set; } = new List<FXTrade>();
+    [Required]
+    [Length(0, int.MaxValue)]
+    public required virtual string BaseCurrency { get; set; }
+    [Required]
+    [Length(0, int.MaxValue)]
+    public required virtual string CounterCurrency { get; set; }
+    [Required]
+    public required virtual decimal Rate { get; set; }
+    [Required]
+    public required virtual DateOnly AsOf { get; set; }
+    [Required]
+    [Length(0, int.MaxValue)]
+    public required virtual string Source { get; set; }
+    public virtual Bank? Bank { get; set; }
+    public virtual ICollection<FXTrade> FxTrades { get; set; } = new List<FXTrade>();
 
-    public static ExchangeRate FromRequest(ExchangeRateRequest request) {
-        return new ExchangeRate {
+    public static ExchangeRate FromRequest(ExchangeRateRequest request)
+    {
+        return new ExchangeRate
+        {
             Id = request.Id,
             BaseCurrency = request.BaseCurrency,
             CounterCurrency = request.CounterCurrency,
