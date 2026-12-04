@@ -9,20 +9,22 @@ public class LoanPayment : IValidatableObject
 {
     public Guid Id { get; set; } = Guid.NewGuid();
 
- [Required]
-[Length(0, int.MaxValue)]
-public required virtual string PaymentReference { get; set; } 
- [Required]
-public required virtual Money Amount { get; set; } 
- [Required]
-public required virtual DateOnly PaymentDate { get; set; } 
-public virtual LoanAccount? LoanAccount { get; set; } 
-public virtual Transaction? Transaction { get; set; } 
- public virtual PaymentMethod? Method { get; set; } 
- public virtual PaymentStatus? Status { get; set; } 
+    [Required]
+    [Length(0, int.MaxValue)]
+    public required virtual string PaymentReference { get; set; }
+    [Required]
+    public required virtual Money Amount { get; set; }
+    [Required]
+    public required virtual DateOnly PaymentDate { get; set; }
+    public virtual LoanAccount? LoanAccount { get; set; }
+    public virtual Transaction? Transaction { get; set; }
+    public virtual PaymentMethod? Method { get; set; }
+    public virtual PaymentStatus? Status { get; set; }
 
-    public static LoanPayment FromRequest(LoanPaymentRequest request) {
-        return new LoanPayment {
+    public static LoanPayment FromRequest(LoanPaymentRequest request)
+    {
+        return new LoanPayment
+        {
             Id = request.Id,
             PaymentReference = request.PaymentReference,
             Amount = request.Amount,
