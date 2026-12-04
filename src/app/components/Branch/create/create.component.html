@@ -1,136 +1,227 @@
 <div class="card">
-	<div class="card-header">
-		<h5 class="mb-0">{{ title }}</h5>
-	</div>
+  <div class="card-header">
+    <h5 class="mb-0">{{ title }}</h5>
+  </div>
 
-	<div class="card-body">
-																																																																																																<mat-form-field appearance="outline">
-								<mat-label>name</mat-label>
-								<input matInput ngDefaultControl placeholder="name" name="branch.name" [(ngModel)]="branch.name">
-								<mat-hint></mat-hint>
-							</mat-form-field>
-																																										 				@if (branchForm.controls['branch.name'].invalid && (branchForm.controls['branch.name'].dirty || branchForm.controls['branch.name'].touched)) {
-					<div class="alert alert-danger">
-						@if (branchForm.controls['branch.name'].errors?.['required'])  {
-							<div>
-								branch.name is required.
-							</div>
-						}
-					</div>
-				}
-					<p>
-																																																																																				<mat-form-field appearance="outline">
-								<mat-label>branchCode</mat-label>
-								<input matInput ngDefaultControl placeholder="branchCode" name="branch.branchCode" [(ngModel)]="branch.branchCode">
-								<mat-hint></mat-hint>
-							</mat-form-field>
-																																										 				@if (branchForm.controls['branch.branchCode'].invalid && (branchForm.controls['branch.branchCode'].dirty || branchForm.controls['branch.branchCode'].touched)) {
-					<div class="alert alert-danger">
-						@if (branchForm.controls['branch.branchCode'].errors?.['required'])  {
-							<div>
-								branch.branchCode is required.
-							</div>
-						}
-					</div>
-				}
-					<p>
-																																																																																				<mat-form-field appearance="outline">
-								<mat-label>address</mat-label>
-								<input matInput ngDefaultControl placeholder="address" name="branch.address" [(ngModel)]="branch.address">
-								<mat-hint></mat-hint>
-							</mat-form-field>
-																																										 				@if (branchForm.controls['branch.address'].invalid && (branchForm.controls['branch.address'].dirty || branchForm.controls['branch.address'].touched)) {
-					<div class="alert alert-danger">
-						@if (branchForm.controls['branch.address'].errors?.['required'])  {
-							<div>
-								branch.address is required.
-							</div>
-						}
-					</div>
-				}
-					<p>
-																																																																																				<mat-form-field appearance="outline">
-								<mat-label>phone</mat-label>
-								<input matInput ngDefaultControl placeholder="phone" name="branch.phone" [(ngModel)]="branch.phone">
-								<mat-hint></mat-hint>
-							</mat-form-field>
-																																										 				@if (branchForm.controls['branch.phone'].invalid && (branchForm.controls['branch.phone'].dirty || branchForm.controls['branch.phone'].touched)) {
-					<div class="alert alert-danger">
-						@if (branchForm.controls['branch.phone'].errors?.['required'])  {
-							<div>
-								branch.phone is required.
-							</div>
-						}
-					</div>
-				}
-					<p>
-																																																																																				<mat-form-field appearance="outline">
-								<mat-label>openingHours</mat-label>
-								<input matInput ngDefaultControl placeholder="openingHours" name="branch.openingHours" [(ngModel)]="branch.openingHours">
-								<mat-hint></mat-hint>
-							</mat-form-field>
-																																										 				@if (branchForm.controls['branch.openingHours'].invalid && (branchForm.controls['branch.openingHours'].dirty || branchForm.controls['branch.openingHours'].touched)) {
-					<div class="alert alert-danger">
-						@if (branchForm.controls['branch.openingHours'].errors?.['required'])  {
-							<div>
-								branch.openingHours is required.
-							</div>
-						}
-					</div>
-				}
-					<p>
-																																																								<mat-form-field appearance="outline">
-					<mat-label>Bank</mat-label>
-					<mat-select placeholder="Bank"  [(ngModel)]="branch.bank">
-						@for (bank of banks; track bank.bankId) {
-							<mat-option name="branch.bank" ngDefaultControl
-							            [value]="bank.bankId">
-								{{bank.name}}
-							</mat-option>
-						}
-					</mat-select>
-				</mat-form-field>
-																	<p>
-																																																																							<mat-form-field appearance="outline">
-					<mat-label>Accounts</mat-label>
-					<mat-select placeholder="Accounts" multiple [(ngModel)]="branch.accounts">
-						@for (account of accounts; track account.accountId) {
-							<mat-option name="branch.accounts" ngDefaultControl
-							            [value]="account.accountId">
-								{{account.accountName}}
-							</mat-option>
-						}
-					</mat-select>
-				</mat-form-field>
-																	<p>
-																																																																							<mat-form-field appearance="outline">
-					<mat-label>LoanAccounts</mat-label>
-					<mat-select placeholder="LoanAccounts" multiple [(ngModel)]="branch.loanAccounts">
-						@for (loanAccount of loanAccounts; track loanAccount.loanAccountId) {
-							<mat-option name="branch.loanAccounts" ngDefaultControl
-							            [value]="loanAccount.loanAccountId">
-								{{loanAccount.loanNumber}}
-							</mat-option>
-						}
-					</mat-select>
-				</mat-form-field>
-																	<p>
-																																																																							<mat-form-field appearance="outline">
-					<mat-label>Atms</mat-label>
-					<mat-select placeholder="Atms" multiple [(ngModel)]="branch.atms">
-						@for (aTM of aTMs; track aTM.aTMId) {
-							<mat-option name="branch.atms" ngDefaultControl
-							            [value]="aTM.aTMId">
-								{{aTM.terminalId}}
-							</mat-option>
-						}
-					</mat-select>
-				</mat-form-field>
-																	<p>
-																						 																							 																							 																							 																							 																										 																										 																										 																										 										<button
-				(click)="addBranch(branch.name, branch.branchCode, branch.address, branch.phone, branch.openingHours, branch.bank, branch.accounts, branch.loanAccounts, branch.atms)"
-							[disabled]="branchForm.pristine || branchForm.invalid"
-							class="btn btn-primary">add
-		</button>
-	</div> <!-- panel body -->
-</div> <!-- panel panel-primary -->
+  <div class="card-body">
+    <mat-form-field appearance="outline">
+      <mat-label>name</mat-label>
+      <input
+        matInput
+        ngDefaultControl
+        placeholder="name"
+        name="branch.name"
+        [(ngModel)]="branch.name"
+      />
+      <mat-hint></mat-hint>
+    </mat-form-field>
+    @if (
+      branchForm.controls["branch.name"].invalid &&
+      (branchForm.controls["branch.name"].dirty ||
+        branchForm.controls["branch.name"].touched)
+    ) {
+      <div class="alert alert-danger">
+        @if (branchForm.controls["branch.name"].errors?.["required"]) {
+          <div>branch.name is required.</div>
+        }
+      </div>
+    }
+    <p>
+      <mat-form-field appearance="outline">
+        <mat-label>branchCode</mat-label>
+        <input
+          matInput
+          ngDefaultControl
+          placeholder="branchCode"
+          name="branch.branchCode"
+          [(ngModel)]="branch.branchCode"
+        />
+        <mat-hint></mat-hint>
+      </mat-form-field>
+      @if (
+        branchForm.controls["branch.branchCode"].invalid &&
+        (branchForm.controls["branch.branchCode"].dirty ||
+          branchForm.controls["branch.branchCode"].touched)
+      ) {
+        <div class="alert alert-danger">
+          @if (branchForm.controls["branch.branchCode"].errors?.["required"]) {
+            <div>branch.branchCode is required.</div>
+          }
+        </div>
+      }
+    </p>
+
+    <p>
+      <mat-form-field appearance="outline">
+        <mat-label>address</mat-label>
+        <input
+          matInput
+          ngDefaultControl
+          placeholder="address"
+          name="branch.address"
+          [(ngModel)]="branch.address"
+        />
+        <mat-hint></mat-hint>
+      </mat-form-field>
+      @if (
+        branchForm.controls["branch.address"].invalid &&
+        (branchForm.controls["branch.address"].dirty ||
+          branchForm.controls["branch.address"].touched)
+      ) {
+        <div class="alert alert-danger">
+          @if (branchForm.controls["branch.address"].errors?.["required"]) {
+            <div>branch.address is required.</div>
+          }
+        </div>
+      }
+    </p>
+
+    <p>
+      <mat-form-field appearance="outline">
+        <mat-label>phone</mat-label>
+        <input
+          matInput
+          ngDefaultControl
+          placeholder="phone"
+          name="branch.phone"
+          [(ngModel)]="branch.phone"
+        />
+        <mat-hint></mat-hint>
+      </mat-form-field>
+      @if (
+        branchForm.controls["branch.phone"].invalid &&
+        (branchForm.controls["branch.phone"].dirty ||
+          branchForm.controls["branch.phone"].touched)
+      ) {
+        <div class="alert alert-danger">
+          @if (branchForm.controls["branch.phone"].errors?.["required"]) {
+            <div>branch.phone is required.</div>
+          }
+        </div>
+      }
+    </p>
+
+    <p>
+      <mat-form-field appearance="outline">
+        <mat-label>openingHours</mat-label>
+        <input
+          matInput
+          ngDefaultControl
+          placeholder="openingHours"
+          name="branch.openingHours"
+          [(ngModel)]="branch.openingHours"
+        />
+        <mat-hint></mat-hint>
+      </mat-form-field>
+      @if (
+        branchForm.controls["branch.openingHours"].invalid &&
+        (branchForm.controls["branch.openingHours"].dirty ||
+          branchForm.controls["branch.openingHours"].touched)
+      ) {
+        <div class="alert alert-danger">
+          @if (
+            branchForm.controls["branch.openingHours"].errors?.["required"]
+          ) {
+            <div>branch.openingHours is required.</div>
+          }
+        </div>
+      }
+    </p>
+
+    <p>
+      <mat-form-field appearance="outline">
+        <mat-label>Bank</mat-label>
+        <mat-select placeholder="Bank" [(ngModel)]="branch.bank">
+          @for (bank of banks; track bank.bankId) {
+            <mat-option
+              name="branch.bank"
+              ngDefaultControl
+              [value]="bank.bankId"
+            >
+              {{ bank.name }}
+            </mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+    </p>
+
+    <p>
+      <mat-form-field appearance="outline">
+        <mat-label>Accounts</mat-label>
+        <mat-select
+          placeholder="Accounts"
+          multiple
+          [(ngModel)]="branch.accounts"
+        >
+          @for (account of accounts; track account.accountId) {
+            <mat-option
+              name="branch.accounts"
+              ngDefaultControl
+              [value]="account.accountId"
+            >
+              {{ account.accountName }}
+            </mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+    </p>
+
+    <p>
+      <mat-form-field appearance="outline">
+        <mat-label>LoanAccounts</mat-label>
+        <mat-select
+          placeholder="LoanAccounts"
+          multiple
+          [(ngModel)]="branch.loanAccounts"
+        >
+          @for (loanAccount of loanAccounts; track loanAccount.loanAccountId) {
+            <mat-option
+              name="branch.loanAccounts"
+              ngDefaultControl
+              [value]="loanAccount.loanAccountId"
+            >
+              {{ loanAccount.loanNumber }}
+            </mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+    </p>
+
+    <p>
+      <mat-form-field appearance="outline">
+        <mat-label>Atms</mat-label>
+        <mat-select placeholder="Atms" multiple [(ngModel)]="branch.atms">
+          @for (aTM of aTMs; track aTM.aTMId) {
+            <mat-option name="branch.atms" ngDefaultControl [value]="aTM.aTMId">
+              {{ aTM.terminalId }}
+            </mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+    </p>
+
+    <p>
+      <button
+        (click)="
+          addBranch(
+            branch.name,
+            branch.branchCode,
+            branch.address,
+            branch.phone,
+            branch.openingHours,
+            branch.bank,
+            branch.accounts,
+            branch.loanAccounts,
+            branch.atms
+          )
+        "
+        [disabled]="branchForm.pristine || branchForm.invalid"
+        class="btn btn-primary"
+      >
+        add
+      </button>
+    </p>
+  </div>
+  <!-- panel body -->
+</div>
+<!-- panel panel-primary -->
