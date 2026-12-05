@@ -11,9 +11,9 @@ public interface IAgencyRecruiterRepository
     Task UpdateAsync(AgencyRecruiter agencyRecruiter, CancellationToken cancellationToken);
     Task DeleteAsync(AgencyRecruiter agencyRecruiter, CancellationToken cancellationToken);
 
-    Task AddToSubmittedApplicationsAsync( MultipleAssociationRequest request, CancellationToken cancellationToken);
-    Task RemoveFromSubmittedApplicationsAsync( MultipleAssociationRequest request, CancellationToken cancellationToken);
-    Task AddToReferralsAsync( MultipleAssociationRequest request, CancellationToken cancellationToken);
-    Task RemoveFromReferralsAsync( MultipleAssociationRequest request, CancellationToken cancellationToken);
+    Task AddToSubmittedApplicationsAsync(MultipleAssociationRequest request, CancellationToken cancellationToken);
+    Task RemoveFromSubmittedApplicationsAsync(MultipleAssociationRequest request, CancellationToken cancellationToken);
+    Task AddToReferralsAsync(MultipleAssociationRequest request, CancellationToken cancellationToken);
+    Task RemoveFromReferralsAsync(MultipleAssociationRequest request, CancellationToken cancellationToken);
 
 }

@@ -20,8 +20,8 @@ public static class OfferEndpoints
         group.MapPut("/assignApplication", AssignApplication);
         group.MapPut("/unassignApplication", UnassignApplication);
 
-    group.MapPut("/addToApprovals", AddToApprovals);
-    group.MapPut("/removeFromApprovals", RemoveFromApprovals);
+        group.MapPut("/addToApprovals", AddToApprovals);
+        group.MapPut("/removeFromApprovals", RemoveFromApprovals);
 
 
         return app;
@@ -30,9 +30,10 @@ public static class OfferEndpoints
     private static async Task<IResult> Create(
         OfferRequest request,
         IOfferService service,
-        CancellationToken cancellationToken) {
+        CancellationToken cancellationToken)
+    {
 
-        var model = mapRequestToOffer( request );
+        var model = mapRequestToOffer(request);
 
         try
         {
@@ -49,9 +50,10 @@ public static class OfferEndpoints
     private static async Task<IResult> Update(
         OfferRequest request,
         IOfferService service,
-        CancellationToken cancellationToken) {
+        CancellationToken cancellationToken)
+    {
 
-        var model = mapRequestToOffer( request );
+        var model = mapRequestToOffer(request);
 
         try
         {
@@ -68,25 +70,28 @@ public static class OfferEndpoints
     private static async Task<IResult> Get(
         IdentifierRequest identifier,
         IOfferService service,
-        CancellationToken cancellationToken) {
+        CancellationToken cancellationToken)
+    {
 
         var offer = await service.Get(identifier, cancellationToken);
-        return offer is null ? Results.NotFound() : Results.Ok( offer );
+        return offer is null ? Results.NotFound() : Results.Ok(offer);
     }
 
 
     private static async Task<IResult> GetAll(
         IOfferService service,
-        CancellationToken cancellationToken) {
+        CancellationToken cancellationToken)
+    {
 
         var all = await service.GetAll(cancellationToken);
-        return Results.Ok( all.Select( OfferResponse.FromModel ) );
-        }
+        return Results.Ok(all.Select(OfferResponse.FromModel));
+    }
 
     private static async Task<IResult> Delete(
         IdentifierRequest identifier,
         IOfferService service,
-        CancellationToken cancellationToken) {
+        CancellationToken cancellationToken)
+    {
         var deleted = await service.Delete(identifier, cancellationToken);
         return deleted ? Results.NoContent() : Results.NotFound();
     }
@@ -94,7 +99,8 @@ public static class OfferEndpoints
     private static async Task<IResult> AssignApplication(
         AssociationRequest request,
         IOfferService service,
-        CancellationToken cancellationToken) {
+        CancellationToken cancellationToken)
+    {
         var assigned = await service.AssignApplication(request, cancellationToken);
         return assigned ? Results.NoContent() : Results.NotFound();
     }
@@ -102,7 +108,8 @@ public static class OfferEndpoints
     private static async Task<IResult> UnassignApplication(
     AssociationRequest request,
     IOfferService service,
-    CancellationToken cancellationToken) {
+    CancellationToken cancellationToken)
+    {
         var unassigned = await service.UnassignApplication(request, cancellationToken);
         return unassigned ? Results.NoContent() : Results.NotFound();
     }
@@ -111,7 +118,8 @@ public static class OfferEndpoints
     private static async Task<IResult> AddToApprovals(
         MultipleAssociationRequest request,
         IOfferService service,
-        CancellationToken cancellationToken) {
+        CancellationToken cancellationToken)
+    {
         var addTo = await service.AddToApprovals(request, cancellationToken);
         return addTo ? Results.NoContent() : Results.NotFound();
     }
@@ -119,11 +127,13 @@ public static class OfferEndpoints
     private static async Task<IResult> RemoveFromApprovals(
         MultipleAssociationRequest request,
         IOfferService service,
-        CancellationToken cancellationToken) {
+        CancellationToken cancellationToken)
+    {
         var removeFrom = await service.RemoveFromApprovals(request, cancellationToken);
         return removeFrom ? Results.NoContent() : Results.NotFound();
     }
-    private static Offer mapRequestToOffer( OfferRequest request ) {
+    private static Offer mapRequestToOffer(OfferRequest request)
+    {
         var model = new Offer
         {
             Id = request.Id,

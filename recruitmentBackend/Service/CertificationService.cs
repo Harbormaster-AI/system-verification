@@ -6,9 +6,10 @@ using recruitmentBackend.Telemetry;
 
 namespace recruitmentBackend.Service;
 
-public interface ICertificationService {
+public interface ICertificationService
+{
 
-    Task Create(Certification model , CancellationToken cancellationToken);
+    Task Create(Certification model, CancellationToken cancellationToken);
     Task<bool> Update(Certification model, CancellationToken cancellationToken);
     Task<Certification?> Get(IdentifierRequest identifier, CancellationToken cancellationToken);
     Task<IReadOnlyList<Certification>> GetAll(CancellationToken cancellationToken);
@@ -61,7 +62,8 @@ public class CertificationService : ICertificationService
 
     public async Task<bool> Update(Certification model, CancellationToken cancellationToken)
     {
-        try {
+        try
+        {
             var existing = await _repository.GetByIdAsync(model.Id, cancellationToken);
             if (existing is null)
             {
@@ -118,7 +120,8 @@ public class CertificationService : ICertificationService
         return true;
     }
 
-    public async Task<bool> AssignResume(AssociationRequest request, CancellationToken cancellationToken) {
+    public async Task<bool> AssignResume(AssociationRequest request, CancellationToken cancellationToken)
+    {
 
         var parent = await _repository.GetByIdAsync(request.ParentId, cancellationToken);
         if (parent is null)
@@ -136,7 +139,7 @@ public class CertificationService : ICertificationService
 
             var child = await _serviceResolver.Get<ResumeService>().Get(childRequest, cancellationToken);
             parent.Resume = child;
-            await Update( parent, cancellationToken );
+            await Update(parent, cancellationToken);
         }
         catch (Exception ex)
         {
@@ -148,7 +151,8 @@ public class CertificationService : ICertificationService
         return true;
     }
 
-    public async Task<bool> UnassignResume(AssociationRequest request, CancellationToken cancellationToken) {
+    public async Task<bool> UnassignResume(AssociationRequest request, CancellationToken cancellationToken)
+    {
         var parent = await _repository.GetByIdAsync(request.ParentId, cancellationToken);
         if (parent is null)
         {
@@ -159,7 +163,7 @@ public class CertificationService : ICertificationService
         try
         {
             parent.Resume = null;
-            await Update( parent, cancellationToken );
+            await Update(parent, cancellationToken);
         }
         catch (Exception ex)
         {

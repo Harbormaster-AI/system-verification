@@ -36,7 +36,7 @@ namespace recruitmentBackend.Domain;
 
 public enum BackgroundCheckType
 {
-    Criminal=1,EmploymentVerification=2,EducationVerification=3,Credit=4,DrugScreen=5
+    Criminal = 1, EmploymentVerification = 2, EducationVerification = 3, Credit = 4, DrugScreen = 5
 }
 
 /// <summary>

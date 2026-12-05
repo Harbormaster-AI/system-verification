@@ -20,11 +20,11 @@ public static class AgencyRecruiterEndpoints
         group.MapPut("/assignAgency", AssignAgency);
         group.MapPut("/unassignAgency", UnassignAgency);
 
-    group.MapPut("/addToSubmittedApplications", AddToSubmittedApplications);
-    group.MapPut("/removeFromSubmittedApplications", RemoveFromSubmittedApplications);
+        group.MapPut("/addToSubmittedApplications", AddToSubmittedApplications);
+        group.MapPut("/removeFromSubmittedApplications", RemoveFromSubmittedApplications);
 
-    group.MapPut("/addToReferrals", AddToReferrals);
-    group.MapPut("/removeFromReferrals", RemoveFromReferrals);
+        group.MapPut("/addToReferrals", AddToReferrals);
+        group.MapPut("/removeFromReferrals", RemoveFromReferrals);
 
 
         return app;
@@ -33,9 +33,10 @@ public static class AgencyRecruiterEndpoints
     private static async Task<IResult> Create(
         AgencyRecruiterRequest request,
         IAgencyRecruiterService service,
-        CancellationToken cancellationToken) {
+        CancellationToken cancellationToken)
+    {
 
-        var model = mapRequestToAgencyRecruiter( request );
+        var model = mapRequestToAgencyRecruiter(request);
 
         try
         {
@@ -52,9 +53,10 @@ public static class AgencyRecruiterEndpoints
     private static async Task<IResult> Update(
         AgencyRecruiterRequest request,
         IAgencyRecruiterService service,
-        CancellationToken cancellationToken) {
+        CancellationToken cancellationToken)
+    {
 
-        var model = mapRequestToAgencyRecruiter( request );
+        var model = mapRequestToAgencyRecruiter(request);
 
         try
         {
@@ -71,25 +73,28 @@ public static class AgencyRecruiterEndpoints
     private static async Task<IResult> Get(
         IdentifierRequest identifier,
         IAgencyRecruiterService service,
-        CancellationToken cancellationToken) {
+        CancellationToken cancellationToken)
+    {
 
         var agencyRecruiter = await service.Get(identifier, cancellationToken);
-        return agencyRecruiter is null ? Results.NotFound() : Results.Ok( agencyRecruiter );
+        return agencyRecruiter is null ? Results.NotFound() : Results.Ok(agencyRecruiter);
     }
 
 
     private static async Task<IResult> GetAll(
         IAgencyRecruiterService service,
-        CancellationToken cancellationToken) {
+        CancellationToken cancellationToken)
+    {
 
         var all = await service.GetAll(cancellationToken);
-        return Results.Ok( all.Select( AgencyRecruiterResponse.FromModel ) );
-        }
+        return Results.Ok(all.Select(AgencyRecruiterResponse.FromModel));
+    }
 
     private static async Task<IResult> Delete(
         IdentifierRequest identifier,
         IAgencyRecruiterService service,
-        CancellationToken cancellationToken) {
+        CancellationToken cancellationToken)
+    {
         var deleted = await service.Delete(identifier, cancellationToken);
         return deleted ? Results.NoContent() : Results.NotFound();
     }
@@ -97,7 +102,8 @@ public static class AgencyRecruiterEndpoints
     private static async Task<IResult> AssignAgency(
         AssociationRequest request,
         IAgencyRecruiterService service,
-        CancellationToken cancellationToken) {
+        CancellationToken cancellationToken)
+    {
         var assigned = await service.AssignAgency(request, cancellationToken);
         return assigned ? Results.NoContent() : Results.NotFound();
     }
@@ -105,7 +111,8 @@ public static class AgencyRecruiterEndpoints
     private static async Task<IResult> UnassignAgency(
     AssociationRequest request,
     IAgencyRecruiterService service,
-    CancellationToken cancellationToken) {
+    CancellationToken cancellationToken)
+    {
         var unassigned = await service.UnassignAgency(request, cancellationToken);
         return unassigned ? Results.NoContent() : Results.NotFound();
     }
@@ -114,7 +121,8 @@ public static class AgencyRecruiterEndpoints
     private static async Task<IResult> AddToSubmittedApplications(
         MultipleAssociationRequest request,
         IAgencyRecruiterService service,
-        CancellationToken cancellationToken) {
+        CancellationToken cancellationToken)
+    {
         var addTo = await service.AddToSubmittedApplications(request, cancellationToken);
         return addTo ? Results.NoContent() : Results.NotFound();
     }
@@ -122,14 +130,16 @@ public static class AgencyRecruiterEndpoints
     private static async Task<IResult> RemoveFromSubmittedApplications(
         MultipleAssociationRequest request,
         IAgencyRecruiterService service,
-        CancellationToken cancellationToken) {
+        CancellationToken cancellationToken)
+    {
         var removeFrom = await service.RemoveFromSubmittedApplications(request, cancellationToken);
         return removeFrom ? Results.NoContent() : Results.NotFound();
     }
     private static async Task<IResult> AddToReferrals(
         MultipleAssociationRequest request,
         IAgencyRecruiterService service,
-        CancellationToken cancellationToken) {
+        CancellationToken cancellationToken)
+    {
         var addTo = await service.AddToReferrals(request, cancellationToken);
         return addTo ? Results.NoContent() : Results.NotFound();
     }
@@ -137,11 +147,13 @@ public static class AgencyRecruiterEndpoints
     private static async Task<IResult> RemoveFromReferrals(
         MultipleAssociationRequest request,
         IAgencyRecruiterService service,
-        CancellationToken cancellationToken) {
+        CancellationToken cancellationToken)
+    {
         var removeFrom = await service.RemoveFromReferrals(request, cancellationToken);
         return removeFrom ? Results.NoContent() : Results.NotFound();
     }
-    private static AgencyRecruiter mapRequestToAgencyRecruiter( AgencyRecruiterRequest request ) {
+    private static AgencyRecruiter mapRequestToAgencyRecruiter(AgencyRecruiterRequest request)
+    {
         var model = new AgencyRecruiter
         {
             Id = request.Id,

@@ -36,7 +36,7 @@ namespace recruitmentBackend.Domain;
 
 public enum CommunicationChannel
 {
-    Email=1,Phone=2,SMS=3,InApp=4,Video=5
+    Email = 1, Phone = 2, SMS = 3, InApp = 4, Video = 5
 }
 
 /// <summary>

@@ -11,7 +11,7 @@ public interface IOfferRepository
     Task UpdateAsync(Offer offer, CancellationToken cancellationToken);
     Task DeleteAsync(Offer offer, CancellationToken cancellationToken);
 
-    Task AddToApprovalsAsync( MultipleAssociationRequest request, CancellationToken cancellationToken);
-    Task RemoveFromApprovalsAsync( MultipleAssociationRequest request, CancellationToken cancellationToken);
+    Task AddToApprovalsAsync(MultipleAssociationRequest request, CancellationToken cancellationToken);
+    Task RemoveFromApprovalsAsync(MultipleAssociationRequest request, CancellationToken cancellationToken);
 
 }

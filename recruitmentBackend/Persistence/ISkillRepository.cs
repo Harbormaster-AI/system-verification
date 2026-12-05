@@ -11,7 +11,7 @@ public interface ISkillRepository
     Task UpdateAsync(Skill skill, CancellationToken cancellationToken);
     Task DeleteAsync(Skill skill, CancellationToken cancellationToken);
 
-    Task AddToResumesAsync( MultipleAssociationRequest request, CancellationToken cancellationToken);
-    Task RemoveFromResumesAsync( MultipleAssociationRequest request, CancellationToken cancellationToken);
+    Task AddToResumesAsync(MultipleAssociationRequest request, CancellationToken cancellationToken);
+    Task RemoveFromResumesAsync(MultipleAssociationRequest request, CancellationToken cancellationToken);
 
 }

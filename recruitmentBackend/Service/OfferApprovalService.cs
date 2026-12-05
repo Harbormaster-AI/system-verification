@@ -6,9 +6,10 @@ using recruitmentBackend.Telemetry;
 
 namespace recruitmentBackend.Service;
 
-public interface IOfferApprovalService {
+public interface IOfferApprovalService
+{
 
-    Task Create(OfferApproval model , CancellationToken cancellationToken);
+    Task Create(OfferApproval model, CancellationToken cancellationToken);
     Task<bool> Update(OfferApproval model, CancellationToken cancellationToken);
     Task<OfferApproval?> Get(IdentifierRequest identifier, CancellationToken cancellationToken);
     Task<IReadOnlyList<OfferApproval>> GetAll(CancellationToken cancellationToken);
@@ -63,7 +64,8 @@ public class OfferApprovalService : IOfferApprovalService
 
     public async Task<bool> Update(OfferApproval model, CancellationToken cancellationToken)
     {
-        try {
+        try
+        {
             var existing = await _repository.GetByIdAsync(model.Id, cancellationToken);
             if (existing is null)
             {
@@ -118,7 +120,8 @@ public class OfferApprovalService : IOfferApprovalService
         return true;
     }
 
-    public async Task<bool> AssignOffer(AssociationRequest request, CancellationToken cancellationToken) {
+    public async Task<bool> AssignOffer(AssociationRequest request, CancellationToken cancellationToken)
+    {
 
         var parent = await _repository.GetByIdAsync(request.ParentId, cancellationToken);
         if (parent is null)
@@ -136,7 +139,7 @@ public class OfferApprovalService : IOfferApprovalService
 
             var child = await _serviceResolver.Get<OfferService>().Get(childRequest, cancellationToken);
             parent.Offer = child;
-            await Update( parent, cancellationToken );
+            await Update(parent, cancellationToken);
         }
         catch (Exception ex)
         {
@@ -148,7 +151,8 @@ public class OfferApprovalService : IOfferApprovalService
         return true;
     }
 
-    public async Task<bool> UnassignOffer(AssociationRequest request, CancellationToken cancellationToken) {
+    public async Task<bool> UnassignOffer(AssociationRequest request, CancellationToken cancellationToken)
+    {
         var parent = await _repository.GetByIdAsync(request.ParentId, cancellationToken);
         if (parent is null)
         {
@@ -159,7 +163,7 @@ public class OfferApprovalService : IOfferApprovalService
         try
         {
             parent.Offer = null;
-            await Update( parent, cancellationToken );
+            await Update(parent, cancellationToken);
         }
         catch (Exception ex)
         {
@@ -171,7 +175,8 @@ public class OfferApprovalService : IOfferApprovalService
         return true;
     }
 
-    public async Task<bool> AssignApprover(AssociationRequest request, CancellationToken cancellationToken) {
+    public async Task<bool> AssignApprover(AssociationRequest request, CancellationToken cancellationToken)
+    {
 
         var parent = await _repository.GetByIdAsync(request.ParentId, cancellationToken);
         if (parent is null)
@@ -189,7 +194,7 @@ public class OfferApprovalService : IOfferApprovalService
 
             var child = await _serviceResolver.Get<EmployeeService>().Get(childRequest, cancellationToken);
             parent.Approver = child;
-            await Update( parent, cancellationToken );
+            await Update(parent, cancellationToken);
         }
         catch (Exception ex)
         {
@@ -201,7 +206,8 @@ public class OfferApprovalService : IOfferApprovalService
         return true;
     }
 
-    public async Task<bool> UnassignApprover(AssociationRequest request, CancellationToken cancellationToken) {
+    public async Task<bool> UnassignApprover(AssociationRequest request, CancellationToken cancellationToken)
+    {
         var parent = await _repository.GetByIdAsync(request.ParentId, cancellationToken);
         if (parent is null)
         {
@@ -212,7 +218,7 @@ public class OfferApprovalService : IOfferApprovalService
         try
         {
             parent.Approver = null;
-            await Update( parent, cancellationToken );
+            await Update(parent, cancellationToken);
         }
         catch (Exception ex)
         {

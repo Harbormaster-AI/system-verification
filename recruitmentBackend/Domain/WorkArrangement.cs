@@ -36,7 +36,7 @@ namespace recruitmentBackend.Domain;
 
 public enum WorkArrangement
 {
-    Onsite=1,Remote=2,Hybrid=3
+    Onsite = 1, Remote = 2, Hybrid = 3
 }
 
 /// <summary>

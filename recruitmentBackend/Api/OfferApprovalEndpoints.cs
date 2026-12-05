@@ -29,9 +29,10 @@ public static class OfferApprovalEndpoints
     private static async Task<IResult> Create(
         OfferApprovalRequest request,
         IOfferApprovalService service,
-        CancellationToken cancellationToken) {
+        CancellationToken cancellationToken)
+    {
 
-        var model = mapRequestToOfferApproval( request );
+        var model = mapRequestToOfferApproval(request);
 
         try
         {
@@ -48,9 +49,10 @@ public static class OfferApprovalEndpoints
     private static async Task<IResult> Update(
         OfferApprovalRequest request,
         IOfferApprovalService service,
-        CancellationToken cancellationToken) {
+        CancellationToken cancellationToken)
+    {
 
-        var model = mapRequestToOfferApproval( request );
+        var model = mapRequestToOfferApproval(request);
 
         try
         {
@@ -67,25 +69,28 @@ public static class OfferApprovalEndpoints
     private static async Task<IResult> Get(
         IdentifierRequest identifier,
         IOfferApprovalService service,
-        CancellationToken cancellationToken) {
+        CancellationToken cancellationToken)
+    {
 
         var offerApproval = await service.Get(identifier, cancellationToken);
-        return offerApproval is null ? Results.NotFound() : Results.Ok( offerApproval );
+        return offerApproval is null ? Results.NotFound() : Results.Ok(offerApproval);
     }
 
 
     private static async Task<IResult> GetAll(
         IOfferApprovalService service,
-        CancellationToken cancellationToken) {
+        CancellationToken cancellationToken)
+    {
 
         var all = await service.GetAll(cancellationToken);
-        return Results.Ok( all.Select( OfferApprovalResponse.FromModel ) );
-        }
+        return Results.Ok(all.Select(OfferApprovalResponse.FromModel));
+    }
 
     private static async Task<IResult> Delete(
         IdentifierRequest identifier,
         IOfferApprovalService service,
-        CancellationToken cancellationToken) {
+        CancellationToken cancellationToken)
+    {
         var deleted = await service.Delete(identifier, cancellationToken);
         return deleted ? Results.NoContent() : Results.NotFound();
     }
@@ -93,7 +98,8 @@ public static class OfferApprovalEndpoints
     private static async Task<IResult> AssignOffer(
         AssociationRequest request,
         IOfferApprovalService service,
-        CancellationToken cancellationToken) {
+        CancellationToken cancellationToken)
+    {
         var assigned = await service.AssignOffer(request, cancellationToken);
         return assigned ? Results.NoContent() : Results.NotFound();
     }
@@ -101,7 +107,8 @@ public static class OfferApprovalEndpoints
     private static async Task<IResult> UnassignOffer(
     AssociationRequest request,
     IOfferApprovalService service,
-    CancellationToken cancellationToken) {
+    CancellationToken cancellationToken)
+    {
         var unassigned = await service.UnassignOffer(request, cancellationToken);
         return unassigned ? Results.NoContent() : Results.NotFound();
     }
@@ -109,7 +116,8 @@ public static class OfferApprovalEndpoints
     private static async Task<IResult> AssignApprover(
         AssociationRequest request,
         IOfferApprovalService service,
-        CancellationToken cancellationToken) {
+        CancellationToken cancellationToken)
+    {
         var assigned = await service.AssignApprover(request, cancellationToken);
         return assigned ? Results.NoContent() : Results.NotFound();
     }
@@ -117,13 +125,15 @@ public static class OfferApprovalEndpoints
     private static async Task<IResult> UnassignApprover(
     AssociationRequest request,
     IOfferApprovalService service,
-    CancellationToken cancellationToken) {
+    CancellationToken cancellationToken)
+    {
         var unassigned = await service.UnassignApprover(request, cancellationToken);
         return unassigned ? Results.NoContent() : Results.NotFound();
     }
 
 
-    private static OfferApproval mapRequestToOfferApproval( OfferApprovalRequest request ) {
+    private static OfferApproval mapRequestToOfferApproval(OfferApprovalRequest request)
+    {
         var model = new OfferApproval
         {
             Id = request.Id,

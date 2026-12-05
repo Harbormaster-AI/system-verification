@@ -36,7 +36,7 @@ namespace recruitmentBackend.Domain;
 
 public enum PostingStatus
 {
-    Draft=1,Published=2,Closed=3,Archived=4
+    Draft = 1, Published = 2, Closed = 3, Archived = 4
 }
 
 /// <summary>

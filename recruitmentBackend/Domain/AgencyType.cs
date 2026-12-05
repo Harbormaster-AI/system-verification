@@ -36,7 +36,7 @@ namespace recruitmentBackend.Domain;
 
 public enum AgencyType
 {
-    Contingency=1,Retained=2,RPO=3
+    Contingency = 1, Retained = 2, RPO = 3
 }
 
 /// <summary>

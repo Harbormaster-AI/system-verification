@@ -36,7 +36,7 @@ namespace recruitmentBackend.Domain;
 
 public enum FeedbackRecommendation
 {
-    StrongHire=1,Hire=2,Mixed=3,NoHire=4,StrongNoHire=5
+    StrongHire = 1, Hire = 2, Mixed = 3, NoHire = 4, StrongNoHire = 5
 }
 
 /// <summary>

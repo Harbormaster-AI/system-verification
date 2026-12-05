@@ -36,7 +36,7 @@ namespace recruitmentBackend.Domain;
 
 public enum ChannelType
 {
-    JobBoard=1,SocialNetwork=2,Agency=3,University=4,Event=5,InternalPortal=6
+    JobBoard = 1, SocialNetwork = 2, Agency = 3, University = 4, Event = 5, InternalPortal = 6
 }
 
 /// <summary>

@@ -11,9 +11,9 @@ public interface IJobPostingRepository
     Task UpdateAsync(JobPosting jobPosting, CancellationToken cancellationToken);
     Task DeleteAsync(JobPosting jobPosting, CancellationToken cancellationToken);
 
-    Task AddToChannelsAsync( MultipleAssociationRequest request, CancellationToken cancellationToken);
-    Task RemoveFromChannelsAsync( MultipleAssociationRequest request, CancellationToken cancellationToken);
-    Task AddToApplicationsAsync( MultipleAssociationRequest request, CancellationToken cancellationToken);
-    Task RemoveFromApplicationsAsync( MultipleAssociationRequest request, CancellationToken cancellationToken);
+    Task AddToChannelsAsync(MultipleAssociationRequest request, CancellationToken cancellationToken);
+    Task RemoveFromChannelsAsync(MultipleAssociationRequest request, CancellationToken cancellationToken);
+    Task AddToApplicationsAsync(MultipleAssociationRequest request, CancellationToken cancellationToken);
+    Task RemoveFromApplicationsAsync(MultipleAssociationRequest request, CancellationToken cancellationToken);
 
 }

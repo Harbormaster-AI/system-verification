@@ -20,8 +20,8 @@ public static class SourcingChannelEndpoints
         group.MapPut("/assignOrganization", AssignOrganization);
         group.MapPut("/unassignOrganization", UnassignOrganization);
 
-    group.MapPut("/addToJobPostings", AddToJobPostings);
-    group.MapPut("/removeFromJobPostings", RemoveFromJobPostings);
+        group.MapPut("/addToJobPostings", AddToJobPostings);
+        group.MapPut("/removeFromJobPostings", RemoveFromJobPostings);
 
 
         return app;
@@ -30,9 +30,10 @@ public static class SourcingChannelEndpoints
     private static async Task<IResult> Create(
         SourcingChannelRequest request,
         ISourcingChannelService service,
-        CancellationToken cancellationToken) {
+        CancellationToken cancellationToken)
+    {
 
-        var model = mapRequestToSourcingChannel( request );
+        var model = mapRequestToSourcingChannel(request);
 
         try
         {
@@ -49,9 +50,10 @@ public static class SourcingChannelEndpoints
     private static async Task<IResult> Update(
         SourcingChannelRequest request,
         ISourcingChannelService service,
-        CancellationToken cancellationToken) {
+        CancellationToken cancellationToken)
+    {
 
-        var model = mapRequestToSourcingChannel( request );
+        var model = mapRequestToSourcingChannel(request);
 
         try
         {
@@ -68,25 +70,28 @@ public static class SourcingChannelEndpoints
     private static async Task<IResult> Get(
         IdentifierRequest identifier,
         ISourcingChannelService service,
-        CancellationToken cancellationToken) {
+        CancellationToken cancellationToken)
+    {
 
         var sourcingChannel = await service.Get(identifier, cancellationToken);
-        return sourcingChannel is null ? Results.NotFound() : Results.Ok( sourcingChannel );
+        return sourcingChannel is null ? Results.NotFound() : Results.Ok(sourcingChannel);
     }
 
 
     private static async Task<IResult> GetAll(
         ISourcingChannelService service,
-        CancellationToken cancellationToken) {
+        CancellationToken cancellationToken)
+    {
 
         var all = await service.GetAll(cancellationToken);
-        return Results.Ok( all.Select( SourcingChannelResponse.FromModel ) );
-        }
+        return Results.Ok(all.Select(SourcingChannelResponse.FromModel));
+    }
 
     private static async Task<IResult> Delete(
         IdentifierRequest identifier,
         ISourcingChannelService service,
-        CancellationToken cancellationToken) {
+        CancellationToken cancellationToken)
+    {
         var deleted = await service.Delete(identifier, cancellationToken);
         return deleted ? Results.NoContent() : Results.NotFound();
     }
@@ -94,7 +99,8 @@ public static class SourcingChannelEndpoints
     private static async Task<IResult> AssignOrganization(
         AssociationRequest request,
         ISourcingChannelService service,
-        CancellationToken cancellationToken) {
+        CancellationToken cancellationToken)
+    {
         var assigned = await service.AssignOrganization(request, cancellationToken);
         return assigned ? Results.NoContent() : Results.NotFound();
     }
@@ -102,7 +108,8 @@ public static class SourcingChannelEndpoints
     private static async Task<IResult> UnassignOrganization(
     AssociationRequest request,
     ISourcingChannelService service,
-    CancellationToken cancellationToken) {
+    CancellationToken cancellationToken)
+    {
         var unassigned = await service.UnassignOrganization(request, cancellationToken);
         return unassigned ? Results.NoContent() : Results.NotFound();
     }
@@ -111,7 +118,8 @@ public static class SourcingChannelEndpoints
     private static async Task<IResult> AddToJobPostings(
         MultipleAssociationRequest request,
         ISourcingChannelService service,
-        CancellationToken cancellationToken) {
+        CancellationToken cancellationToken)
+    {
         var addTo = await service.AddToJobPostings(request, cancellationToken);
         return addTo ? Results.NoContent() : Results.NotFound();
     }
@@ -119,11 +127,13 @@ public static class SourcingChannelEndpoints
     private static async Task<IResult> RemoveFromJobPostings(
         MultipleAssociationRequest request,
         ISourcingChannelService service,
-        CancellationToken cancellationToken) {
+        CancellationToken cancellationToken)
+    {
         var removeFrom = await service.RemoveFromJobPostings(request, cancellationToken);
         return removeFrom ? Results.NoContent() : Results.NotFound();
     }
-    private static SourcingChannel mapRequestToSourcingChannel( SourcingChannelRequest request ) {
+    private static SourcingChannel mapRequestToSourcingChannel(SourcingChannelRequest request)
+    {
         var model = new SourcingChannel
         {
             Id = request.Id,

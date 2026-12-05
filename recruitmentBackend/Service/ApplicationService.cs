@@ -6,9 +6,10 @@ using recruitmentBackend.Telemetry;
 
 namespace recruitmentBackend.Service;
 
-public interface IApplicationService {
+public interface IApplicationService
+{
 
-    Task Create(Application model , CancellationToken cancellationToken);
+    Task Create(Application model, CancellationToken cancellationToken);
     Task<bool> Update(Application model, CancellationToken cancellationToken);
     Task<Application?> Get(IdentifierRequest identifier, CancellationToken cancellationToken);
     Task<IReadOnlyList<Application>> GetAll(CancellationToken cancellationToken);
@@ -83,7 +84,8 @@ public class ApplicationService : IApplicationService
 
     public async Task<bool> Update(Application model, CancellationToken cancellationToken)
     {
-        try {
+        try
+        {
             var existing = await _repository.GetByIdAsync(model.Id, cancellationToken);
             if (existing is null)
             {
@@ -141,7 +143,8 @@ public class ApplicationService : IApplicationService
         return true;
     }
 
-    public async Task<bool> AssignCandidate(AssociationRequest request, CancellationToken cancellationToken) {
+    public async Task<bool> AssignCandidate(AssociationRequest request, CancellationToken cancellationToken)
+    {
 
         var parent = await _repository.GetByIdAsync(request.ParentId, cancellationToken);
         if (parent is null)
@@ -159,7 +162,7 @@ public class ApplicationService : IApplicationService
 
             var child = await _serviceResolver.Get<CandidateService>().Get(childRequest, cancellationToken);
             parent.Candidate = child;
-            await Update( parent, cancellationToken );
+            await Update(parent, cancellationToken);
         }
         catch (Exception ex)
         {
@@ -171,7 +174,8 @@ public class ApplicationService : IApplicationService
         return true;
     }
 
-    public async Task<bool> UnassignCandidate(AssociationRequest request, CancellationToken cancellationToken) {
+    public async Task<bool> UnassignCandidate(AssociationRequest request, CancellationToken cancellationToken)
+    {
         var parent = await _repository.GetByIdAsync(request.ParentId, cancellationToken);
         if (parent is null)
         {
@@ -182,7 +186,7 @@ public class ApplicationService : IApplicationService
         try
         {
             parent.Candidate = null;
-            await Update( parent, cancellationToken );
+            await Update(parent, cancellationToken);
         }
         catch (Exception ex)
         {
@@ -194,7 +198,8 @@ public class ApplicationService : IApplicationService
         return true;
     }
 
-    public async Task<bool> AssignRequisition(AssociationRequest request, CancellationToken cancellationToken) {
+    public async Task<bool> AssignRequisition(AssociationRequest request, CancellationToken cancellationToken)
+    {
 
         var parent = await _repository.GetByIdAsync(request.ParentId, cancellationToken);
         if (parent is null)
@@ -212,7 +217,7 @@ public class ApplicationService : IApplicationService
 
             var child = await _serviceResolver.Get<JobRequisitionService>().Get(childRequest, cancellationToken);
             parent.Requisition = child;
-            await Update( parent, cancellationToken );
+            await Update(parent, cancellationToken);
         }
         catch (Exception ex)
         {
@@ -224,7 +229,8 @@ public class ApplicationService : IApplicationService
         return true;
     }
 
-    public async Task<bool> UnassignRequisition(AssociationRequest request, CancellationToken cancellationToken) {
+    public async Task<bool> UnassignRequisition(AssociationRequest request, CancellationToken cancellationToken)
+    {
         var parent = await _repository.GetByIdAsync(request.ParentId, cancellationToken);
         if (parent is null)
         {
@@ -235,7 +241,7 @@ public class ApplicationService : IApplicationService
         try
         {
             parent.Requisition = null;
-            await Update( parent, cancellationToken );
+            await Update(parent, cancellationToken);
         }
         catch (Exception ex)
         {
@@ -247,7 +253,8 @@ public class ApplicationService : IApplicationService
         return true;
     }
 
-    public async Task<bool> AssignJobPosting(AssociationRequest request, CancellationToken cancellationToken) {
+    public async Task<bool> AssignJobPosting(AssociationRequest request, CancellationToken cancellationToken)
+    {
 
         var parent = await _repository.GetByIdAsync(request.ParentId, cancellationToken);
         if (parent is null)
@@ -265,7 +272,7 @@ public class ApplicationService : IApplicationService
 
             var child = await _serviceResolver.Get<JobPostingService>().Get(childRequest, cancellationToken);
             parent.JobPosting = child;
-            await Update( parent, cancellationToken );
+            await Update(parent, cancellationToken);
         }
         catch (Exception ex)
         {
@@ -277,7 +284,8 @@ public class ApplicationService : IApplicationService
         return true;
     }
 
-    public async Task<bool> UnassignJobPosting(AssociationRequest request, CancellationToken cancellationToken) {
+    public async Task<bool> UnassignJobPosting(AssociationRequest request, CancellationToken cancellationToken)
+    {
         var parent = await _repository.GetByIdAsync(request.ParentId, cancellationToken);
         if (parent is null)
         {
@@ -288,7 +296,7 @@ public class ApplicationService : IApplicationService
         try
         {
             parent.JobPosting = null;
-            await Update( parent, cancellationToken );
+            await Update(parent, cancellationToken);
         }
         catch (Exception ex)
         {
@@ -300,7 +308,8 @@ public class ApplicationService : IApplicationService
         return true;
     }
 
-    public async Task<bool> AssignRecruiter(AssociationRequest request, CancellationToken cancellationToken) {
+    public async Task<bool> AssignRecruiter(AssociationRequest request, CancellationToken cancellationToken)
+    {
 
         var parent = await _repository.GetByIdAsync(request.ParentId, cancellationToken);
         if (parent is null)
@@ -318,7 +327,7 @@ public class ApplicationService : IApplicationService
 
             var child = await _serviceResolver.Get<RecruiterService>().Get(childRequest, cancellationToken);
             parent.Recruiter = child;
-            await Update( parent, cancellationToken );
+            await Update(parent, cancellationToken);
         }
         catch (Exception ex)
         {
@@ -330,7 +339,8 @@ public class ApplicationService : IApplicationService
         return true;
     }
 
-    public async Task<bool> UnassignRecruiter(AssociationRequest request, CancellationToken cancellationToken) {
+    public async Task<bool> UnassignRecruiter(AssociationRequest request, CancellationToken cancellationToken)
+    {
         var parent = await _repository.GetByIdAsync(request.ParentId, cancellationToken);
         if (parent is null)
         {
@@ -341,7 +351,7 @@ public class ApplicationService : IApplicationService
         try
         {
             parent.Recruiter = null;
-            await Update( parent, cancellationToken );
+            await Update(parent, cancellationToken);
         }
         catch (Exception ex)
         {
@@ -353,7 +363,8 @@ public class ApplicationService : IApplicationService
         return true;
     }
 
-    public async Task<bool> AssignAgencyRecruiter(AssociationRequest request, CancellationToken cancellationToken) {
+    public async Task<bool> AssignAgencyRecruiter(AssociationRequest request, CancellationToken cancellationToken)
+    {
 
         var parent = await _repository.GetByIdAsync(request.ParentId, cancellationToken);
         if (parent is null)
@@ -371,7 +382,7 @@ public class ApplicationService : IApplicationService
 
             var child = await _serviceResolver.Get<AgencyRecruiterService>().Get(childRequest, cancellationToken);
             parent.AgencyRecruiter = child;
-            await Update( parent, cancellationToken );
+            await Update(parent, cancellationToken);
         }
         catch (Exception ex)
         {
@@ -383,7 +394,8 @@ public class ApplicationService : IApplicationService
         return true;
     }
 
-    public async Task<bool> UnassignAgencyRecruiter(AssociationRequest request, CancellationToken cancellationToken) {
+    public async Task<bool> UnassignAgencyRecruiter(AssociationRequest request, CancellationToken cancellationToken)
+    {
         var parent = await _repository.GetByIdAsync(request.ParentId, cancellationToken);
         if (parent is null)
         {
@@ -394,7 +406,7 @@ public class ApplicationService : IApplicationService
         try
         {
             parent.AgencyRecruiter = null;
-            await Update( parent, cancellationToken );
+            await Update(parent, cancellationToken);
         }
         catch (Exception ex)
         {
@@ -406,7 +418,8 @@ public class ApplicationService : IApplicationService
         return true;
     }
 
-    public async Task<bool> AssignResume(AssociationRequest request, CancellationToken cancellationToken) {
+    public async Task<bool> AssignResume(AssociationRequest request, CancellationToken cancellationToken)
+    {
 
         var parent = await _repository.GetByIdAsync(request.ParentId, cancellationToken);
         if (parent is null)
@@ -424,7 +437,7 @@ public class ApplicationService : IApplicationService
 
             var child = await _serviceResolver.Get<ResumeService>().Get(childRequest, cancellationToken);
             parent.Resume = child;
-            await Update( parent, cancellationToken );
+            await Update(parent, cancellationToken);
         }
         catch (Exception ex)
         {
@@ -436,7 +449,8 @@ public class ApplicationService : IApplicationService
         return true;
     }
 
-    public async Task<bool> UnassignResume(AssociationRequest request, CancellationToken cancellationToken) {
+    public async Task<bool> UnassignResume(AssociationRequest request, CancellationToken cancellationToken)
+    {
         var parent = await _repository.GetByIdAsync(request.ParentId, cancellationToken);
         if (parent is null)
         {
@@ -447,7 +461,7 @@ public class ApplicationService : IApplicationService
         try
         {
             parent.Resume = null;
-            await Update( parent, cancellationToken );
+            await Update(parent, cancellationToken);
         }
         catch (Exception ex)
         {
@@ -459,7 +473,8 @@ public class ApplicationService : IApplicationService
         return true;
     }
 
-    public async Task<bool> AssignOffer(AssociationRequest request, CancellationToken cancellationToken) {
+    public async Task<bool> AssignOffer(AssociationRequest request, CancellationToken cancellationToken)
+    {
 
         var parent = await _repository.GetByIdAsync(request.ParentId, cancellationToken);
         if (parent is null)
@@ -477,7 +492,7 @@ public class ApplicationService : IApplicationService
 
             var child = await _serviceResolver.Get<OfferService>().Get(childRequest, cancellationToken);
             parent.Offer = child;
-            await Update( parent, cancellationToken );
+            await Update(parent, cancellationToken);
         }
         catch (Exception ex)
         {
@@ -489,7 +504,8 @@ public class ApplicationService : IApplicationService
         return true;
     }
 
-    public async Task<bool> UnassignOffer(AssociationRequest request, CancellationToken cancellationToken) {
+    public async Task<bool> UnassignOffer(AssociationRequest request, CancellationToken cancellationToken)
+    {
         var parent = await _repository.GetByIdAsync(request.ParentId, cancellationToken);
         if (parent is null)
         {
@@ -500,7 +516,7 @@ public class ApplicationService : IApplicationService
         try
         {
             parent.Offer = null;
-            await Update( parent, cancellationToken );
+            await Update(parent, cancellationToken);
         }
         catch (Exception ex)
         {
@@ -513,8 +529,10 @@ public class ApplicationService : IApplicationService
     }
 
 
-    public async Task<bool> AddToInterviews(MultipleAssociationRequest request, CancellationToken cancellationToken) {
-        try {
+    public async Task<bool> AddToInterviews(MultipleAssociationRequest request, CancellationToken cancellationToken)
+    {
+        try
+        {
             await _telemetry.Execute(
                 "Application",
                 "AddToInterviews",
@@ -522,16 +540,18 @@ public class ApplicationService : IApplicationService
         }
         catch (Exception ex)
         {
-           _logger.LogError(
-                   ex,
-                   "Unexpected error while creating Transaction.");
+            _logger.LogError(
+                    ex,
+                    "Unexpected error while creating Transaction.");
             return false;
         }
         return true;
     }
 
-    public async Task<bool> RemoveFromInterviews(MultipleAssociationRequest request, CancellationToken cancellationToken) {
-        try {
+    public async Task<bool> RemoveFromInterviews(MultipleAssociationRequest request, CancellationToken cancellationToken)
+    {
+        try
+        {
             await _telemetry.Execute(
                 "Application",
                 "RemoveFromInterviews",
@@ -547,8 +567,10 @@ public class ApplicationService : IApplicationService
         return true;
     }
 
-    public async Task<bool> AddToAssessments(MultipleAssociationRequest request, CancellationToken cancellationToken) {
-        try {
+    public async Task<bool> AddToAssessments(MultipleAssociationRequest request, CancellationToken cancellationToken)
+    {
+        try
+        {
             await _telemetry.Execute(
                 "Application",
                 "AddToAssessments",
@@ -556,16 +578,18 @@ public class ApplicationService : IApplicationService
         }
         catch (Exception ex)
         {
-           _logger.LogError(
-                   ex,
-                   "Unexpected error while creating Transaction.");
+            _logger.LogError(
+                    ex,
+                    "Unexpected error while creating Transaction.");
             return false;
         }
         return true;
     }
 
-    public async Task<bool> RemoveFromAssessments(MultipleAssociationRequest request, CancellationToken cancellationToken) {
-        try {
+    public async Task<bool> RemoveFromAssessments(MultipleAssociationRequest request, CancellationToken cancellationToken)
+    {
+        try
+        {
             await _telemetry.Execute(
                 "Application",
                 "RemoveFromAssessments",
@@ -581,8 +605,10 @@ public class ApplicationService : IApplicationService
         return true;
     }
 
-    public async Task<bool> AddToBackgroundChecks(MultipleAssociationRequest request, CancellationToken cancellationToken) {
-        try {
+    public async Task<bool> AddToBackgroundChecks(MultipleAssociationRequest request, CancellationToken cancellationToken)
+    {
+        try
+        {
             await _telemetry.Execute(
                 "Application",
                 "AddToBackgroundChecks",
@@ -590,16 +616,18 @@ public class ApplicationService : IApplicationService
         }
         catch (Exception ex)
         {
-           _logger.LogError(
-                   ex,
-                   "Unexpected error while creating Transaction.");
+            _logger.LogError(
+                    ex,
+                    "Unexpected error while creating Transaction.");
             return false;
         }
         return true;
     }
 
-    public async Task<bool> RemoveFromBackgroundChecks(MultipleAssociationRequest request, CancellationToken cancellationToken) {
-        try {
+    public async Task<bool> RemoveFromBackgroundChecks(MultipleAssociationRequest request, CancellationToken cancellationToken)
+    {
+        try
+        {
             await _telemetry.Execute(
                 "Application",
                 "RemoveFromBackgroundChecks",
@@ -615,8 +643,10 @@ public class ApplicationService : IApplicationService
         return true;
     }
 
-    public async Task<bool> AddToStageHistory(MultipleAssociationRequest request, CancellationToken cancellationToken) {
-        try {
+    public async Task<bool> AddToStageHistory(MultipleAssociationRequest request, CancellationToken cancellationToken)
+    {
+        try
+        {
             await _telemetry.Execute(
                 "Application",
                 "AddToStageHistory",
@@ -624,16 +654,18 @@ public class ApplicationService : IApplicationService
         }
         catch (Exception ex)
         {
-           _logger.LogError(
-                   ex,
-                   "Unexpected error while creating Transaction.");
+            _logger.LogError(
+                    ex,
+                    "Unexpected error while creating Transaction.");
             return false;
         }
         return true;
     }
 
-    public async Task<bool> RemoveFromStageHistory(MultipleAssociationRequest request, CancellationToken cancellationToken) {
-        try {
+    public async Task<bool> RemoveFromStageHistory(MultipleAssociationRequest request, CancellationToken cancellationToken)
+    {
+        try
+        {
             await _telemetry.Execute(
                 "Application",
                 "RemoveFromStageHistory",
@@ -649,8 +681,10 @@ public class ApplicationService : IApplicationService
         return true;
     }
 
-    public async Task<bool> AddToCommunications(MultipleAssociationRequest request, CancellationToken cancellationToken) {
-        try {
+    public async Task<bool> AddToCommunications(MultipleAssociationRequest request, CancellationToken cancellationToken)
+    {
+        try
+        {
             await _telemetry.Execute(
                 "Application",
                 "AddToCommunications",
@@ -658,16 +692,18 @@ public class ApplicationService : IApplicationService
         }
         catch (Exception ex)
         {
-           _logger.LogError(
-                   ex,
-                   "Unexpected error while creating Transaction.");
+            _logger.LogError(
+                    ex,
+                    "Unexpected error while creating Transaction.");
             return false;
         }
         return true;
     }
 
-    public async Task<bool> RemoveFromCommunications(MultipleAssociationRequest request, CancellationToken cancellationToken) {
-        try {
+    public async Task<bool> RemoveFromCommunications(MultipleAssociationRequest request, CancellationToken cancellationToken)
+    {
+        try
+        {
             await _telemetry.Execute(
                 "Application",
                 "RemoveFromCommunications",
