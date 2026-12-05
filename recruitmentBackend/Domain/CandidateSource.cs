@@ -36,7 +36,7 @@ namespace recruitmentBackend.Domain;
 
 public enum CandidateSource
 {
-    JobBoard=1,CareerSite=2,Referral=3,Agency=4,Social=5,Event=6,Sourcing=7,Internal=8
+    JobBoard = 1, CareerSite = 2, Referral = 3, Agency = 4, Social = 5, Event = 6, Sourcing = 7, Internal = 8
 }
 
 /// <summary>

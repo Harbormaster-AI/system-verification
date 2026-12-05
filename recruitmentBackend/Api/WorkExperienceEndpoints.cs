@@ -27,9 +27,10 @@ public static class WorkExperienceEndpoints
     private static async Task<IResult> Create(
         WorkExperienceRequest request,
         IWorkExperienceService service,
-        CancellationToken cancellationToken) {
+        CancellationToken cancellationToken)
+    {
 
-        var model = mapRequestToWorkExperience( request );
+        var model = mapRequestToWorkExperience(request);
 
         try
         {
@@ -46,9 +47,10 @@ public static class WorkExperienceEndpoints
     private static async Task<IResult> Update(
         WorkExperienceRequest request,
         IWorkExperienceService service,
-        CancellationToken cancellationToken) {
+        CancellationToken cancellationToken)
+    {
 
-        var model = mapRequestToWorkExperience( request );
+        var model = mapRequestToWorkExperience(request);
 
         try
         {
@@ -65,25 +67,28 @@ public static class WorkExperienceEndpoints
     private static async Task<IResult> Get(
         IdentifierRequest identifier,
         IWorkExperienceService service,
-        CancellationToken cancellationToken) {
+        CancellationToken cancellationToken)
+    {
 
         var workExperience = await service.Get(identifier, cancellationToken);
-        return workExperience is null ? Results.NotFound() : Results.Ok( workExperience );
+        return workExperience is null ? Results.NotFound() : Results.Ok(workExperience);
     }
 
 
     private static async Task<IResult> GetAll(
         IWorkExperienceService service,
-        CancellationToken cancellationToken) {
+        CancellationToken cancellationToken)
+    {
 
         var all = await service.GetAll(cancellationToken);
-        return Results.Ok( all.Select( WorkExperienceResponse.FromModel ) );
-        }
+        return Results.Ok(all.Select(WorkExperienceResponse.FromModel));
+    }
 
     private static async Task<IResult> Delete(
         IdentifierRequest identifier,
         IWorkExperienceService service,
-        CancellationToken cancellationToken) {
+        CancellationToken cancellationToken)
+    {
         var deleted = await service.Delete(identifier, cancellationToken);
         return deleted ? Results.NoContent() : Results.NotFound();
     }
@@ -91,7 +96,8 @@ public static class WorkExperienceEndpoints
     private static async Task<IResult> AssignResume(
         AssociationRequest request,
         IWorkExperienceService service,
-        CancellationToken cancellationToken) {
+        CancellationToken cancellationToken)
+    {
         var assigned = await service.AssignResume(request, cancellationToken);
         return assigned ? Results.NoContent() : Results.NotFound();
     }
@@ -99,13 +105,15 @@ public static class WorkExperienceEndpoints
     private static async Task<IResult> UnassignResume(
     AssociationRequest request,
     IWorkExperienceService service,
-    CancellationToken cancellationToken) {
+    CancellationToken cancellationToken)
+    {
         var unassigned = await service.UnassignResume(request, cancellationToken);
         return unassigned ? Results.NoContent() : Results.NotFound();
     }
 
 
-    private static WorkExperience mapRequestToWorkExperience( WorkExperienceRequest request ) {
+    private static WorkExperience mapRequestToWorkExperience(WorkExperienceRequest request)
+    {
         var model = new WorkExperience
         {
             Id = request.Id,

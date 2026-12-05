@@ -36,7 +36,7 @@ namespace recruitmentBackend.Domain;
 
 public enum InterviewType
 {
-    PhoneScreen=1,Technical=2,Behavioral=3,Panel=4,HiringManager=5,Executive=6
+    PhoneScreen = 1, Technical = 2, Behavioral = 3, Panel = 4, HiringManager = 5, Executive = 6
 }
 
 /// <summary>

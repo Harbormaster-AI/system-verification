@@ -36,7 +36,7 @@ namespace recruitmentBackend.Domain;
 
 public enum AssessmentStatus
 {
-    Assigned=1,InProgress=2,Completed=3,Expired=4
+    Assigned = 1, InProgress = 2, Completed = 3, Expired = 4
 }
 
 /// <summary>

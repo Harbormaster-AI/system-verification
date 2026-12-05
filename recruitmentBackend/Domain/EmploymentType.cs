@@ -36,7 +36,7 @@ namespace recruitmentBackend.Domain;
 
 public enum EmploymentType
 {
-    FullTime=1,PartTime=2,Contract=3,Internship=4,Temporary=5
+    FullTime = 1, PartTime = 2, Contract = 3, Internship = 4, Temporary = 5
 }
 
 /// <summary>

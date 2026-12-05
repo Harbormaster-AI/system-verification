@@ -11,15 +11,15 @@ public interface IApplicationRepository
     Task UpdateAsync(Application application, CancellationToken cancellationToken);
     Task DeleteAsync(Application application, CancellationToken cancellationToken);
 
-    Task AddToInterviewsAsync( MultipleAssociationRequest request, CancellationToken cancellationToken);
-    Task RemoveFromInterviewsAsync( MultipleAssociationRequest request, CancellationToken cancellationToken);
-    Task AddToAssessmentsAsync( MultipleAssociationRequest request, CancellationToken cancellationToken);
-    Task RemoveFromAssessmentsAsync( MultipleAssociationRequest request, CancellationToken cancellationToken);
-    Task AddToBackgroundChecksAsync( MultipleAssociationRequest request, CancellationToken cancellationToken);
-    Task RemoveFromBackgroundChecksAsync( MultipleAssociationRequest request, CancellationToken cancellationToken);
-    Task AddToStageHistoryAsync( MultipleAssociationRequest request, CancellationToken cancellationToken);
-    Task RemoveFromStageHistoryAsync( MultipleAssociationRequest request, CancellationToken cancellationToken);
-    Task AddToCommunicationsAsync( MultipleAssociationRequest request, CancellationToken cancellationToken);
-    Task RemoveFromCommunicationsAsync( MultipleAssociationRequest request, CancellationToken cancellationToken);
+    Task AddToInterviewsAsync(MultipleAssociationRequest request, CancellationToken cancellationToken);
+    Task RemoveFromInterviewsAsync(MultipleAssociationRequest request, CancellationToken cancellationToken);
+    Task AddToAssessmentsAsync(MultipleAssociationRequest request, CancellationToken cancellationToken);
+    Task RemoveFromAssessmentsAsync(MultipleAssociationRequest request, CancellationToken cancellationToken);
+    Task AddToBackgroundChecksAsync(MultipleAssociationRequest request, CancellationToken cancellationToken);
+    Task RemoveFromBackgroundChecksAsync(MultipleAssociationRequest request, CancellationToken cancellationToken);
+    Task AddToStageHistoryAsync(MultipleAssociationRequest request, CancellationToken cancellationToken);
+    Task RemoveFromStageHistoryAsync(MultipleAssociationRequest request, CancellationToken cancellationToken);
+    Task AddToCommunicationsAsync(MultipleAssociationRequest request, CancellationToken cancellationToken);
+    Task RemoveFromCommunicationsAsync(MultipleAssociationRequest request, CancellationToken cancellationToken);
 
 }

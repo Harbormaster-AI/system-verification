@@ -11,7 +11,7 @@ public interface IHiringManagerRepository
     Task UpdateAsync(HiringManager hiringManager, CancellationToken cancellationToken);
     Task DeleteAsync(HiringManager hiringManager, CancellationToken cancellationToken);
 
-    Task AddToJobRequisitionsAsync( MultipleAssociationRequest request, CancellationToken cancellationToken);
-    Task RemoveFromJobRequisitionsAsync( MultipleAssociationRequest request, CancellationToken cancellationToken);
+    Task AddToJobRequisitionsAsync(MultipleAssociationRequest request, CancellationToken cancellationToken);
+    Task RemoveFromJobRequisitionsAsync(MultipleAssociationRequest request, CancellationToken cancellationToken);
 
 }

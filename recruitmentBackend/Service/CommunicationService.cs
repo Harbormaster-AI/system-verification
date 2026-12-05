@@ -6,9 +6,10 @@ using recruitmentBackend.Telemetry;
 
 namespace recruitmentBackend.Service;
 
-public interface ICommunicationService {
+public interface ICommunicationService
+{
 
-    Task Create(Communication model , CancellationToken cancellationToken);
+    Task Create(Communication model, CancellationToken cancellationToken);
     Task<bool> Update(Communication model, CancellationToken cancellationToken);
     Task<Communication?> Get(IdentifierRequest identifier, CancellationToken cancellationToken);
     Task<IReadOnlyList<Communication>> GetAll(CancellationToken cancellationToken);
@@ -65,7 +66,8 @@ public class CommunicationService : ICommunicationService
 
     public async Task<bool> Update(Communication model, CancellationToken cancellationToken)
     {
-        try {
+        try
+        {
             var existing = await _repository.GetByIdAsync(model.Id, cancellationToken);
             if (existing is null)
             {
@@ -123,7 +125,8 @@ public class CommunicationService : ICommunicationService
         return true;
     }
 
-    public async Task<bool> AssignApplication(AssociationRequest request, CancellationToken cancellationToken) {
+    public async Task<bool> AssignApplication(AssociationRequest request, CancellationToken cancellationToken)
+    {
 
         var parent = await _repository.GetByIdAsync(request.ParentId, cancellationToken);
         if (parent is null)
@@ -141,7 +144,7 @@ public class CommunicationService : ICommunicationService
 
             var child = await _serviceResolver.Get<ApplicationService>().Get(childRequest, cancellationToken);
             parent.Application = child;
-            await Update( parent, cancellationToken );
+            await Update(parent, cancellationToken);
         }
         catch (Exception ex)
         {
@@ -153,7 +156,8 @@ public class CommunicationService : ICommunicationService
         return true;
     }
 
-    public async Task<bool> UnassignApplication(AssociationRequest request, CancellationToken cancellationToken) {
+    public async Task<bool> UnassignApplication(AssociationRequest request, CancellationToken cancellationToken)
+    {
         var parent = await _repository.GetByIdAsync(request.ParentId, cancellationToken);
         if (parent is null)
         {
@@ -164,7 +168,7 @@ public class CommunicationService : ICommunicationService
         try
         {
             parent.Application = null;
-            await Update( parent, cancellationToken );
+            await Update(parent, cancellationToken);
         }
         catch (Exception ex)
         {
@@ -176,7 +180,8 @@ public class CommunicationService : ICommunicationService
         return true;
     }
 
-    public async Task<bool> AssignSenderRecruiter(AssociationRequest request, CancellationToken cancellationToken) {
+    public async Task<bool> AssignSenderRecruiter(AssociationRequest request, CancellationToken cancellationToken)
+    {
 
         var parent = await _repository.GetByIdAsync(request.ParentId, cancellationToken);
         if (parent is null)
@@ -194,7 +199,7 @@ public class CommunicationService : ICommunicationService
 
             var child = await _serviceResolver.Get<RecruiterService>().Get(childRequest, cancellationToken);
             parent.SenderRecruiter = child;
-            await Update( parent, cancellationToken );
+            await Update(parent, cancellationToken);
         }
         catch (Exception ex)
         {
@@ -206,7 +211,8 @@ public class CommunicationService : ICommunicationService
         return true;
     }
 
-    public async Task<bool> UnassignSenderRecruiter(AssociationRequest request, CancellationToken cancellationToken) {
+    public async Task<bool> UnassignSenderRecruiter(AssociationRequest request, CancellationToken cancellationToken)
+    {
         var parent = await _repository.GetByIdAsync(request.ParentId, cancellationToken);
         if (parent is null)
         {
@@ -217,7 +223,7 @@ public class CommunicationService : ICommunicationService
         try
         {
             parent.SenderRecruiter = null;
-            await Update( parent, cancellationToken );
+            await Update(parent, cancellationToken);
         }
         catch (Exception ex)
         {
@@ -229,7 +235,8 @@ public class CommunicationService : ICommunicationService
         return true;
     }
 
-    public async Task<bool> AssignRecipientCandidate(AssociationRequest request, CancellationToken cancellationToken) {
+    public async Task<bool> AssignRecipientCandidate(AssociationRequest request, CancellationToken cancellationToken)
+    {
 
         var parent = await _repository.GetByIdAsync(request.ParentId, cancellationToken);
         if (parent is null)
@@ -247,7 +254,7 @@ public class CommunicationService : ICommunicationService
 
             var child = await _serviceResolver.Get<CandidateService>().Get(childRequest, cancellationToken);
             parent.RecipientCandidate = child;
-            await Update( parent, cancellationToken );
+            await Update(parent, cancellationToken);
         }
         catch (Exception ex)
         {
@@ -259,7 +266,8 @@ public class CommunicationService : ICommunicationService
         return true;
     }
 
-    public async Task<bool> UnassignRecipientCandidate(AssociationRequest request, CancellationToken cancellationToken) {
+    public async Task<bool> UnassignRecipientCandidate(AssociationRequest request, CancellationToken cancellationToken)
+    {
         var parent = await _repository.GetByIdAsync(request.ParentId, cancellationToken);
         if (parent is null)
         {
@@ -270,7 +278,7 @@ public class CommunicationService : ICommunicationService
         try
         {
             parent.RecipientCandidate = null;
-            await Update( parent, cancellationToken );
+            await Update(parent, cancellationToken);
         }
         catch (Exception ex)
         {

@@ -36,7 +36,7 @@ namespace recruitmentBackend.Domain;
 
 public enum RelocationPreference
 {
-    TRUE=1,FALSE=2,Negotiable=3
+    TRUE = 1, FALSE = 2, Negotiable = 3
 }
 
 /// <summary>

@@ -31,9 +31,10 @@ public static class CommunicationEndpoints
     private static async Task<IResult> Create(
         CommunicationRequest request,
         ICommunicationService service,
-        CancellationToken cancellationToken) {
+        CancellationToken cancellationToken)
+    {
 
-        var model = mapRequestToCommunication( request );
+        var model = mapRequestToCommunication(request);
 
         try
         {
@@ -50,9 +51,10 @@ public static class CommunicationEndpoints
     private static async Task<IResult> Update(
         CommunicationRequest request,
         ICommunicationService service,
-        CancellationToken cancellationToken) {
+        CancellationToken cancellationToken)
+    {
 
-        var model = mapRequestToCommunication( request );
+        var model = mapRequestToCommunication(request);
 
         try
         {
@@ -69,25 +71,28 @@ public static class CommunicationEndpoints
     private static async Task<IResult> Get(
         IdentifierRequest identifier,
         ICommunicationService service,
-        CancellationToken cancellationToken) {
+        CancellationToken cancellationToken)
+    {
 
         var communication = await service.Get(identifier, cancellationToken);
-        return communication is null ? Results.NotFound() : Results.Ok( communication );
+        return communication is null ? Results.NotFound() : Results.Ok(communication);
     }
 
 
     private static async Task<IResult> GetAll(
         ICommunicationService service,
-        CancellationToken cancellationToken) {
+        CancellationToken cancellationToken)
+    {
 
         var all = await service.GetAll(cancellationToken);
-        return Results.Ok( all.Select( CommunicationResponse.FromModel ) );
-        }
+        return Results.Ok(all.Select(CommunicationResponse.FromModel));
+    }
 
     private static async Task<IResult> Delete(
         IdentifierRequest identifier,
         ICommunicationService service,
-        CancellationToken cancellationToken) {
+        CancellationToken cancellationToken)
+    {
         var deleted = await service.Delete(identifier, cancellationToken);
         return deleted ? Results.NoContent() : Results.NotFound();
     }
@@ -95,7 +100,8 @@ public static class CommunicationEndpoints
     private static async Task<IResult> AssignApplication(
         AssociationRequest request,
         ICommunicationService service,
-        CancellationToken cancellationToken) {
+        CancellationToken cancellationToken)
+    {
         var assigned = await service.AssignApplication(request, cancellationToken);
         return assigned ? Results.NoContent() : Results.NotFound();
     }
@@ -103,7 +109,8 @@ public static class CommunicationEndpoints
     private static async Task<IResult> UnassignApplication(
     AssociationRequest request,
     ICommunicationService service,
-    CancellationToken cancellationToken) {
+    CancellationToken cancellationToken)
+    {
         var unassigned = await service.UnassignApplication(request, cancellationToken);
         return unassigned ? Results.NoContent() : Results.NotFound();
     }
@@ -111,7 +118,8 @@ public static class CommunicationEndpoints
     private static async Task<IResult> AssignSenderRecruiter(
         AssociationRequest request,
         ICommunicationService service,
-        CancellationToken cancellationToken) {
+        CancellationToken cancellationToken)
+    {
         var assigned = await service.AssignSenderRecruiter(request, cancellationToken);
         return assigned ? Results.NoContent() : Results.NotFound();
     }
@@ -119,7 +127,8 @@ public static class CommunicationEndpoints
     private static async Task<IResult> UnassignSenderRecruiter(
     AssociationRequest request,
     ICommunicationService service,
-    CancellationToken cancellationToken) {
+    CancellationToken cancellationToken)
+    {
         var unassigned = await service.UnassignSenderRecruiter(request, cancellationToken);
         return unassigned ? Results.NoContent() : Results.NotFound();
     }
@@ -127,7 +136,8 @@ public static class CommunicationEndpoints
     private static async Task<IResult> AssignRecipientCandidate(
         AssociationRequest request,
         ICommunicationService service,
-        CancellationToken cancellationToken) {
+        CancellationToken cancellationToken)
+    {
         var assigned = await service.AssignRecipientCandidate(request, cancellationToken);
         return assigned ? Results.NoContent() : Results.NotFound();
     }
@@ -135,13 +145,15 @@ public static class CommunicationEndpoints
     private static async Task<IResult> UnassignRecipientCandidate(
     AssociationRequest request,
     ICommunicationService service,
-    CancellationToken cancellationToken) {
+    CancellationToken cancellationToken)
+    {
         var unassigned = await service.UnassignRecipientCandidate(request, cancellationToken);
         return unassigned ? Results.NoContent() : Results.NotFound();
     }
 
 
-    private static Communication mapRequestToCommunication( CommunicationRequest request ) {
+    private static Communication mapRequestToCommunication(CommunicationRequest request)
+    {
         var model = new Communication
         {
             Id = request.Id,

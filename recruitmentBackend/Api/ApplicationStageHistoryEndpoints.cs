@@ -27,9 +27,10 @@ public static class ApplicationStageHistoryEndpoints
     private static async Task<IResult> Create(
         ApplicationStageHistoryRequest request,
         IApplicationStageHistoryService service,
-        CancellationToken cancellationToken) {
+        CancellationToken cancellationToken)
+    {
 
-        var model = mapRequestToApplicationStageHistory( request );
+        var model = mapRequestToApplicationStageHistory(request);
 
         try
         {
@@ -46,9 +47,10 @@ public static class ApplicationStageHistoryEndpoints
     private static async Task<IResult> Update(
         ApplicationStageHistoryRequest request,
         IApplicationStageHistoryService service,
-        CancellationToken cancellationToken) {
+        CancellationToken cancellationToken)
+    {
 
-        var model = mapRequestToApplicationStageHistory( request );
+        var model = mapRequestToApplicationStageHistory(request);
 
         try
         {
@@ -65,25 +67,28 @@ public static class ApplicationStageHistoryEndpoints
     private static async Task<IResult> Get(
         IdentifierRequest identifier,
         IApplicationStageHistoryService service,
-        CancellationToken cancellationToken) {
+        CancellationToken cancellationToken)
+    {
 
         var applicationStageHistory = await service.Get(identifier, cancellationToken);
-        return applicationStageHistory is null ? Results.NotFound() : Results.Ok( applicationStageHistory );
+        return applicationStageHistory is null ? Results.NotFound() : Results.Ok(applicationStageHistory);
     }
 
 
     private static async Task<IResult> GetAll(
         IApplicationStageHistoryService service,
-        CancellationToken cancellationToken) {
+        CancellationToken cancellationToken)
+    {
 
         var all = await service.GetAll(cancellationToken);
-        return Results.Ok( all.Select( ApplicationStageHistoryResponse.FromModel ) );
-        }
+        return Results.Ok(all.Select(ApplicationStageHistoryResponse.FromModel));
+    }
 
     private static async Task<IResult> Delete(
         IdentifierRequest identifier,
         IApplicationStageHistoryService service,
-        CancellationToken cancellationToken) {
+        CancellationToken cancellationToken)
+    {
         var deleted = await service.Delete(identifier, cancellationToken);
         return deleted ? Results.NoContent() : Results.NotFound();
     }
@@ -91,7 +96,8 @@ public static class ApplicationStageHistoryEndpoints
     private static async Task<IResult> AssignApplication(
         AssociationRequest request,
         IApplicationStageHistoryService service,
-        CancellationToken cancellationToken) {
+        CancellationToken cancellationToken)
+    {
         var assigned = await service.AssignApplication(request, cancellationToken);
         return assigned ? Results.NoContent() : Results.NotFound();
     }
@@ -99,13 +105,15 @@ public static class ApplicationStageHistoryEndpoints
     private static async Task<IResult> UnassignApplication(
     AssociationRequest request,
     IApplicationStageHistoryService service,
-    CancellationToken cancellationToken) {
+    CancellationToken cancellationToken)
+    {
         var unassigned = await service.UnassignApplication(request, cancellationToken);
         return unassigned ? Results.NoContent() : Results.NotFound();
     }
 
 
-    private static ApplicationStageHistory mapRequestToApplicationStageHistory( ApplicationStageHistoryRequest request ) {
+    private static ApplicationStageHistory mapRequestToApplicationStageHistory(ApplicationStageHistoryRequest request)
+    {
         var model = new ApplicationStageHistory
         {
             Id = request.Id,

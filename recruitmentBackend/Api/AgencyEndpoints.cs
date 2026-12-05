@@ -18,14 +18,14 @@ public static class AgencyEndpoints
         group.MapPost("/delete", Delete);
 
 
-    group.MapPut("/addToRecruiters", AddToRecruiters);
-    group.MapPut("/removeFromRecruiters", RemoveFromRecruiters);
+        group.MapPut("/addToRecruiters", AddToRecruiters);
+        group.MapPut("/removeFromRecruiters", RemoveFromRecruiters);
 
-    group.MapPut("/addToVendorAgreements", AddToVendorAgreements);
-    group.MapPut("/removeFromVendorAgreements", RemoveFromVendorAgreements);
+        group.MapPut("/addToVendorAgreements", AddToVendorAgreements);
+        group.MapPut("/removeFromVendorAgreements", RemoveFromVendorAgreements);
 
-    group.MapPut("/addToBackgroundChecks", AddToBackgroundChecks);
-    group.MapPut("/removeFromBackgroundChecks", RemoveFromBackgroundChecks);
+        group.MapPut("/addToBackgroundChecks", AddToBackgroundChecks);
+        group.MapPut("/removeFromBackgroundChecks", RemoveFromBackgroundChecks);
 
 
         return app;
@@ -34,9 +34,10 @@ public static class AgencyEndpoints
     private static async Task<IResult> Create(
         AgencyRequest request,
         IAgencyService service,
-        CancellationToken cancellationToken) {
+        CancellationToken cancellationToken)
+    {
 
-        var model = mapRequestToAgency( request );
+        var model = mapRequestToAgency(request);
 
         try
         {
@@ -53,9 +54,10 @@ public static class AgencyEndpoints
     private static async Task<IResult> Update(
         AgencyRequest request,
         IAgencyService service,
-        CancellationToken cancellationToken) {
+        CancellationToken cancellationToken)
+    {
 
-        var model = mapRequestToAgency( request );
+        var model = mapRequestToAgency(request);
 
         try
         {
@@ -72,25 +74,28 @@ public static class AgencyEndpoints
     private static async Task<IResult> Get(
         IdentifierRequest identifier,
         IAgencyService service,
-        CancellationToken cancellationToken) {
+        CancellationToken cancellationToken)
+    {
 
         var agency = await service.Get(identifier, cancellationToken);
-        return agency is null ? Results.NotFound() : Results.Ok( agency );
+        return agency is null ? Results.NotFound() : Results.Ok(agency);
     }
 
 
     private static async Task<IResult> GetAll(
         IAgencyService service,
-        CancellationToken cancellationToken) {
+        CancellationToken cancellationToken)
+    {
 
         var all = await service.GetAll(cancellationToken);
-        return Results.Ok( all.Select( AgencyResponse.FromModel ) );
-        }
+        return Results.Ok(all.Select(AgencyResponse.FromModel));
+    }
 
     private static async Task<IResult> Delete(
         IdentifierRequest identifier,
         IAgencyService service,
-        CancellationToken cancellationToken) {
+        CancellationToken cancellationToken)
+    {
         var deleted = await service.Delete(identifier, cancellationToken);
         return deleted ? Results.NoContent() : Results.NotFound();
     }
@@ -99,7 +104,8 @@ public static class AgencyEndpoints
     private static async Task<IResult> AddToRecruiters(
         MultipleAssociationRequest request,
         IAgencyService service,
-        CancellationToken cancellationToken) {
+        CancellationToken cancellationToken)
+    {
         var addTo = await service.AddToRecruiters(request, cancellationToken);
         return addTo ? Results.NoContent() : Results.NotFound();
     }
@@ -107,14 +113,16 @@ public static class AgencyEndpoints
     private static async Task<IResult> RemoveFromRecruiters(
         MultipleAssociationRequest request,
         IAgencyService service,
-        CancellationToken cancellationToken) {
+        CancellationToken cancellationToken)
+    {
         var removeFrom = await service.RemoveFromRecruiters(request, cancellationToken);
         return removeFrom ? Results.NoContent() : Results.NotFound();
     }
     private static async Task<IResult> AddToVendorAgreements(
         MultipleAssociationRequest request,
         IAgencyService service,
-        CancellationToken cancellationToken) {
+        CancellationToken cancellationToken)
+    {
         var addTo = await service.AddToVendorAgreements(request, cancellationToken);
         return addTo ? Results.NoContent() : Results.NotFound();
     }
@@ -122,14 +130,16 @@ public static class AgencyEndpoints
     private static async Task<IResult> RemoveFromVendorAgreements(
         MultipleAssociationRequest request,
         IAgencyService service,
-        CancellationToken cancellationToken) {
+        CancellationToken cancellationToken)
+    {
         var removeFrom = await service.RemoveFromVendorAgreements(request, cancellationToken);
         return removeFrom ? Results.NoContent() : Results.NotFound();
     }
     private static async Task<IResult> AddToBackgroundChecks(
         MultipleAssociationRequest request,
         IAgencyService service,
-        CancellationToken cancellationToken) {
+        CancellationToken cancellationToken)
+    {
         var addTo = await service.AddToBackgroundChecks(request, cancellationToken);
         return addTo ? Results.NoContent() : Results.NotFound();
     }
@@ -137,11 +147,13 @@ public static class AgencyEndpoints
     private static async Task<IResult> RemoveFromBackgroundChecks(
         MultipleAssociationRequest request,
         IAgencyService service,
-        CancellationToken cancellationToken) {
+        CancellationToken cancellationToken)
+    {
         var removeFrom = await service.RemoveFromBackgroundChecks(request, cancellationToken);
         return removeFrom ? Results.NoContent() : Results.NotFound();
     }
-    private static Agency mapRequestToAgency( AgencyRequest request ) {
+    private static Agency mapRequestToAgency(AgencyRequest request)
+    {
         var model = new Agency
         {
             Id = request.Id,

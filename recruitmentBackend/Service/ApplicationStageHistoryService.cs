@@ -6,9 +6,10 @@ using recruitmentBackend.Telemetry;
 
 namespace recruitmentBackend.Service;
 
-public interface IApplicationStageHistoryService {
+public interface IApplicationStageHistoryService
+{
 
-    Task Create(ApplicationStageHistory model , CancellationToken cancellationToken);
+    Task Create(ApplicationStageHistory model, CancellationToken cancellationToken);
     Task<bool> Update(ApplicationStageHistory model, CancellationToken cancellationToken);
     Task<ApplicationStageHistory?> Get(IdentifierRequest identifier, CancellationToken cancellationToken);
     Task<IReadOnlyList<ApplicationStageHistory>> GetAll(CancellationToken cancellationToken);
@@ -61,7 +62,8 @@ public class ApplicationStageHistoryService : IApplicationStageHistoryService
 
     public async Task<bool> Update(ApplicationStageHistory model, CancellationToken cancellationToken)
     {
-        try {
+        try
+        {
             var existing = await _repository.GetByIdAsync(model.Id, cancellationToken);
             if (existing is null)
             {
@@ -117,7 +119,8 @@ public class ApplicationStageHistoryService : IApplicationStageHistoryService
         return true;
     }
 
-    public async Task<bool> AssignApplication(AssociationRequest request, CancellationToken cancellationToken) {
+    public async Task<bool> AssignApplication(AssociationRequest request, CancellationToken cancellationToken)
+    {
 
         var parent = await _repository.GetByIdAsync(request.ParentId, cancellationToken);
         if (parent is null)
@@ -135,7 +138,7 @@ public class ApplicationStageHistoryService : IApplicationStageHistoryService
 
             var child = await _serviceResolver.Get<ApplicationService>().Get(childRequest, cancellationToken);
             parent.Application = child;
-            await Update( parent, cancellationToken );
+            await Update(parent, cancellationToken);
         }
         catch (Exception ex)
         {
@@ -147,7 +150,8 @@ public class ApplicationStageHistoryService : IApplicationStageHistoryService
         return true;
     }
 
-    public async Task<bool> UnassignApplication(AssociationRequest request, CancellationToken cancellationToken) {
+    public async Task<bool> UnassignApplication(AssociationRequest request, CancellationToken cancellationToken)
+    {
         var parent = await _repository.GetByIdAsync(request.ParentId, cancellationToken);
         if (parent is null)
         {
@@ -158,7 +162,7 @@ public class ApplicationStageHistoryService : IApplicationStageHistoryService
         try
         {
             parent.Application = null;
-            await Update( parent, cancellationToken );
+            await Update(parent, cancellationToken);
         }
         catch (Exception ex)
         {

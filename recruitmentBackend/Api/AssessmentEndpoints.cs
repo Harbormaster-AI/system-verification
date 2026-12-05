@@ -27,9 +27,10 @@ public static class AssessmentEndpoints
     private static async Task<IResult> Create(
         AssessmentRequest request,
         IAssessmentService service,
-        CancellationToken cancellationToken) {
+        CancellationToken cancellationToken)
+    {
 
-        var model = mapRequestToAssessment( request );
+        var model = mapRequestToAssessment(request);
 
         try
         {
@@ -46,9 +47,10 @@ public static class AssessmentEndpoints
     private static async Task<IResult> Update(
         AssessmentRequest request,
         IAssessmentService service,
-        CancellationToken cancellationToken) {
+        CancellationToken cancellationToken)
+    {
 
-        var model = mapRequestToAssessment( request );
+        var model = mapRequestToAssessment(request);
 
         try
         {
@@ -65,25 +67,28 @@ public static class AssessmentEndpoints
     private static async Task<IResult> Get(
         IdentifierRequest identifier,
         IAssessmentService service,
-        CancellationToken cancellationToken) {
+        CancellationToken cancellationToken)
+    {
 
         var assessment = await service.Get(identifier, cancellationToken);
-        return assessment is null ? Results.NotFound() : Results.Ok( assessment );
+        return assessment is null ? Results.NotFound() : Results.Ok(assessment);
     }
 
 
     private static async Task<IResult> GetAll(
         IAssessmentService service,
-        CancellationToken cancellationToken) {
+        CancellationToken cancellationToken)
+    {
 
         var all = await service.GetAll(cancellationToken);
-        return Results.Ok( all.Select( AssessmentResponse.FromModel ) );
-        }
+        return Results.Ok(all.Select(AssessmentResponse.FromModel));
+    }
 
     private static async Task<IResult> Delete(
         IdentifierRequest identifier,
         IAssessmentService service,
-        CancellationToken cancellationToken) {
+        CancellationToken cancellationToken)
+    {
         var deleted = await service.Delete(identifier, cancellationToken);
         return deleted ? Results.NoContent() : Results.NotFound();
     }
@@ -91,7 +96,8 @@ public static class AssessmentEndpoints
     private static async Task<IResult> AssignApplication(
         AssociationRequest request,
         IAssessmentService service,
-        CancellationToken cancellationToken) {
+        CancellationToken cancellationToken)
+    {
         var assigned = await service.AssignApplication(request, cancellationToken);
         return assigned ? Results.NoContent() : Results.NotFound();
     }
@@ -99,13 +105,15 @@ public static class AssessmentEndpoints
     private static async Task<IResult> UnassignApplication(
     AssociationRequest request,
     IAssessmentService service,
-    CancellationToken cancellationToken) {
+    CancellationToken cancellationToken)
+    {
         var unassigned = await service.UnassignApplication(request, cancellationToken);
         return unassigned ? Results.NoContent() : Results.NotFound();
     }
 
 
-    private static Assessment mapRequestToAssessment( AssessmentRequest request ) {
+    private static Assessment mapRequestToAssessment(AssessmentRequest request)
+    {
         var model = new Assessment
         {
             Id = request.Id,

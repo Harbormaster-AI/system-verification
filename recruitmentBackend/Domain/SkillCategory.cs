@@ -36,7 +36,7 @@ namespace recruitmentBackend.Domain;
 
 public enum SkillCategory
 {
-    Programming=1,Data=2,Design=3,Product=4,Marketing=5,Sales=6,Operations=7,Finance=8,HR=9,Legal=10
+    Programming = 1, Data = 2, Design = 3, Product = 4, Marketing = 5, Sales = 6, Operations = 7, Finance = 8, HR = 9, Legal = 10
 }
 
 /// <summary>

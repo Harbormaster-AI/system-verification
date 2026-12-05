@@ -36,7 +36,7 @@ namespace recruitmentBackend.Domain;
 
 public enum DegreeType
 {
-    HighSchool=1,Associate=2,Bachelor=3,Master=4,Doctorate=5,Bootcamp=6,Certificate=7
+    HighSchool = 1, Associate = 2, Bachelor = 3, Master = 4, Doctorate = 5, Bootcamp = 6, Certificate = 7
 }
 
 /// <summary>
