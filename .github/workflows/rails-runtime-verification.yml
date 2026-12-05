@@ -457,6 +457,31 @@ jobs:
           
             post_terminate_runtime "RUNTIME"
           
+            for i in {1..30}; do
+  
+              if docker exec harbormaster-postgres \
+                pg_isready -U postgres -d rails_test; then
+                
+                echo "PostgreSQL is ready."
+                
+                break
+              
+              fi
+            
+              if [ "$i" = "30" ]; then
+              
+                echo "PostgreSQL failed to become ready."
+                
+                docker logs harbormaster-postgres
+                
+                exit 1
+            
+              fi
+            
+              sleep 2
+              
+            done
+          
           fi
 
       ###########################################################################
