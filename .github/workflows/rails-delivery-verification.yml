@@ -620,70 +620,66 @@ jobs:
       # Cleanup
       ###########################################################################
 
-  ###########################################################################
-  # Cleanup
-  ###########################################################################
-
-  - name: Cleanup
-
-    if: always()
-
-    shell: bash
-
-    run: |
-      
-      source "${GITHUB_WORKSPACE}/.github/actions/common/report.sh"
-      
-      #######################################################################
-      # Stop and remove the Rails container
-      #######################################################################
-      
-      docker rm -f -v "${APP_NAME}" >/dev/null 2>&1 || true
-      
-      #######################################################################
-      # Stop and remove the PostgreSQL container
-      #######################################################################
-      
-      docker rm -f -v harbormaster-postgres >/dev/null 2>&1 || true
-      
-      #######################################################################
-      # Remove the verification network
-      #######################################################################
-      
-      docker network rm harbormaster-verification >/dev/null 2>&1 || true
-      
-      #######################################################################
-      # Logout
-      #######################################################################
-      
-      docker logout ${{ inputs.dockerHost }} >/dev/null 2>&1 || true
-      
-      post_pass \
-        "DELIVERY" \
-        "CLEANUP" \
-        0 \
-        "Ruby on Rails and PostgreSQL containers removed and verification network cleaned up." \
-        "CLEANUP: Docker resources cleaned up."
-
-      ###########################################################################
-      # Delete Verification Branch
-      ###########################################################################
-
-      - name: Delete Verification Branch
+      - name: Cleanup
 
         if: always()
 
-        env:
-
-          GH_TOKEN: ${{ inputs.gitHubToken }}
+        shell: bash
 
         run: |
-
-          curl -L \
-            -X DELETE \
-            -H "Accept: application/vnd.github+json" \
-            -H "Authorization: Bearer ${{ inputs.gitHubToken }}" \
-            https://api.github.com/repos/${{ github.repository }}/git/refs/heads/${{ inputs.branch }}
+          
+          source "${GITHUB_WORKSPACE}/.github/actions/common/report.sh"
+          
+          #######################################################################
+          # Stop and remove the Rails container
+          #######################################################################
+          
+          docker rm -f -v "${APP_NAME}" >/dev/null 2>&1 || true
+          
+          #######################################################################
+          # Stop and remove the PostgreSQL container
+          #######################################################################
+          
+          docker rm -f -v harbormaster-postgres >/dev/null 2>&1 || true
+          
+          #######################################################################
+          # Remove the verification network
+          #######################################################################
+          
+          docker network rm harbormaster-verification >/dev/null 2>&1 || true
+          
+          #######################################################################
+          # Logout
+          #######################################################################
+          
+          docker logout ${{ inputs.dockerHost }} >/dev/null 2>&1 || true
+          
+          post_pass \
+            "DELIVERY" \
+            "CLEANUP" \
+            0 \
+            "Ruby on Rails and PostgreSQL containers removed and verification network cleaned up." \
+            "CLEANUP: Docker resources cleaned up."
+    
+          ###########################################################################
+          # Delete Verification Branch
+          ###########################################################################
+    
+          - name: Delete Verification Branch
+    
+            if: always()
+    
+            env:
+    
+              GH_TOKEN: ${{ inputs.gitHubToken }}
+    
+            run: |
+    
+              curl -L \
+                -X DELETE \
+                -H "Accept: application/vnd.github+json" \
+                -H "Authorization: Bearer ${{ inputs.gitHubToken }}" \
+                https://api.github.com/repos/${{ github.repository }}/git/refs/heads/${{ inputs.branch }}
 
 
       ###########################################################################
