@@ -504,9 +504,6 @@ jobs:
 
       ###########################################################################
       # Container Health Verification
-      #
-      # Wait for the containerized application to start and verify that
-      # its health endpoint returns HTTP 200.
       ###########################################################################
 
       - name: Container Health Verification
@@ -521,6 +518,26 @@ jobs:
           DETAILS=""
           
           for i in {1..30}; do
+          
+            #####################################################################
+            # Verify the container is still running
+            #####################################################################
+          
+            RUNNING=$(docker inspect \
+              --format='{{.State.Running}}' \
+              "${APP_NAME}" 2>/dev/null || true)
+          
+            if [ "$RUNNING" != "true" ]; then
+          
+              echo "Application container is no longer running."
+          
+              break
+          
+            fi
+          
+            #####################################################################
+            # Verify application health
+            #####################################################################
           
             > smoke.out
           
@@ -559,9 +576,25 @@ jobs:
           # Collect container diagnostics
           #######################################################################
           
-          LOG=$(docker logs --tail 30 "${APP_NAME}" 2>&1 || true)
+          echo "========== CONTAINER STATE =========="
           
-          echo "$LOG"
+          docker inspect \
+            --format='Status={{.State.Status}} Running={{.State.Running}} ExitCode={{.State.ExitCode}} OOMKilled={{.State.OOMKilled}} Error={{.State.Error}}' \
+            "${APP_NAME}" || true
+          
+          echo "========== FULL CONTAINER LOG =========="
+          
+          LOG=$(docker logs "${APP_NAME}" 2>&1 || true)
+          
+          printf '%s\n' "$LOG"
+          
+          echo "========== POSTGRESQL LOG =========="
+          
+          docker logs --tail 50 harbormaster-postgres 2>&1 || true
+          
+          #######################################################################
+          # Report verification failure
+          #######################################################################
           
           post_fail \
             "DELIVERY" \
