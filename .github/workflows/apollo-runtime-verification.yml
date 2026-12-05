@@ -315,13 +315,12 @@ jobs:
           # Summary
           ###########################################################################
 
-          post_result \
+          post_pass \
             "RUNTIME" \
             "VERIFY_ARTIFACT" \
-            "PASSED" \
-            10 \
+            20 \
             "Apollo runtime artifact validation complete (${SCORE}/10)."
-
+            "START_APPLICATION: PID ${APP_PID}"
 
       ###############################################################################
       # Start Apollo Application
