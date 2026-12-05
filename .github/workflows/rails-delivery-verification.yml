@@ -530,7 +530,7 @@ jobs:
               --write-out "%{http_code}" \
               --connect-timeout 2 \
               --max-time 5 \
-              http://127.0.0.1:8080/up \
+              http://127.0.0.1:8080/healthf \
               || true)
           
             DETAILS="$(cat smoke.out 2>/dev/null || true)"
