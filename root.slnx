@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="recruitmentBackend/recruitmentBackend.Api.csproj" />
+  <Project Path="recruitmentBackend/Tests/recruitmentBackend.Tests.csproj" />
+</Solution>

@@ -1,0 +1,5 @@
+@recruitmentBackend.Api_HostAddress = http://localhost:5076
+
+GET {{recruitmentBackend.Api_HostAddress}}/
+Accept: application/json
+
