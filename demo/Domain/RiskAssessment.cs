@@ -9,15 +9,17 @@ public class RiskAssessment : IValidatableObject
 {
     public Guid Id { get; set; } = Guid.NewGuid();
 
- [Required]
-public required virtual int Score { get; set; } 
- [Required]
-public required virtual DateOnly AssessedOn { get; set; } 
-public virtual KycProfile? KycProfile { get; set; } 
- public virtual RiskRating? Rating { get; set; } 
+    [Required]
+    public required virtual int Score { get; set; }
+    [Required]
+    public required virtual DateOnly AssessedOn { get; set; }
+    public virtual KycProfile? KycProfile { get; set; }
+    public virtual RiskRating? Rating { get; set; }
 
-    public static RiskAssessment FromRequest(RiskAssessmentRequest request) {
-        return new RiskAssessment {
+    public static RiskAssessment FromRequest(RiskAssessmentRequest request)
+    {
+        return new RiskAssessment
+        {
             Id = request.Id,
             Score = request.Score,
             AssessedOn = request.AssessedOn,
