@@ -347,13 +347,13 @@ jobs:
           # Commit
           #######################################################################
 
-          if ! git commit -m "chore: format generated ASP.NET source"; then
+          if ! git commit -m "chore: format generated Golang source"; then
 
             post_fail \
               "PRE_BUILD" \
               "COMMIT_FORMATTED_SOURCE" \
               0 \
-              "Failed to commit formatted ASP.NET source."
+              "Failed to commit formatted Golang source."
 
             post_terminate_prebuild
 
@@ -374,7 +374,7 @@ jobs:
               "PRE_BUILD" \
               "COMMIT_FORMATTED_SOURCE" \
               10 \
-              "Formatted ASP.NET source committed successfully." \
+              "Formatted Golang source committed successfully." \
               "Commit ${COMMIT_SHA} pushed to ${TARGET_BRANCH}."
 
           else
@@ -383,7 +383,7 @@ jobs:
               "PRE_BUILD" \
               "COMMIT_FORMATTED_SOURCE" \
               0 \
-              "Failed to push formatted ASP.NET source." \
+              "Failed to push formatted Golang source." \
               "GitHub rejected the push to ${TARGET_BRANCH}."
 
             post_terminate_prebuild

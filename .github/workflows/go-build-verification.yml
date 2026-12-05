@@ -301,7 +301,25 @@ jobs:
           source .github/actions/common/report.sh
           
           SCORE=0
+
+          ###########################################################################
+          # Dockerfile 
+          ###########################################################################
           
+          if [[ -f Dockerfile ]]; then
+          
+              SCORE=$((SCORE + 2))
+          
+          else
+          
+              post_fail \
+                  "BUILD" \
+                  "DOCKERFILE" \
+                  0 \
+                  "Dockerfile not found."
+          
+          fi
+                    
           cd "${APP_DIR}"
   
           echo "Searching for go.mod..."
@@ -322,24 +340,6 @@ jobs:
                   "BUILD_FILE" \
                   0 \
                   "No go.mod found."
-          
-          fi
-          
-          ###########################################################################
-          # Dockerfile 
-          ###########################################################################
-          
-          if [[ -f Dockerfile ]]; then
-          
-              SCORE=$((SCORE + 2))
-          
-          else
-          
-              post_fail \
-                  "BUILD" \
-                  "DOCKERFILE" \
-                  0 \
-                  "Dockerfile not found."
           
           fi
           
