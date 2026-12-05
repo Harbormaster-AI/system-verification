@@ -501,53 +501,77 @@ jobs:
 
           fi
 
-
       ###########################################################################
-      # Verify Rails Container Health
+      # Container Health Verification
       #
-      # No PostgreSQL is started. The HTTP check verifies that the Docker
-      # container is running and Rails is responding.
+      # Wait for the containerized application to start and verify that
+      # its health endpoint returns HTTP 200.
       ###########################################################################
 
-      - name: Verify Container Health
+      - name: Container Health Verification
+
         shell: bash
+
         run: |
+          
           source "${GITHUB_WORKSPACE}/.github/actions/common/report.sh"
+          
+          HTTP_STATUS="000"
+          DETAILS=""
           
           for i in {1..30}; do
           
-            HTTP_STATUS=$(curl --silent \
-            --output /dev/null \
-            --write-out "%{http_code}" \
-            --connect-timeout 5 \
-            --max-time 10 \
-            http://localhost:8080/up)
-            
+            > smoke.out
+          
+            HTTP_STATUS=$(curl \
+              --silent \
+              --show-error \
+              --output smoke.out \
+              --write-out "%{http_code}" \
+              --connect-timeout 2 \
+              --max-time 5 \
+              http://127.0.0.1:8080/up \
+              || true)
+          
+            DETAILS="$(cat smoke.out 2>/dev/null || true)"
+          
+            echo "Container health check ${i}/30: HTTP ${HTTP_STATUS}"
+          
             if [ "$HTTP_STATUS" = "200" ]; then
+          
               post_pass \
-              "DELIVERY" \
-              "CONTAINER_HEALTH" \
-              15 \
-              "Ruby on Rails container health check passed." \
-              "CONTAINER_HEALTH: http://localhost:8080/up responded with HTTP ${HTTP_STATUS}."
-            
+                "DELIVERY" \
+                "CONTAINER_HEALTH" \
+                15 \
+                "Ruby on Rails container health check passed." \
+                "CONTAINER_HEALTH: HTTP ${HTTP_STATUS}. ${DETAILS}"
+          
               exit 0
-            fi          
+          
+            fi
+          
             sleep 2
+          
           done
           
-          LOG=$(docker logs "${APP_NAME}" 2>&1 | tail -30 | tr '\n' ' ')
-          cat ${LOG}
+          #######################################################################
+          # Collect container diagnostics
+          #######################################################################
+          
+          LOG=$(docker logs --tail 30 "${APP_NAME}" 2>&1 || true)
+          
+          echo "$LOG"
           
           post_fail \
             "DELIVERY" \
             "CONTAINER_HEALTH" \
             0 \
-            "Ruby on Rails container failed health check." \
-            "${LOG}"
+            "Ruby on Rails container failed health verification." \
+            "CONTAINER_HEALTH: HTTP ${HTTP_STATUS}. ${LOG}"
           
           post_terminate_delivery
-
+          
+          exit 1
 
       ###########################################################################
       # Push Rails Docker Image
