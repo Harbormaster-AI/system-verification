@@ -409,39 +409,39 @@ jobs:
           
           exit 1
     
-          ###########################################################################
-          # Verify runtime process
-          ###########################################################################
-    
-          - name: Verify Runtime Process
-    
-            shell: bash
-    
-            run: |
-    
-              source .github/actions/common/report.sh
-    
-              if [ -n "${APP_PID:-}" ] && ps -p "${APP_PID}" > /dev/null 2>&1; then
-    
-                post_pass \
-                  "RUNTIME" \
-                  "RUNTIME_PROCESS" \
-                  10 \
-                  "ASP.NET application process remains running after smoke test." \
-                  "RUNTIME_PROCESS: PID ${APP_PID}"
-    
-              else
-    
-                post_fail \
-                  "RUNTIME" \
-                  "RUNTIME_PROCESS" \
-                  0 \
-                  "ASP.NET application process is no longer running." \
-                  "RUNTIME_PROCESS: PID ${APP_PID:-unknown}"
-    
-                post_terminate_runtime "RUNTIME"
-    
-              fi
+      ###########################################################################
+      # Verify runtime process
+      ###########################################################################
+
+      - name: Verify Runtime Process
+
+        shell: bash
+
+        run: |
+
+          source .github/actions/common/report.sh
+
+          if [ -n "${APP_PID:-}" ] && ps -p "${APP_PID}" > /dev/null 2>&1; then
+
+            post_pass \
+              "RUNTIME" \
+              "RUNTIME_PROCESS" \
+              10 \
+              "ASP.NET application process remains running after smoke test." \
+              "RUNTIME_PROCESS: PID ${APP_PID}"
+
+          else
+
+            post_fail \
+              "RUNTIME" \
+              "RUNTIME_PROCESS" \
+              0 \
+              "ASP.NET application process is no longer running." \
+              "RUNTIME_PROCESS: PID ${APP_PID:-unknown}"
+
+            post_terminate_runtime "RUNTIME"
+
+          fi
 
 
       ###########################################################################
