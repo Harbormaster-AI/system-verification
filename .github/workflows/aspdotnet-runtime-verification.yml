@@ -337,73 +337,52 @@ jobs:
           echo "========== LISTENING PORTS =========="
           ss -ltnp 2>/dev/null || true
 
+
       ###########################################################################
-      # Wait for application
+      # Wait for Application Startup
       #
-      # A running process alone does not prove that ASP.NET has completed
-      # startup. Wait until the HTTP listener responds.
-      #
-      # Accept any HTTP response because an API may legitimately return 404
-      # for the root path. A TCP-connected HTTP response proves that Kestrel
-      # is listening and the application is processing requests.
+      # Verify that Kestrel is listening and accepting TCP connections.
       ###########################################################################
 
-      - name: Wait For Startup
+      - name: Wait for Application Startup
 
         shell: bash
 
         run: |
-
+          
           source .github/actions/common/report.sh
-
-          post_pass \
-            "RUNTIME" \
-            "WAITING_FOR_APP" \
-            0 \
-            "Waiting for ASP.NET application to respond." \
-            ""
-
-          RESPONSE=""
-        
+          
           for i in {1..30}; do
           
-              RESPONSE=$(curl \
-                --silent \
-                --show-error \
-                --write-out "%{http_code}" \
-                --output /dev/null \
-                --connect-timeout 1 \
-                --max-time 3 \
-                http://127.0.0.1:8080/health \
-                2>/dev/null || true)
-            
-            echo "Startup attempt ${i}: HTTP ${RESPONSE}"
-            
-            if [ "$RESPONSE" = "200" ]; then
+            echo "Startup attempt ${i}/30"
+          
+            if timeout 2 bash -c 'echo > /dev/tcp/127.0.0.1/8080' 2>/dev/null; then
           
               post_pass \
                 "RUNTIME" \
                 "APPLICATION_STARTED" \
                 20 \
-                "ASP.NET application started successfully and passed health verification." \
-                "APPLICATION_STARTED: HTTP ${RESPONSE}"
-            
+                "ASP.NET application started and is accepting TCP connections." \
+                "APPLICATION_STARTED: Port 8080 is listening."
+          
               exit 0
-            
-            fi            
+          
+            fi
+          
             sleep 2
           
           done
-
+          
           post_fail \
             "RUNTIME" \
             "APPLICATION_STARTED" \
             0 \
-            "ASP.NET application failed to respond to HTTP requests." \
-            "APPLICATION_STARTED: HTTP ${RESPONSE}"
-
+            "ASP.NET application failed to accept TCP connections." \
+            "APPLICATION_STARTED: Port 8080 is unavailable."
+          
           post_terminate_runtime true
-
+          
+          exit 1
 
       ###########################################################################
       # Smoke Test
@@ -428,11 +407,11 @@ jobs:
             --write-out "%{http_code}" \
             --output smoke.out \
             --max-time 10 \
-            http://127.0.0.1:8080/ 2>/dev/null || true)
+            http://127.0.0.1:8080/health 2>/dev/null || true)
 
           DETAILS="$(cat smoke.out 2>/dev/null || true)"
 
-          if [[ "$RESPONSE" =~ ^[1-5][0-9][0-9]$ ]]; then
+          if [ "$RESPONSE" = "200" ]; then
 
             echo "$DETAILS"
           
