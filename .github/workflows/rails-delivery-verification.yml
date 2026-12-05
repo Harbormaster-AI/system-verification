@@ -469,6 +469,7 @@ jobs:
           docker run -d \
             --name ${APP_NAME} \
             --network harbormaster-verification \
+            -e PORT=3000 \
             -e RAILS_ENV=harbormaster_test \
             -e PGHOST=harbormaster-postgres \
             -e PGPORT=5432 \
@@ -530,7 +531,7 @@ jobs:
               --write-out "%{http_code}" \
               --connect-timeout 2 \
               --max-time 5 \
-              http://127.0.0.1:8080/healthf \
+              http://127.0.0.1:8080/health \
               || true)
           
             DETAILS="$(cat smoke.out 2>/dev/null || true)"
