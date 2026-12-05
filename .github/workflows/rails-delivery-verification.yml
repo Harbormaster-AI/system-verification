@@ -620,41 +620,50 @@ jobs:
       # Cleanup
       ###########################################################################
 
-      - name: Cleanup
+  ###########################################################################
+  # Cleanup
+  ###########################################################################
 
-        if: always()
+  - name: Cleanup
 
-        shell: bash
+    if: always()
 
-        run: |
+    shell: bash
 
-          source "${GITHUB_WORKSPACE}/.github/actions/common/report.sh"
-
-          ###########################################################################
-          # Stop the Rails container
-          ###########################################################################
-
-          docker stop ${APP_NAME} >/dev/null 2>&1 || true
-
-          ###########################################################################
-          # Remove the Rails container
-          ###########################################################################
-
-          docker rm ${APP_NAME} >/dev/null 2>&1 || true
-
-          ###########################################################################
-          # Logout
-          ###########################################################################
-
-          docker logout ${{ inputs.dockerHost }} >/dev/null 2>&1 || true
-
-          post_pass \
-            "DELIVERY" \
-            "CLEANUP" \
-            0 \
-            "Ruby on Rails container stopped and removed locally." \
-            "CLEANUP: Docker resources cleaned up."
-
+    run: |
+      
+      source "${GITHUB_WORKSPACE}/.github/actions/common/report.sh"
+      
+      #######################################################################
+      # Stop and remove the Rails container
+      #######################################################################
+      
+      docker rm -f -v "${APP_NAME}" >/dev/null 2>&1 || true
+      
+      #######################################################################
+      # Stop and remove the PostgreSQL container
+      #######################################################################
+      
+      docker rm -f -v harbormaster-postgres >/dev/null 2>&1 || true
+      
+      #######################################################################
+      # Remove the verification network
+      #######################################################################
+      
+      docker network rm harbormaster-verification >/dev/null 2>&1 || true
+      
+      #######################################################################
+      # Logout
+      #######################################################################
+      
+      docker logout ${{ inputs.dockerHost }} >/dev/null 2>&1 || true
+      
+      post_pass \
+        "DELIVERY" \
+        "CLEANUP" \
+        0 \
+        "Ruby on Rails and PostgreSQL containers removed and verification network cleaned up." \
+        "CLEANUP: Docker resources cleaned up."
 
       ###########################################################################
       # Delete Verification Branch
