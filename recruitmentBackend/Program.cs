@@ -60,7 +60,7 @@ else
 
     dbArgs = builder.Configuration["DB_ARGS"] ?? "";
 
-    }
+}
 
 builder.Services.AddDbContext<ApplicationDbContext>(options =>
 {
@@ -69,7 +69,7 @@ builder.Services.AddDbContext<ApplicationDbContext>(options =>
 
     if (!string.IsNullOrWhiteSpace(dbArgs))
     {
-//        connectionString += dbArgs.Trim().Trim(';') + ";";
+        //        connectionString += dbArgs.Trim().Trim(';') + ";";
     }
 
     if (dbEngine.Equals("mysql", StringComparison.OrdinalIgnoreCase))
@@ -128,65 +128,65 @@ builder.Services.AddDbContext<ApplicationDbContext>(options =>
     // etc.
 });
 
-    builder.Services.AddScoped<IOrganizationRepository, OrganizationRepository>();
-    builder.Services.AddScoped<IDepartmentRepository, DepartmentRepository>();
-    builder.Services.AddScoped<IRecruiterRepository, RecruiterRepository>();
-    builder.Services.AddScoped<IHiringManagerRepository, HiringManagerRepository>();
-    builder.Services.AddScoped<IEmployeeRepository, EmployeeRepository>();
-    builder.Services.AddScoped<IAgencyRepository, AgencyRepository>();
-    builder.Services.AddScoped<IAgencyRecruiterRepository, AgencyRecruiterRepository>();
-    builder.Services.AddScoped<IVendorAgreementRepository, VendorAgreementRepository>();
-    builder.Services.AddScoped<ISourcingChannelRepository, SourcingChannelRepository>();
-    builder.Services.AddScoped<IJobRequisitionRepository, JobRequisitionRepository>();
-    builder.Services.AddScoped<IJobPostingRepository, JobPostingRepository>();
-    builder.Services.AddScoped<ICandidateRepository, CandidateRepository>();
-    builder.Services.AddScoped<IResumeRepository, ResumeRepository>();
-    builder.Services.AddScoped<IWorkExperienceRepository, WorkExperienceRepository>();
-    builder.Services.AddScoped<IEducationRepository, EducationRepository>();
-    builder.Services.AddScoped<ICertificationRepository, CertificationRepository>();
-    builder.Services.AddScoped<ISkillRepository, SkillRepository>();
-    builder.Services.AddScoped<IApplicationRepository, ApplicationRepository>();
-    builder.Services.AddScoped<IApplicationStageHistoryRepository, ApplicationStageHistoryRepository>();
-    builder.Services.AddScoped<IInterviewRepository, InterviewRepository>();
-    builder.Services.AddScoped<IInterviewFeedbackRepository, InterviewFeedbackRepository>();
-    builder.Services.AddScoped<IAssessmentRepository, AssessmentRepository>();
-    builder.Services.AddScoped<IOfferRepository, OfferRepository>();
-    builder.Services.AddScoped<IOfferApprovalRepository, OfferApprovalRepository>();
-    builder.Services.AddScoped<IBackgroundCheckRepository, BackgroundCheckRepository>();
-    builder.Services.AddScoped<IReferralRepository, ReferralRepository>();
-    builder.Services.AddScoped<ICommunicationRepository, CommunicationRepository>();
-    builder.Services.AddScoped<IEmploymentRepository, EmploymentRepository>();
-    builder.Services.AddScoped<IOnboardingTaskRepository, OnboardingTaskRepository>();
+builder.Services.AddScoped<IOrganizationRepository, OrganizationRepository>();
+builder.Services.AddScoped<IDepartmentRepository, DepartmentRepository>();
+builder.Services.AddScoped<IRecruiterRepository, RecruiterRepository>();
+builder.Services.AddScoped<IHiringManagerRepository, HiringManagerRepository>();
+builder.Services.AddScoped<IEmployeeRepository, EmployeeRepository>();
+builder.Services.AddScoped<IAgencyRepository, AgencyRepository>();
+builder.Services.AddScoped<IAgencyRecruiterRepository, AgencyRecruiterRepository>();
+builder.Services.AddScoped<IVendorAgreementRepository, VendorAgreementRepository>();
+builder.Services.AddScoped<ISourcingChannelRepository, SourcingChannelRepository>();
+builder.Services.AddScoped<IJobRequisitionRepository, JobRequisitionRepository>();
+builder.Services.AddScoped<IJobPostingRepository, JobPostingRepository>();
+builder.Services.AddScoped<ICandidateRepository, CandidateRepository>();
+builder.Services.AddScoped<IResumeRepository, ResumeRepository>();
+builder.Services.AddScoped<IWorkExperienceRepository, WorkExperienceRepository>();
+builder.Services.AddScoped<IEducationRepository, EducationRepository>();
+builder.Services.AddScoped<ICertificationRepository, CertificationRepository>();
+builder.Services.AddScoped<ISkillRepository, SkillRepository>();
+builder.Services.AddScoped<IApplicationRepository, ApplicationRepository>();
+builder.Services.AddScoped<IApplicationStageHistoryRepository, ApplicationStageHistoryRepository>();
+builder.Services.AddScoped<IInterviewRepository, InterviewRepository>();
+builder.Services.AddScoped<IInterviewFeedbackRepository, InterviewFeedbackRepository>();
+builder.Services.AddScoped<IAssessmentRepository, AssessmentRepository>();
+builder.Services.AddScoped<IOfferRepository, OfferRepository>();
+builder.Services.AddScoped<IOfferApprovalRepository, OfferApprovalRepository>();
+builder.Services.AddScoped<IBackgroundCheckRepository, BackgroundCheckRepository>();
+builder.Services.AddScoped<IReferralRepository, ReferralRepository>();
+builder.Services.AddScoped<ICommunicationRepository, CommunicationRepository>();
+builder.Services.AddScoped<IEmploymentRepository, EmploymentRepository>();
+builder.Services.AddScoped<IOnboardingTaskRepository, OnboardingTaskRepository>();
 
-    builder.Services.AddScoped<IOrganizationService, OrganizationService>();
-    builder.Services.AddScoped<IDepartmentService, DepartmentService>();
-    builder.Services.AddScoped<IRecruiterService, RecruiterService>();
-    builder.Services.AddScoped<IHiringManagerService, HiringManagerService>();
-    builder.Services.AddScoped<IEmployeeService, EmployeeService>();
-    builder.Services.AddScoped<IAgencyService, AgencyService>();
-    builder.Services.AddScoped<IAgencyRecruiterService, AgencyRecruiterService>();
-    builder.Services.AddScoped<IVendorAgreementService, VendorAgreementService>();
-    builder.Services.AddScoped<ISourcingChannelService, SourcingChannelService>();
-    builder.Services.AddScoped<IJobRequisitionService, JobRequisitionService>();
-    builder.Services.AddScoped<IJobPostingService, JobPostingService>();
-    builder.Services.AddScoped<ICandidateService, CandidateService>();
-    builder.Services.AddScoped<IResumeService, ResumeService>();
-    builder.Services.AddScoped<IWorkExperienceService, WorkExperienceService>();
-    builder.Services.AddScoped<IEducationService, EducationService>();
-    builder.Services.AddScoped<ICertificationService, CertificationService>();
-    builder.Services.AddScoped<ISkillService, SkillService>();
-    builder.Services.AddScoped<IApplicationService, ApplicationService>();
-    builder.Services.AddScoped<IApplicationStageHistoryService, ApplicationStageHistoryService>();
-    builder.Services.AddScoped<IInterviewService, InterviewService>();
-    builder.Services.AddScoped<IInterviewFeedbackService, InterviewFeedbackService>();
-    builder.Services.AddScoped<IAssessmentService, AssessmentService>();
-    builder.Services.AddScoped<IOfferService, OfferService>();
-    builder.Services.AddScoped<IOfferApprovalService, OfferApprovalService>();
-    builder.Services.AddScoped<IBackgroundCheckService, BackgroundCheckService>();
-    builder.Services.AddScoped<IReferralService, ReferralService>();
-    builder.Services.AddScoped<ICommunicationService, CommunicationService>();
-    builder.Services.AddScoped<IEmploymentService, EmploymentService>();
-    builder.Services.AddScoped<IOnboardingTaskService, OnboardingTaskService>();
+builder.Services.AddScoped<IOrganizationService, OrganizationService>();
+builder.Services.AddScoped<IDepartmentService, DepartmentService>();
+builder.Services.AddScoped<IRecruiterService, RecruiterService>();
+builder.Services.AddScoped<IHiringManagerService, HiringManagerService>();
+builder.Services.AddScoped<IEmployeeService, EmployeeService>();
+builder.Services.AddScoped<IAgencyService, AgencyService>();
+builder.Services.AddScoped<IAgencyRecruiterService, AgencyRecruiterService>();
+builder.Services.AddScoped<IVendorAgreementService, VendorAgreementService>();
+builder.Services.AddScoped<ISourcingChannelService, SourcingChannelService>();
+builder.Services.AddScoped<IJobRequisitionService, JobRequisitionService>();
+builder.Services.AddScoped<IJobPostingService, JobPostingService>();
+builder.Services.AddScoped<ICandidateService, CandidateService>();
+builder.Services.AddScoped<IResumeService, ResumeService>();
+builder.Services.AddScoped<IWorkExperienceService, WorkExperienceService>();
+builder.Services.AddScoped<IEducationService, EducationService>();
+builder.Services.AddScoped<ICertificationService, CertificationService>();
+builder.Services.AddScoped<ISkillService, SkillService>();
+builder.Services.AddScoped<IApplicationService, ApplicationService>();
+builder.Services.AddScoped<IApplicationStageHistoryService, ApplicationStageHistoryService>();
+builder.Services.AddScoped<IInterviewService, InterviewService>();
+builder.Services.AddScoped<IInterviewFeedbackService, InterviewFeedbackService>();
+builder.Services.AddScoped<IAssessmentService, AssessmentService>();
+builder.Services.AddScoped<IOfferService, OfferService>();
+builder.Services.AddScoped<IOfferApprovalService, OfferApprovalService>();
+builder.Services.AddScoped<IBackgroundCheckService, BackgroundCheckService>();
+builder.Services.AddScoped<IReferralService, ReferralService>();
+builder.Services.AddScoped<ICommunicationService, CommunicationService>();
+builder.Services.AddScoped<IEmploymentService, EmploymentService>();
+builder.Services.AddScoped<IOnboardingTaskService, OnboardingTaskService>();
 
 // apply the service resolver
 builder.Services.AddScoped<IServiceResolver, ServiceResolver>();
@@ -235,35 +235,35 @@ app.MapControllerRoute(
     pattern: "{controller=Home}/{action=Index}/{id?}");
 
 
-    app.MapOrganizationEndpoints();
-    app.MapDepartmentEndpoints();
-    app.MapRecruiterEndpoints();
-    app.MapHiringManagerEndpoints();
-    app.MapEmployeeEndpoints();
-    app.MapAgencyEndpoints();
-    app.MapAgencyRecruiterEndpoints();
-    app.MapVendorAgreementEndpoints();
-    app.MapSourcingChannelEndpoints();
-    app.MapJobRequisitionEndpoints();
-    app.MapJobPostingEndpoints();
-    app.MapCandidateEndpoints();
-    app.MapResumeEndpoints();
-    app.MapWorkExperienceEndpoints();
-    app.MapEducationEndpoints();
-    app.MapCertificationEndpoints();
-    app.MapSkillEndpoints();
-    app.MapApplicationEndpoints();
-    app.MapApplicationStageHistoryEndpoints();
-    app.MapInterviewEndpoints();
-    app.MapInterviewFeedbackEndpoints();
-    app.MapAssessmentEndpoints();
-    app.MapOfferEndpoints();
-    app.MapOfferApprovalEndpoints();
-    app.MapBackgroundCheckEndpoints();
-    app.MapReferralEndpoints();
-    app.MapCommunicationEndpoints();
-    app.MapEmploymentEndpoints();
-    app.MapOnboardingTaskEndpoints();
+app.MapOrganizationEndpoints();
+app.MapDepartmentEndpoints();
+app.MapRecruiterEndpoints();
+app.MapHiringManagerEndpoints();
+app.MapEmployeeEndpoints();
+app.MapAgencyEndpoints();
+app.MapAgencyRecruiterEndpoints();
+app.MapVendorAgreementEndpoints();
+app.MapSourcingChannelEndpoints();
+app.MapJobRequisitionEndpoints();
+app.MapJobPostingEndpoints();
+app.MapCandidateEndpoints();
+app.MapResumeEndpoints();
+app.MapWorkExperienceEndpoints();
+app.MapEducationEndpoints();
+app.MapCertificationEndpoints();
+app.MapSkillEndpoints();
+app.MapApplicationEndpoints();
+app.MapApplicationStageHistoryEndpoints();
+app.MapInterviewEndpoints();
+app.MapInterviewFeedbackEndpoints();
+app.MapAssessmentEndpoints();
+app.MapOfferEndpoints();
+app.MapOfferApprovalEndpoints();
+app.MapBackgroundCheckEndpoints();
+app.MapReferralEndpoints();
+app.MapCommunicationEndpoints();
+app.MapEmploymentEndpoints();
+app.MapOnboardingTaskEndpoints();
 
 app.Run();
 

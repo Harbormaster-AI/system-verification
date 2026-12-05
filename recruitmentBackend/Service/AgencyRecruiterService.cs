@@ -6,9 +6,10 @@ using recruitmentBackend.Telemetry;
 
 namespace recruitmentBackend.Service;
 
-public interface IAgencyRecruiterService {
+public interface IAgencyRecruiterService
+{
 
-    Task Create(AgencyRecruiter model , CancellationToken cancellationToken);
+    Task Create(AgencyRecruiter model, CancellationToken cancellationToken);
     Task<bool> Update(AgencyRecruiter model, CancellationToken cancellationToken);
     Task<AgencyRecruiter?> Get(IdentifierRequest identifier, CancellationToken cancellationToken);
     Task<IReadOnlyList<AgencyRecruiter>> GetAll(CancellationToken cancellationToken);
@@ -65,7 +66,8 @@ public class AgencyRecruiterService : IAgencyRecruiterService
 
     public async Task<bool> Update(AgencyRecruiter model, CancellationToken cancellationToken)
     {
-        try {
+        try
+        {
             var existing = await _repository.GetByIdAsync(model.Id, cancellationToken);
             if (existing is null)
             {
@@ -122,7 +124,8 @@ public class AgencyRecruiterService : IAgencyRecruiterService
         return true;
     }
 
-    public async Task<bool> AssignAgency(AssociationRequest request, CancellationToken cancellationToken) {
+    public async Task<bool> AssignAgency(AssociationRequest request, CancellationToken cancellationToken)
+    {
 
         var parent = await _repository.GetByIdAsync(request.ParentId, cancellationToken);
         if (parent is null)
@@ -140,7 +143,7 @@ public class AgencyRecruiterService : IAgencyRecruiterService
 
             var child = await _serviceResolver.Get<AgencyService>().Get(childRequest, cancellationToken);
             parent.Agency = child;
-            await Update( parent, cancellationToken );
+            await Update(parent, cancellationToken);
         }
         catch (Exception ex)
         {
@@ -152,7 +155,8 @@ public class AgencyRecruiterService : IAgencyRecruiterService
         return true;
     }
 
-    public async Task<bool> UnassignAgency(AssociationRequest request, CancellationToken cancellationToken) {
+    public async Task<bool> UnassignAgency(AssociationRequest request, CancellationToken cancellationToken)
+    {
         var parent = await _repository.GetByIdAsync(request.ParentId, cancellationToken);
         if (parent is null)
         {
@@ -163,7 +167,7 @@ public class AgencyRecruiterService : IAgencyRecruiterService
         try
         {
             parent.Agency = null;
-            await Update( parent, cancellationToken );
+            await Update(parent, cancellationToken);
         }
         catch (Exception ex)
         {
@@ -176,8 +180,10 @@ public class AgencyRecruiterService : IAgencyRecruiterService
     }
 
 
-    public async Task<bool> AddToSubmittedApplications(MultipleAssociationRequest request, CancellationToken cancellationToken) {
-        try {
+    public async Task<bool> AddToSubmittedApplications(MultipleAssociationRequest request, CancellationToken cancellationToken)
+    {
+        try
+        {
             await _telemetry.Execute(
                 "AgencyRecruiter",
                 "AddToSubmittedApplications",
@@ -185,16 +191,18 @@ public class AgencyRecruiterService : IAgencyRecruiterService
         }
         catch (Exception ex)
         {
-           _logger.LogError(
-                   ex,
-                   "Unexpected error while creating Transaction.");
+            _logger.LogError(
+                    ex,
+                    "Unexpected error while creating Transaction.");
             return false;
         }
         return true;
     }
 
-    public async Task<bool> RemoveFromSubmittedApplications(MultipleAssociationRequest request, CancellationToken cancellationToken) {
-        try {
+    public async Task<bool> RemoveFromSubmittedApplications(MultipleAssociationRequest request, CancellationToken cancellationToken)
+    {
+        try
+        {
             await _telemetry.Execute(
                 "AgencyRecruiter",
                 "RemoveFromSubmittedApplications",
@@ -210,8 +218,10 @@ public class AgencyRecruiterService : IAgencyRecruiterService
         return true;
     }
 
-    public async Task<bool> AddToReferrals(MultipleAssociationRequest request, CancellationToken cancellationToken) {
-        try {
+    public async Task<bool> AddToReferrals(MultipleAssociationRequest request, CancellationToken cancellationToken)
+    {
+        try
+        {
             await _telemetry.Execute(
                 "AgencyRecruiter",
                 "AddToReferrals",
@@ -219,16 +229,18 @@ public class AgencyRecruiterService : IAgencyRecruiterService
         }
         catch (Exception ex)
         {
-           _logger.LogError(
-                   ex,
-                   "Unexpected error while creating Transaction.");
+            _logger.LogError(
+                    ex,
+                    "Unexpected error while creating Transaction.");
             return false;
         }
         return true;
     }
 
-    public async Task<bool> RemoveFromReferrals(MultipleAssociationRequest request, CancellationToken cancellationToken) {
-        try {
+    public async Task<bool> RemoveFromReferrals(MultipleAssociationRequest request, CancellationToken cancellationToken)
+    {
+        try
+        {
             await _telemetry.Execute(
                 "AgencyRecruiter",
                 "RemoveFromReferrals",

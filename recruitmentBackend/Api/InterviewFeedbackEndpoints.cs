@@ -29,9 +29,10 @@ public static class InterviewFeedbackEndpoints
     private static async Task<IResult> Create(
         InterviewFeedbackRequest request,
         IInterviewFeedbackService service,
-        CancellationToken cancellationToken) {
+        CancellationToken cancellationToken)
+    {
 
-        var model = mapRequestToInterviewFeedback( request );
+        var model = mapRequestToInterviewFeedback(request);
 
         try
         {
@@ -48,9 +49,10 @@ public static class InterviewFeedbackEndpoints
     private static async Task<IResult> Update(
         InterviewFeedbackRequest request,
         IInterviewFeedbackService service,
-        CancellationToken cancellationToken) {
+        CancellationToken cancellationToken)
+    {
 
-        var model = mapRequestToInterviewFeedback( request );
+        var model = mapRequestToInterviewFeedback(request);
 
         try
         {
@@ -67,25 +69,28 @@ public static class InterviewFeedbackEndpoints
     private static async Task<IResult> Get(
         IdentifierRequest identifier,
         IInterviewFeedbackService service,
-        CancellationToken cancellationToken) {
+        CancellationToken cancellationToken)
+    {
 
         var interviewFeedback = await service.Get(identifier, cancellationToken);
-        return interviewFeedback is null ? Results.NotFound() : Results.Ok( interviewFeedback );
+        return interviewFeedback is null ? Results.NotFound() : Results.Ok(interviewFeedback);
     }
 
 
     private static async Task<IResult> GetAll(
         IInterviewFeedbackService service,
-        CancellationToken cancellationToken) {
+        CancellationToken cancellationToken)
+    {
 
         var all = await service.GetAll(cancellationToken);
-        return Results.Ok( all.Select( InterviewFeedbackResponse.FromModel ) );
-        }
+        return Results.Ok(all.Select(InterviewFeedbackResponse.FromModel));
+    }
 
     private static async Task<IResult> Delete(
         IdentifierRequest identifier,
         IInterviewFeedbackService service,
-        CancellationToken cancellationToken) {
+        CancellationToken cancellationToken)
+    {
         var deleted = await service.Delete(identifier, cancellationToken);
         return deleted ? Results.NoContent() : Results.NotFound();
     }
@@ -93,7 +98,8 @@ public static class InterviewFeedbackEndpoints
     private static async Task<IResult> AssignInterview(
         AssociationRequest request,
         IInterviewFeedbackService service,
-        CancellationToken cancellationToken) {
+        CancellationToken cancellationToken)
+    {
         var assigned = await service.AssignInterview(request, cancellationToken);
         return assigned ? Results.NoContent() : Results.NotFound();
     }
@@ -101,7 +107,8 @@ public static class InterviewFeedbackEndpoints
     private static async Task<IResult> UnassignInterview(
     AssociationRequest request,
     IInterviewFeedbackService service,
-    CancellationToken cancellationToken) {
+    CancellationToken cancellationToken)
+    {
         var unassigned = await service.UnassignInterview(request, cancellationToken);
         return unassigned ? Results.NoContent() : Results.NotFound();
     }
@@ -109,7 +116,8 @@ public static class InterviewFeedbackEndpoints
     private static async Task<IResult> AssignInterviewer(
         AssociationRequest request,
         IInterviewFeedbackService service,
-        CancellationToken cancellationToken) {
+        CancellationToken cancellationToken)
+    {
         var assigned = await service.AssignInterviewer(request, cancellationToken);
         return assigned ? Results.NoContent() : Results.NotFound();
     }
@@ -117,13 +125,15 @@ public static class InterviewFeedbackEndpoints
     private static async Task<IResult> UnassignInterviewer(
     AssociationRequest request,
     IInterviewFeedbackService service,
-    CancellationToken cancellationToken) {
+    CancellationToken cancellationToken)
+    {
         var unassigned = await service.UnassignInterviewer(request, cancellationToken);
         return unassigned ? Results.NoContent() : Results.NotFound();
     }
 
 
-    private static InterviewFeedback mapRequestToInterviewFeedback( InterviewFeedbackRequest request ) {
+    private static InterviewFeedback mapRequestToInterviewFeedback(InterviewFeedbackRequest request)
+    {
         var model = new InterviewFeedback
         {
             Id = request.Id,

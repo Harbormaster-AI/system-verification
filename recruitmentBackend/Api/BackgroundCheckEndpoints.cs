@@ -29,9 +29,10 @@ public static class BackgroundCheckEndpoints
     private static async Task<IResult> Create(
         BackgroundCheckRequest request,
         IBackgroundCheckService service,
-        CancellationToken cancellationToken) {
+        CancellationToken cancellationToken)
+    {
 
-        var model = mapRequestToBackgroundCheck( request );
+        var model = mapRequestToBackgroundCheck(request);
 
         try
         {
@@ -48,9 +49,10 @@ public static class BackgroundCheckEndpoints
     private static async Task<IResult> Update(
         BackgroundCheckRequest request,
         IBackgroundCheckService service,
-        CancellationToken cancellationToken) {
+        CancellationToken cancellationToken)
+    {
 
-        var model = mapRequestToBackgroundCheck( request );
+        var model = mapRequestToBackgroundCheck(request);
 
         try
         {
@@ -67,25 +69,28 @@ public static class BackgroundCheckEndpoints
     private static async Task<IResult> Get(
         IdentifierRequest identifier,
         IBackgroundCheckService service,
-        CancellationToken cancellationToken) {
+        CancellationToken cancellationToken)
+    {
 
         var backgroundCheck = await service.Get(identifier, cancellationToken);
-        return backgroundCheck is null ? Results.NotFound() : Results.Ok( backgroundCheck );
+        return backgroundCheck is null ? Results.NotFound() : Results.Ok(backgroundCheck);
     }
 
 
     private static async Task<IResult> GetAll(
         IBackgroundCheckService service,
-        CancellationToken cancellationToken) {
+        CancellationToken cancellationToken)
+    {
 
         var all = await service.GetAll(cancellationToken);
-        return Results.Ok( all.Select( BackgroundCheckResponse.FromModel ) );
-        }
+        return Results.Ok(all.Select(BackgroundCheckResponse.FromModel));
+    }
 
     private static async Task<IResult> Delete(
         IdentifierRequest identifier,
         IBackgroundCheckService service,
-        CancellationToken cancellationToken) {
+        CancellationToken cancellationToken)
+    {
         var deleted = await service.Delete(identifier, cancellationToken);
         return deleted ? Results.NoContent() : Results.NotFound();
     }
@@ -93,7 +98,8 @@ public static class BackgroundCheckEndpoints
     private static async Task<IResult> AssignApplication(
         AssociationRequest request,
         IBackgroundCheckService service,
-        CancellationToken cancellationToken) {
+        CancellationToken cancellationToken)
+    {
         var assigned = await service.AssignApplication(request, cancellationToken);
         return assigned ? Results.NoContent() : Results.NotFound();
     }
@@ -101,7 +107,8 @@ public static class BackgroundCheckEndpoints
     private static async Task<IResult> UnassignApplication(
     AssociationRequest request,
     IBackgroundCheckService service,
-    CancellationToken cancellationToken) {
+    CancellationToken cancellationToken)
+    {
         var unassigned = await service.UnassignApplication(request, cancellationToken);
         return unassigned ? Results.NoContent() : Results.NotFound();
     }
@@ -109,7 +116,8 @@ public static class BackgroundCheckEndpoints
     private static async Task<IResult> AssignAgency(
         AssociationRequest request,
         IBackgroundCheckService service,
-        CancellationToken cancellationToken) {
+        CancellationToken cancellationToken)
+    {
         var assigned = await service.AssignAgency(request, cancellationToken);
         return assigned ? Results.NoContent() : Results.NotFound();
     }
@@ -117,13 +125,15 @@ public static class BackgroundCheckEndpoints
     private static async Task<IResult> UnassignAgency(
     AssociationRequest request,
     IBackgroundCheckService service,
-    CancellationToken cancellationToken) {
+    CancellationToken cancellationToken)
+    {
         var unassigned = await service.UnassignAgency(request, cancellationToken);
         return unassigned ? Results.NoContent() : Results.NotFound();
     }
 
 
-    private static BackgroundCheck mapRequestToBackgroundCheck( BackgroundCheckRequest request ) {
+    private static BackgroundCheck mapRequestToBackgroundCheck(BackgroundCheckRequest request)
+    {
         var model = new BackgroundCheck
         {
             Id = request.Id,

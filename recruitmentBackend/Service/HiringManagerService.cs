@@ -6,9 +6,10 @@ using recruitmentBackend.Telemetry;
 
 namespace recruitmentBackend.Service;
 
-public interface IHiringManagerService {
+public interface IHiringManagerService
+{
 
-    Task Create(HiringManager model , CancellationToken cancellationToken);
+    Task Create(HiringManager model, CancellationToken cancellationToken);
     Task<bool> Update(HiringManager model, CancellationToken cancellationToken);
     Task<HiringManager?> Get(IdentifierRequest identifier, CancellationToken cancellationToken);
     Task<IReadOnlyList<HiringManager>> GetAll(CancellationToken cancellationToken);
@@ -65,7 +66,8 @@ public class HiringManagerService : IHiringManagerService
 
     public async Task<bool> Update(HiringManager model, CancellationToken cancellationToken)
     {
-        try {
+        try
+        {
             var existing = await _repository.GetByIdAsync(model.Id, cancellationToken);
             if (existing is null)
             {
@@ -123,7 +125,8 @@ public class HiringManagerService : IHiringManagerService
         return true;
     }
 
-    public async Task<bool> AssignOrganization(AssociationRequest request, CancellationToken cancellationToken) {
+    public async Task<bool> AssignOrganization(AssociationRequest request, CancellationToken cancellationToken)
+    {
 
         var parent = await _repository.GetByIdAsync(request.ParentId, cancellationToken);
         if (parent is null)
@@ -141,7 +144,7 @@ public class HiringManagerService : IHiringManagerService
 
             var child = await _serviceResolver.Get<OrganizationService>().Get(childRequest, cancellationToken);
             parent.Organization = child;
-            await Update( parent, cancellationToken );
+            await Update(parent, cancellationToken);
         }
         catch (Exception ex)
         {
@@ -153,7 +156,8 @@ public class HiringManagerService : IHiringManagerService
         return true;
     }
 
-    public async Task<bool> UnassignOrganization(AssociationRequest request, CancellationToken cancellationToken) {
+    public async Task<bool> UnassignOrganization(AssociationRequest request, CancellationToken cancellationToken)
+    {
         var parent = await _repository.GetByIdAsync(request.ParentId, cancellationToken);
         if (parent is null)
         {
@@ -164,7 +168,7 @@ public class HiringManagerService : IHiringManagerService
         try
         {
             parent.Organization = null;
-            await Update( parent, cancellationToken );
+            await Update(parent, cancellationToken);
         }
         catch (Exception ex)
         {
@@ -176,7 +180,8 @@ public class HiringManagerService : IHiringManagerService
         return true;
     }
 
-    public async Task<bool> AssignDepartment(AssociationRequest request, CancellationToken cancellationToken) {
+    public async Task<bool> AssignDepartment(AssociationRequest request, CancellationToken cancellationToken)
+    {
 
         var parent = await _repository.GetByIdAsync(request.ParentId, cancellationToken);
         if (parent is null)
@@ -194,7 +199,7 @@ public class HiringManagerService : IHiringManagerService
 
             var child = await _serviceResolver.Get<DepartmentService>().Get(childRequest, cancellationToken);
             parent.Department = child;
-            await Update( parent, cancellationToken );
+            await Update(parent, cancellationToken);
         }
         catch (Exception ex)
         {
@@ -206,7 +211,8 @@ public class HiringManagerService : IHiringManagerService
         return true;
     }
 
-    public async Task<bool> UnassignDepartment(AssociationRequest request, CancellationToken cancellationToken) {
+    public async Task<bool> UnassignDepartment(AssociationRequest request, CancellationToken cancellationToken)
+    {
         var parent = await _repository.GetByIdAsync(request.ParentId, cancellationToken);
         if (parent is null)
         {
@@ -217,7 +223,7 @@ public class HiringManagerService : IHiringManagerService
         try
         {
             parent.Department = null;
-            await Update( parent, cancellationToken );
+            await Update(parent, cancellationToken);
         }
         catch (Exception ex)
         {
@@ -230,8 +236,10 @@ public class HiringManagerService : IHiringManagerService
     }
 
 
-    public async Task<bool> AddToJobRequisitions(MultipleAssociationRequest request, CancellationToken cancellationToken) {
-        try {
+    public async Task<bool> AddToJobRequisitions(MultipleAssociationRequest request, CancellationToken cancellationToken)
+    {
+        try
+        {
             await _telemetry.Execute(
                 "HiringManager",
                 "AddToJobRequisitions",
@@ -239,16 +247,18 @@ public class HiringManagerService : IHiringManagerService
         }
         catch (Exception ex)
         {
-           _logger.LogError(
-                   ex,
-                   "Unexpected error while creating Transaction.");
+            _logger.LogError(
+                    ex,
+                    "Unexpected error while creating Transaction.");
             return false;
         }
         return true;
     }
 
-    public async Task<bool> RemoveFromJobRequisitions(MultipleAssociationRequest request, CancellationToken cancellationToken) {
-        try {
+    public async Task<bool> RemoveFromJobRequisitions(MultipleAssociationRequest request, CancellationToken cancellationToken)
+    {
+        try
+        {
             await _telemetry.Execute(
                 "HiringManager",
                 "RemoveFromJobRequisitions",

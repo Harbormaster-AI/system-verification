@@ -36,7 +36,7 @@ namespace recruitmentBackend.Domain;
 
 public enum SeniorityLevel
 {
-    Junior=1,Mid=2,Senior=3,Lead=4,Manager=5,Director=6,Executive=7
+    Junior = 1, Mid = 2, Senior = 3, Lead = 4, Manager = 5, Director = 6, Executive = 7
 }
 
 /// <summary>

@@ -6,9 +6,10 @@ using recruitmentBackend.Telemetry;
 
 namespace recruitmentBackend.Service;
 
-public interface IInterviewService {
+public interface IInterviewService
+{
 
-    Task Create(Interview model , CancellationToken cancellationToken);
+    Task Create(Interview model, CancellationToken cancellationToken);
     Task<bool> Update(Interview model, CancellationToken cancellationToken);
     Task<Interview?> Get(IdentifierRequest identifier, CancellationToken cancellationToken);
     Task<IReadOnlyList<Interview>> GetAll(CancellationToken cancellationToken);
@@ -65,7 +66,8 @@ public class InterviewService : IInterviewService
 
     public async Task<bool> Update(Interview model, CancellationToken cancellationToken)
     {
-        try {
+        try
+        {
             var existing = await _repository.GetByIdAsync(model.Id, cancellationToken);
             if (existing is null)
             {
@@ -123,7 +125,8 @@ public class InterviewService : IInterviewService
         return true;
     }
 
-    public async Task<bool> AssignApplication(AssociationRequest request, CancellationToken cancellationToken) {
+    public async Task<bool> AssignApplication(AssociationRequest request, CancellationToken cancellationToken)
+    {
 
         var parent = await _repository.GetByIdAsync(request.ParentId, cancellationToken);
         if (parent is null)
@@ -141,7 +144,7 @@ public class InterviewService : IInterviewService
 
             var child = await _serviceResolver.Get<ApplicationService>().Get(childRequest, cancellationToken);
             parent.Application = child;
-            await Update( parent, cancellationToken );
+            await Update(parent, cancellationToken);
         }
         catch (Exception ex)
         {
@@ -153,7 +156,8 @@ public class InterviewService : IInterviewService
         return true;
     }
 
-    public async Task<bool> UnassignApplication(AssociationRequest request, CancellationToken cancellationToken) {
+    public async Task<bool> UnassignApplication(AssociationRequest request, CancellationToken cancellationToken)
+    {
         var parent = await _repository.GetByIdAsync(request.ParentId, cancellationToken);
         if (parent is null)
         {
@@ -164,7 +168,7 @@ public class InterviewService : IInterviewService
         try
         {
             parent.Application = null;
-            await Update( parent, cancellationToken );
+            await Update(parent, cancellationToken);
         }
         catch (Exception ex)
         {
@@ -177,8 +181,10 @@ public class InterviewService : IInterviewService
     }
 
 
-    public async Task<bool> AddToInterviewers(MultipleAssociationRequest request, CancellationToken cancellationToken) {
-        try {
+    public async Task<bool> AddToInterviewers(MultipleAssociationRequest request, CancellationToken cancellationToken)
+    {
+        try
+        {
             await _telemetry.Execute(
                 "Interview",
                 "AddToInterviewers",
@@ -186,16 +192,18 @@ public class InterviewService : IInterviewService
         }
         catch (Exception ex)
         {
-           _logger.LogError(
-                   ex,
-                   "Unexpected error while creating Transaction.");
+            _logger.LogError(
+                    ex,
+                    "Unexpected error while creating Transaction.");
             return false;
         }
         return true;
     }
 
-    public async Task<bool> RemoveFromInterviewers(MultipleAssociationRequest request, CancellationToken cancellationToken) {
-        try {
+    public async Task<bool> RemoveFromInterviewers(MultipleAssociationRequest request, CancellationToken cancellationToken)
+    {
+        try
+        {
             await _telemetry.Execute(
                 "Interview",
                 "RemoveFromInterviewers",
@@ -211,8 +219,10 @@ public class InterviewService : IInterviewService
         return true;
     }
 
-    public async Task<bool> AddToFeedback(MultipleAssociationRequest request, CancellationToken cancellationToken) {
-        try {
+    public async Task<bool> AddToFeedback(MultipleAssociationRequest request, CancellationToken cancellationToken)
+    {
+        try
+        {
             await _telemetry.Execute(
                 "Interview",
                 "AddToFeedback",
@@ -220,16 +230,18 @@ public class InterviewService : IInterviewService
         }
         catch (Exception ex)
         {
-           _logger.LogError(
-                   ex,
-                   "Unexpected error while creating Transaction.");
+            _logger.LogError(
+                    ex,
+                    "Unexpected error while creating Transaction.");
             return false;
         }
         return true;
     }
 
-    public async Task<bool> RemoveFromFeedback(MultipleAssociationRequest request, CancellationToken cancellationToken) {
-        try {
+    public async Task<bool> RemoveFromFeedback(MultipleAssociationRequest request, CancellationToken cancellationToken)
+    {
+        try
+        {
             await _telemetry.Execute(
                 "Interview",
                 "RemoveFromFeedback",

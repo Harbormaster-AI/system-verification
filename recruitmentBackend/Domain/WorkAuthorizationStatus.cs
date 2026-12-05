@@ -36,7 +36,7 @@ namespace recruitmentBackend.Domain;
 
 public enum WorkAuthorizationStatus
 {
-    Authorized=1,RequiresSponsorship=2,NotAuthorized=3,Limited=4
+    Authorized = 1, RequiresSponsorship = 2, NotAuthorized = 3, Limited = 4
 }
 
 /// <summary>

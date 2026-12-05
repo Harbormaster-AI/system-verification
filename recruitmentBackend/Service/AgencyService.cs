@@ -6,9 +6,10 @@ using recruitmentBackend.Telemetry;
 
 namespace recruitmentBackend.Service;
 
-public interface IAgencyService {
+public interface IAgencyService
+{
 
-    Task Create(Agency model , CancellationToken cancellationToken);
+    Task Create(Agency model, CancellationToken cancellationToken);
     Task<bool> Update(Agency model, CancellationToken cancellationToken);
     Task<Agency?> Get(IdentifierRequest identifier, CancellationToken cancellationToken);
     Task<IReadOnlyList<Agency>> GetAll(CancellationToken cancellationToken);
@@ -65,7 +66,8 @@ public class AgencyService : IAgencyService
 
     public async Task<bool> Update(Agency model, CancellationToken cancellationToken)
     {
-        try {
+        try
+        {
             var existing = await _repository.GetByIdAsync(model.Id, cancellationToken);
             if (existing is null)
             {
@@ -122,8 +124,10 @@ public class AgencyService : IAgencyService
     }
 
 
-    public async Task<bool> AddToRecruiters(MultipleAssociationRequest request, CancellationToken cancellationToken) {
-        try {
+    public async Task<bool> AddToRecruiters(MultipleAssociationRequest request, CancellationToken cancellationToken)
+    {
+        try
+        {
             await _telemetry.Execute(
                 "Agency",
                 "AddToRecruiters",
@@ -131,16 +135,18 @@ public class AgencyService : IAgencyService
         }
         catch (Exception ex)
         {
-           _logger.LogError(
-                   ex,
-                   "Unexpected error while creating Transaction.");
+            _logger.LogError(
+                    ex,
+                    "Unexpected error while creating Transaction.");
             return false;
         }
         return true;
     }
 
-    public async Task<bool> RemoveFromRecruiters(MultipleAssociationRequest request, CancellationToken cancellationToken) {
-        try {
+    public async Task<bool> RemoveFromRecruiters(MultipleAssociationRequest request, CancellationToken cancellationToken)
+    {
+        try
+        {
             await _telemetry.Execute(
                 "Agency",
                 "RemoveFromRecruiters",
@@ -156,8 +162,10 @@ public class AgencyService : IAgencyService
         return true;
     }
 
-    public async Task<bool> AddToVendorAgreements(MultipleAssociationRequest request, CancellationToken cancellationToken) {
-        try {
+    public async Task<bool> AddToVendorAgreements(MultipleAssociationRequest request, CancellationToken cancellationToken)
+    {
+        try
+        {
             await _telemetry.Execute(
                 "Agency",
                 "AddToVendorAgreements",
@@ -165,16 +173,18 @@ public class AgencyService : IAgencyService
         }
         catch (Exception ex)
         {
-           _logger.LogError(
-                   ex,
-                   "Unexpected error while creating Transaction.");
+            _logger.LogError(
+                    ex,
+                    "Unexpected error while creating Transaction.");
             return false;
         }
         return true;
     }
 
-    public async Task<bool> RemoveFromVendorAgreements(MultipleAssociationRequest request, CancellationToken cancellationToken) {
-        try {
+    public async Task<bool> RemoveFromVendorAgreements(MultipleAssociationRequest request, CancellationToken cancellationToken)
+    {
+        try
+        {
             await _telemetry.Execute(
                 "Agency",
                 "RemoveFromVendorAgreements",
@@ -190,8 +200,10 @@ public class AgencyService : IAgencyService
         return true;
     }
 
-    public async Task<bool> AddToBackgroundChecks(MultipleAssociationRequest request, CancellationToken cancellationToken) {
-        try {
+    public async Task<bool> AddToBackgroundChecks(MultipleAssociationRequest request, CancellationToken cancellationToken)
+    {
+        try
+        {
             await _telemetry.Execute(
                 "Agency",
                 "AddToBackgroundChecks",
@@ -199,16 +211,18 @@ public class AgencyService : IAgencyService
         }
         catch (Exception ex)
         {
-           _logger.LogError(
-                   ex,
-                   "Unexpected error while creating Transaction.");
+            _logger.LogError(
+                    ex,
+                    "Unexpected error while creating Transaction.");
             return false;
         }
         return true;
     }
 
-    public async Task<bool> RemoveFromBackgroundChecks(MultipleAssociationRequest request, CancellationToken cancellationToken) {
-        try {
+    public async Task<bool> RemoveFromBackgroundChecks(MultipleAssociationRequest request, CancellationToken cancellationToken)
+    {
+        try
+        {
             await _telemetry.Execute(
                 "Agency",
                 "RemoveFromBackgroundChecks",

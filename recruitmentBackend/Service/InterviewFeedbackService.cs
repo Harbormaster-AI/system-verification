@@ -6,9 +6,10 @@ using recruitmentBackend.Telemetry;
 
 namespace recruitmentBackend.Service;
 
-public interface IInterviewFeedbackService {
+public interface IInterviewFeedbackService
+{
 
-    Task Create(InterviewFeedback model , CancellationToken cancellationToken);
+    Task Create(InterviewFeedback model, CancellationToken cancellationToken);
     Task<bool> Update(InterviewFeedback model, CancellationToken cancellationToken);
     Task<InterviewFeedback?> Get(IdentifierRequest identifier, CancellationToken cancellationToken);
     Task<IReadOnlyList<InterviewFeedback>> GetAll(CancellationToken cancellationToken);
@@ -63,7 +64,8 @@ public class InterviewFeedbackService : IInterviewFeedbackService
 
     public async Task<bool> Update(InterviewFeedback model, CancellationToken cancellationToken)
     {
-        try {
+        try
+        {
             var existing = await _repository.GetByIdAsync(model.Id, cancellationToken);
             if (existing is null)
             {
@@ -120,7 +122,8 @@ public class InterviewFeedbackService : IInterviewFeedbackService
         return true;
     }
 
-    public async Task<bool> AssignInterview(AssociationRequest request, CancellationToken cancellationToken) {
+    public async Task<bool> AssignInterview(AssociationRequest request, CancellationToken cancellationToken)
+    {
 
         var parent = await _repository.GetByIdAsync(request.ParentId, cancellationToken);
         if (parent is null)
@@ -138,7 +141,7 @@ public class InterviewFeedbackService : IInterviewFeedbackService
 
             var child = await _serviceResolver.Get<InterviewService>().Get(childRequest, cancellationToken);
             parent.Interview = child;
-            await Update( parent, cancellationToken );
+            await Update(parent, cancellationToken);
         }
         catch (Exception ex)
         {
@@ -150,7 +153,8 @@ public class InterviewFeedbackService : IInterviewFeedbackService
         return true;
     }
 
-    public async Task<bool> UnassignInterview(AssociationRequest request, CancellationToken cancellationToken) {
+    public async Task<bool> UnassignInterview(AssociationRequest request, CancellationToken cancellationToken)
+    {
         var parent = await _repository.GetByIdAsync(request.ParentId, cancellationToken);
         if (parent is null)
         {
@@ -161,7 +165,7 @@ public class InterviewFeedbackService : IInterviewFeedbackService
         try
         {
             parent.Interview = null;
-            await Update( parent, cancellationToken );
+            await Update(parent, cancellationToken);
         }
         catch (Exception ex)
         {
@@ -173,7 +177,8 @@ public class InterviewFeedbackService : IInterviewFeedbackService
         return true;
     }
 
-    public async Task<bool> AssignInterviewer(AssociationRequest request, CancellationToken cancellationToken) {
+    public async Task<bool> AssignInterviewer(AssociationRequest request, CancellationToken cancellationToken)
+    {
 
         var parent = await _repository.GetByIdAsync(request.ParentId, cancellationToken);
         if (parent is null)
@@ -191,7 +196,7 @@ public class InterviewFeedbackService : IInterviewFeedbackService
 
             var child = await _serviceResolver.Get<EmployeeService>().Get(childRequest, cancellationToken);
             parent.Interviewer = child;
-            await Update( parent, cancellationToken );
+            await Update(parent, cancellationToken);
         }
         catch (Exception ex)
         {
@@ -203,7 +208,8 @@ public class InterviewFeedbackService : IInterviewFeedbackService
         return true;
     }
 
-    public async Task<bool> UnassignInterviewer(AssociationRequest request, CancellationToken cancellationToken) {
+    public async Task<bool> UnassignInterviewer(AssociationRequest request, CancellationToken cancellationToken)
+    {
         var parent = await _repository.GetByIdAsync(request.ParentId, cancellationToken);
         if (parent is null)
         {
@@ -214,7 +220,7 @@ public class InterviewFeedbackService : IInterviewFeedbackService
         try
         {
             parent.Interviewer = null;
-            await Update( parent, cancellationToken );
+            await Update(parent, cancellationToken);
         }
         catch (Exception ex)
         {

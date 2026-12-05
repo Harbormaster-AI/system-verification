@@ -6,9 +6,10 @@ using recruitmentBackend.Telemetry;
 
 namespace recruitmentBackend.Service;
 
-public interface IReferralService {
+public interface IReferralService
+{
 
-    Task Create(Referral model , CancellationToken cancellationToken);
+    Task Create(Referral model, CancellationToken cancellationToken);
     Task<bool> Update(Referral model, CancellationToken cancellationToken);
     Task<Referral?> Get(IdentifierRequest identifier, CancellationToken cancellationToken);
     Task<IReadOnlyList<Referral>> GetAll(CancellationToken cancellationToken);
@@ -65,7 +66,8 @@ public class ReferralService : IReferralService
 
     public async Task<bool> Update(Referral model, CancellationToken cancellationToken)
     {
-        try {
+        try
+        {
             var existing = await _repository.GetByIdAsync(model.Id, cancellationToken);
             if (existing is null)
             {
@@ -121,7 +123,8 @@ public class ReferralService : IReferralService
         return true;
     }
 
-    public async Task<bool> AssignCandidate(AssociationRequest request, CancellationToken cancellationToken) {
+    public async Task<bool> AssignCandidate(AssociationRequest request, CancellationToken cancellationToken)
+    {
 
         var parent = await _repository.GetByIdAsync(request.ParentId, cancellationToken);
         if (parent is null)
@@ -139,7 +142,7 @@ public class ReferralService : IReferralService
 
             var child = await _serviceResolver.Get<CandidateService>().Get(childRequest, cancellationToken);
             parent.Candidate = child;
-            await Update( parent, cancellationToken );
+            await Update(parent, cancellationToken);
         }
         catch (Exception ex)
         {
@@ -151,7 +154,8 @@ public class ReferralService : IReferralService
         return true;
     }
 
-    public async Task<bool> UnassignCandidate(AssociationRequest request, CancellationToken cancellationToken) {
+    public async Task<bool> UnassignCandidate(AssociationRequest request, CancellationToken cancellationToken)
+    {
         var parent = await _repository.GetByIdAsync(request.ParentId, cancellationToken);
         if (parent is null)
         {
@@ -162,7 +166,7 @@ public class ReferralService : IReferralService
         try
         {
             parent.Candidate = null;
-            await Update( parent, cancellationToken );
+            await Update(parent, cancellationToken);
         }
         catch (Exception ex)
         {
@@ -174,7 +178,8 @@ public class ReferralService : IReferralService
         return true;
     }
 
-    public async Task<bool> AssignReferrerEmployee(AssociationRequest request, CancellationToken cancellationToken) {
+    public async Task<bool> AssignReferrerEmployee(AssociationRequest request, CancellationToken cancellationToken)
+    {
 
         var parent = await _repository.GetByIdAsync(request.ParentId, cancellationToken);
         if (parent is null)
@@ -192,7 +197,7 @@ public class ReferralService : IReferralService
 
             var child = await _serviceResolver.Get<EmployeeService>().Get(childRequest, cancellationToken);
             parent.ReferrerEmployee = child;
-            await Update( parent, cancellationToken );
+            await Update(parent, cancellationToken);
         }
         catch (Exception ex)
         {
@@ -204,7 +209,8 @@ public class ReferralService : IReferralService
         return true;
     }
 
-    public async Task<bool> UnassignReferrerEmployee(AssociationRequest request, CancellationToken cancellationToken) {
+    public async Task<bool> UnassignReferrerEmployee(AssociationRequest request, CancellationToken cancellationToken)
+    {
         var parent = await _repository.GetByIdAsync(request.ParentId, cancellationToken);
         if (parent is null)
         {
@@ -215,7 +221,7 @@ public class ReferralService : IReferralService
         try
         {
             parent.ReferrerEmployee = null;
-            await Update( parent, cancellationToken );
+            await Update(parent, cancellationToken);
         }
         catch (Exception ex)
         {
@@ -227,7 +233,8 @@ public class ReferralService : IReferralService
         return true;
     }
 
-    public async Task<bool> AssignReferrerAgencyRecruiter(AssociationRequest request, CancellationToken cancellationToken) {
+    public async Task<bool> AssignReferrerAgencyRecruiter(AssociationRequest request, CancellationToken cancellationToken)
+    {
 
         var parent = await _repository.GetByIdAsync(request.ParentId, cancellationToken);
         if (parent is null)
@@ -245,7 +252,7 @@ public class ReferralService : IReferralService
 
             var child = await _serviceResolver.Get<AgencyRecruiterService>().Get(childRequest, cancellationToken);
             parent.ReferrerAgencyRecruiter = child;
-            await Update( parent, cancellationToken );
+            await Update(parent, cancellationToken);
         }
         catch (Exception ex)
         {
@@ -257,7 +264,8 @@ public class ReferralService : IReferralService
         return true;
     }
 
-    public async Task<bool> UnassignReferrerAgencyRecruiter(AssociationRequest request, CancellationToken cancellationToken) {
+    public async Task<bool> UnassignReferrerAgencyRecruiter(AssociationRequest request, CancellationToken cancellationToken)
+    {
         var parent = await _repository.GetByIdAsync(request.ParentId, cancellationToken);
         if (parent is null)
         {
@@ -268,7 +276,7 @@ public class ReferralService : IReferralService
         try
         {
             parent.ReferrerAgencyRecruiter = null;
-            await Update( parent, cancellationToken );
+            await Update(parent, cancellationToken);
         }
         catch (Exception ex)
         {

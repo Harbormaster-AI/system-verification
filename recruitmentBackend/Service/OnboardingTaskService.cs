@@ -6,9 +6,10 @@ using recruitmentBackend.Telemetry;
 
 namespace recruitmentBackend.Service;
 
-public interface IOnboardingTaskService {
+public interface IOnboardingTaskService
+{
 
-    Task Create(OnboardingTask model , CancellationToken cancellationToken);
+    Task Create(OnboardingTask model, CancellationToken cancellationToken);
     Task<bool> Update(OnboardingTask model, CancellationToken cancellationToken);
     Task<OnboardingTask?> Get(IdentifierRequest identifier, CancellationToken cancellationToken);
     Task<IReadOnlyList<OnboardingTask>> GetAll(CancellationToken cancellationToken);
@@ -67,7 +68,8 @@ public class OnboardingTaskService : IOnboardingTaskService
 
     public async Task<bool> Update(OnboardingTask model, CancellationToken cancellationToken)
     {
-        try {
+        try
+        {
             var existing = await _repository.GetByIdAsync(model.Id, cancellationToken);
             if (existing is null)
             {
@@ -123,7 +125,8 @@ public class OnboardingTaskService : IOnboardingTaskService
         return true;
     }
 
-    public async Task<bool> AssignEmployment(AssociationRequest request, CancellationToken cancellationToken) {
+    public async Task<bool> AssignEmployment(AssociationRequest request, CancellationToken cancellationToken)
+    {
 
         var parent = await _repository.GetByIdAsync(request.ParentId, cancellationToken);
         if (parent is null)
@@ -141,7 +144,7 @@ public class OnboardingTaskService : IOnboardingTaskService
 
             var child = await _serviceResolver.Get<EmploymentService>().Get(childRequest, cancellationToken);
             parent.Employment = child;
-            await Update( parent, cancellationToken );
+            await Update(parent, cancellationToken);
         }
         catch (Exception ex)
         {
@@ -153,7 +156,8 @@ public class OnboardingTaskService : IOnboardingTaskService
         return true;
     }
 
-    public async Task<bool> UnassignEmployment(AssociationRequest request, CancellationToken cancellationToken) {
+    public async Task<bool> UnassignEmployment(AssociationRequest request, CancellationToken cancellationToken)
+    {
         var parent = await _repository.GetByIdAsync(request.ParentId, cancellationToken);
         if (parent is null)
         {
@@ -164,7 +168,7 @@ public class OnboardingTaskService : IOnboardingTaskService
         try
         {
             parent.Employment = null;
-            await Update( parent, cancellationToken );
+            await Update(parent, cancellationToken);
         }
         catch (Exception ex)
         {
@@ -176,7 +180,8 @@ public class OnboardingTaskService : IOnboardingTaskService
         return true;
     }
 
-    public async Task<bool> AssignAssigneeCandidate(AssociationRequest request, CancellationToken cancellationToken) {
+    public async Task<bool> AssignAssigneeCandidate(AssociationRequest request, CancellationToken cancellationToken)
+    {
 
         var parent = await _repository.GetByIdAsync(request.ParentId, cancellationToken);
         if (parent is null)
@@ -194,7 +199,7 @@ public class OnboardingTaskService : IOnboardingTaskService
 
             var child = await _serviceResolver.Get<CandidateService>().Get(childRequest, cancellationToken);
             parent.AssigneeCandidate = child;
-            await Update( parent, cancellationToken );
+            await Update(parent, cancellationToken);
         }
         catch (Exception ex)
         {
@@ -206,7 +211,8 @@ public class OnboardingTaskService : IOnboardingTaskService
         return true;
     }
 
-    public async Task<bool> UnassignAssigneeCandidate(AssociationRequest request, CancellationToken cancellationToken) {
+    public async Task<bool> UnassignAssigneeCandidate(AssociationRequest request, CancellationToken cancellationToken)
+    {
         var parent = await _repository.GetByIdAsync(request.ParentId, cancellationToken);
         if (parent is null)
         {
@@ -217,7 +223,7 @@ public class OnboardingTaskService : IOnboardingTaskService
         try
         {
             parent.AssigneeCandidate = null;
-            await Update( parent, cancellationToken );
+            await Update(parent, cancellationToken);
         }
         catch (Exception ex)
         {
@@ -229,7 +235,8 @@ public class OnboardingTaskService : IOnboardingTaskService
         return true;
     }
 
-    public async Task<bool> AssignAssigneeRecruiter(AssociationRequest request, CancellationToken cancellationToken) {
+    public async Task<bool> AssignAssigneeRecruiter(AssociationRequest request, CancellationToken cancellationToken)
+    {
 
         var parent = await _repository.GetByIdAsync(request.ParentId, cancellationToken);
         if (parent is null)
@@ -247,7 +254,7 @@ public class OnboardingTaskService : IOnboardingTaskService
 
             var child = await _serviceResolver.Get<RecruiterService>().Get(childRequest, cancellationToken);
             parent.AssigneeRecruiter = child;
-            await Update( parent, cancellationToken );
+            await Update(parent, cancellationToken);
         }
         catch (Exception ex)
         {
@@ -259,7 +266,8 @@ public class OnboardingTaskService : IOnboardingTaskService
         return true;
     }
 
-    public async Task<bool> UnassignAssigneeRecruiter(AssociationRequest request, CancellationToken cancellationToken) {
+    public async Task<bool> UnassignAssigneeRecruiter(AssociationRequest request, CancellationToken cancellationToken)
+    {
         var parent = await _repository.GetByIdAsync(request.ParentId, cancellationToken);
         if (parent is null)
         {
@@ -270,7 +278,7 @@ public class OnboardingTaskService : IOnboardingTaskService
         try
         {
             parent.AssigneeRecruiter = null;
-            await Update( parent, cancellationToken );
+            await Update(parent, cancellationToken);
         }
         catch (Exception ex)
         {
@@ -282,7 +290,8 @@ public class OnboardingTaskService : IOnboardingTaskService
         return true;
     }
 
-    public async Task<bool> AssignRelatedOffer(AssociationRequest request, CancellationToken cancellationToken) {
+    public async Task<bool> AssignRelatedOffer(AssociationRequest request, CancellationToken cancellationToken)
+    {
 
         var parent = await _repository.GetByIdAsync(request.ParentId, cancellationToken);
         if (parent is null)
@@ -300,7 +309,7 @@ public class OnboardingTaskService : IOnboardingTaskService
 
             var child = await _serviceResolver.Get<OfferService>().Get(childRequest, cancellationToken);
             parent.RelatedOffer = child;
-            await Update( parent, cancellationToken );
+            await Update(parent, cancellationToken);
         }
         catch (Exception ex)
         {
@@ -312,7 +321,8 @@ public class OnboardingTaskService : IOnboardingTaskService
         return true;
     }
 
-    public async Task<bool> UnassignRelatedOffer(AssociationRequest request, CancellationToken cancellationToken) {
+    public async Task<bool> UnassignRelatedOffer(AssociationRequest request, CancellationToken cancellationToken)
+    {
         var parent = await _repository.GetByIdAsync(request.ParentId, cancellationToken);
         if (parent is null)
         {
@@ -323,7 +333,7 @@ public class OnboardingTaskService : IOnboardingTaskService
         try
         {
             parent.RelatedOffer = null;
-            await Update( parent, cancellationToken );
+            await Update(parent, cancellationToken);
         }
         catch (Exception ex)
         {

@@ -36,7 +36,7 @@ namespace recruitmentBackend.Domain;
 
 public enum BackgroundCheckStatus
 {
-    Requested=1,InProgress=2,Clear=3,Consider=4,AdverseAction=5,Failed=6
+    Requested = 1, InProgress = 2, Clear = 3, Consider = 4, AdverseAction = 5, Failed = 6
 }
 
 /// <summary>

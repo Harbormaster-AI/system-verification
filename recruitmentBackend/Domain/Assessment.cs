@@ -9,16 +9,18 @@ public class Assessment : IValidatableObject
 {
     public Guid Id { get; set; } = Guid.NewGuid();
 
- [Required]
-public required virtual decimal Score { get; set; } 
- [Required]
-public required virtual DateOnly TakenAt { get; set; } 
-public virtual Application? Application { get; set; } 
- public virtual AssessmentType? AssessmentType { get; set; } 
- public virtual AssessmentStatus? Status { get; set; } 
+    [Required]
+    public required virtual decimal Score { get; set; }
+    [Required]
+    public required virtual DateOnly TakenAt { get; set; }
+    public virtual Application? Application { get; set; }
+    public virtual AssessmentType? AssessmentType { get; set; }
+    public virtual AssessmentStatus? Status { get; set; }
 
-    public static Assessment FromRequest(AssessmentRequest request) {
-        return new Assessment {
+    public static Assessment FromRequest(AssessmentRequest request)
+    {
+        return new Assessment
+        {
             Id = request.Id,
             Score = request.Score,
             TakenAt = request.TakenAt,

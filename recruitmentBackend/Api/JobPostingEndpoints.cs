@@ -20,11 +20,11 @@ public static class JobPostingEndpoints
         group.MapPut("/assignRequisition", AssignRequisition);
         group.MapPut("/unassignRequisition", UnassignRequisition);
 
-    group.MapPut("/addToChannels", AddToChannels);
-    group.MapPut("/removeFromChannels", RemoveFromChannels);
+        group.MapPut("/addToChannels", AddToChannels);
+        group.MapPut("/removeFromChannels", RemoveFromChannels);
 
-    group.MapPut("/addToApplications", AddToApplications);
-    group.MapPut("/removeFromApplications", RemoveFromApplications);
+        group.MapPut("/addToApplications", AddToApplications);
+        group.MapPut("/removeFromApplications", RemoveFromApplications);
 
 
         return app;
@@ -33,9 +33,10 @@ public static class JobPostingEndpoints
     private static async Task<IResult> Create(
         JobPostingRequest request,
         IJobPostingService service,
-        CancellationToken cancellationToken) {
+        CancellationToken cancellationToken)
+    {
 
-        var model = mapRequestToJobPosting( request );
+        var model = mapRequestToJobPosting(request);
 
         try
         {
@@ -52,9 +53,10 @@ public static class JobPostingEndpoints
     private static async Task<IResult> Update(
         JobPostingRequest request,
         IJobPostingService service,
-        CancellationToken cancellationToken) {
+        CancellationToken cancellationToken)
+    {
 
-        var model = mapRequestToJobPosting( request );
+        var model = mapRequestToJobPosting(request);
 
         try
         {
@@ -71,25 +73,28 @@ public static class JobPostingEndpoints
     private static async Task<IResult> Get(
         IdentifierRequest identifier,
         IJobPostingService service,
-        CancellationToken cancellationToken) {
+        CancellationToken cancellationToken)
+    {
 
         var jobPosting = await service.Get(identifier, cancellationToken);
-        return jobPosting is null ? Results.NotFound() : Results.Ok( jobPosting );
+        return jobPosting is null ? Results.NotFound() : Results.Ok(jobPosting);
     }
 
 
     private static async Task<IResult> GetAll(
         IJobPostingService service,
-        CancellationToken cancellationToken) {
+        CancellationToken cancellationToken)
+    {
 
         var all = await service.GetAll(cancellationToken);
-        return Results.Ok( all.Select( JobPostingResponse.FromModel ) );
-        }
+        return Results.Ok(all.Select(JobPostingResponse.FromModel));
+    }
 
     private static async Task<IResult> Delete(
         IdentifierRequest identifier,
         IJobPostingService service,
-        CancellationToken cancellationToken) {
+        CancellationToken cancellationToken)
+    {
         var deleted = await service.Delete(identifier, cancellationToken);
         return deleted ? Results.NoContent() : Results.NotFound();
     }
@@ -97,7 +102,8 @@ public static class JobPostingEndpoints
     private static async Task<IResult> AssignRequisition(
         AssociationRequest request,
         IJobPostingService service,
-        CancellationToken cancellationToken) {
+        CancellationToken cancellationToken)
+    {
         var assigned = await service.AssignRequisition(request, cancellationToken);
         return assigned ? Results.NoContent() : Results.NotFound();
     }
@@ -105,7 +111,8 @@ public static class JobPostingEndpoints
     private static async Task<IResult> UnassignRequisition(
     AssociationRequest request,
     IJobPostingService service,
-    CancellationToken cancellationToken) {
+    CancellationToken cancellationToken)
+    {
         var unassigned = await service.UnassignRequisition(request, cancellationToken);
         return unassigned ? Results.NoContent() : Results.NotFound();
     }
@@ -114,7 +121,8 @@ public static class JobPostingEndpoints
     private static async Task<IResult> AddToChannels(
         MultipleAssociationRequest request,
         IJobPostingService service,
-        CancellationToken cancellationToken) {
+        CancellationToken cancellationToken)
+    {
         var addTo = await service.AddToChannels(request, cancellationToken);
         return addTo ? Results.NoContent() : Results.NotFound();
     }
@@ -122,14 +130,16 @@ public static class JobPostingEndpoints
     private static async Task<IResult> RemoveFromChannels(
         MultipleAssociationRequest request,
         IJobPostingService service,
-        CancellationToken cancellationToken) {
+        CancellationToken cancellationToken)
+    {
         var removeFrom = await service.RemoveFromChannels(request, cancellationToken);
         return removeFrom ? Results.NoContent() : Results.NotFound();
     }
     private static async Task<IResult> AddToApplications(
         MultipleAssociationRequest request,
         IJobPostingService service,
-        CancellationToken cancellationToken) {
+        CancellationToken cancellationToken)
+    {
         var addTo = await service.AddToApplications(request, cancellationToken);
         return addTo ? Results.NoContent() : Results.NotFound();
     }
@@ -137,11 +147,13 @@ public static class JobPostingEndpoints
     private static async Task<IResult> RemoveFromApplications(
         MultipleAssociationRequest request,
         IJobPostingService service,
-        CancellationToken cancellationToken) {
+        CancellationToken cancellationToken)
+    {
         var removeFrom = await service.RemoveFromApplications(request, cancellationToken);
         return removeFrom ? Results.NoContent() : Results.NotFound();
     }
-    private static JobPosting mapRequestToJobPosting( JobPostingRequest request ) {
+    private static JobPosting mapRequestToJobPosting(JobPostingRequest request)
+    {
         var model = new JobPosting
         {
             Id = request.Id,

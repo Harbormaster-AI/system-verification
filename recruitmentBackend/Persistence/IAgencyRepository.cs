@@ -11,11 +11,11 @@ public interface IAgencyRepository
     Task UpdateAsync(Agency agency, CancellationToken cancellationToken);
     Task DeleteAsync(Agency agency, CancellationToken cancellationToken);
 
-    Task AddToRecruitersAsync( MultipleAssociationRequest request, CancellationToken cancellationToken);
-    Task RemoveFromRecruitersAsync( MultipleAssociationRequest request, CancellationToken cancellationToken);
-    Task AddToVendorAgreementsAsync( MultipleAssociationRequest request, CancellationToken cancellationToken);
-    Task RemoveFromVendorAgreementsAsync( MultipleAssociationRequest request, CancellationToken cancellationToken);
-    Task AddToBackgroundChecksAsync( MultipleAssociationRequest request, CancellationToken cancellationToken);
-    Task RemoveFromBackgroundChecksAsync( MultipleAssociationRequest request, CancellationToken cancellationToken);
+    Task AddToRecruitersAsync(MultipleAssociationRequest request, CancellationToken cancellationToken);
+    Task RemoveFromRecruitersAsync(MultipleAssociationRequest request, CancellationToken cancellationToken);
+    Task AddToVendorAgreementsAsync(MultipleAssociationRequest request, CancellationToken cancellationToken);
+    Task RemoveFromVendorAgreementsAsync(MultipleAssociationRequest request, CancellationToken cancellationToken);
+    Task AddToBackgroundChecksAsync(MultipleAssociationRequest request, CancellationToken cancellationToken);
+    Task RemoveFromBackgroundChecksAsync(MultipleAssociationRequest request, CancellationToken cancellationToken);
 
 }

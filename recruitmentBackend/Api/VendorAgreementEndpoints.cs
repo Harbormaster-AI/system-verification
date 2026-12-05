@@ -29,9 +29,10 @@ public static class VendorAgreementEndpoints
     private static async Task<IResult> Create(
         VendorAgreementRequest request,
         IVendorAgreementService service,
-        CancellationToken cancellationToken) {
+        CancellationToken cancellationToken)
+    {
 
-        var model = mapRequestToVendorAgreement( request );
+        var model = mapRequestToVendorAgreement(request);
 
         try
         {
@@ -48,9 +49,10 @@ public static class VendorAgreementEndpoints
     private static async Task<IResult> Update(
         VendorAgreementRequest request,
         IVendorAgreementService service,
-        CancellationToken cancellationToken) {
+        CancellationToken cancellationToken)
+    {
 
-        var model = mapRequestToVendorAgreement( request );
+        var model = mapRequestToVendorAgreement(request);
 
         try
         {
@@ -67,25 +69,28 @@ public static class VendorAgreementEndpoints
     private static async Task<IResult> Get(
         IdentifierRequest identifier,
         IVendorAgreementService service,
-        CancellationToken cancellationToken) {
+        CancellationToken cancellationToken)
+    {
 
         var vendorAgreement = await service.Get(identifier, cancellationToken);
-        return vendorAgreement is null ? Results.NotFound() : Results.Ok( vendorAgreement );
+        return vendorAgreement is null ? Results.NotFound() : Results.Ok(vendorAgreement);
     }
 
 
     private static async Task<IResult> GetAll(
         IVendorAgreementService service,
-        CancellationToken cancellationToken) {
+        CancellationToken cancellationToken)
+    {
 
         var all = await service.GetAll(cancellationToken);
-        return Results.Ok( all.Select( VendorAgreementResponse.FromModel ) );
-        }
+        return Results.Ok(all.Select(VendorAgreementResponse.FromModel));
+    }
 
     private static async Task<IResult> Delete(
         IdentifierRequest identifier,
         IVendorAgreementService service,
-        CancellationToken cancellationToken) {
+        CancellationToken cancellationToken)
+    {
         var deleted = await service.Delete(identifier, cancellationToken);
         return deleted ? Results.NoContent() : Results.NotFound();
     }
@@ -93,7 +98,8 @@ public static class VendorAgreementEndpoints
     private static async Task<IResult> AssignOrganization(
         AssociationRequest request,
         IVendorAgreementService service,
-        CancellationToken cancellationToken) {
+        CancellationToken cancellationToken)
+    {
         var assigned = await service.AssignOrganization(request, cancellationToken);
         return assigned ? Results.NoContent() : Results.NotFound();
     }
@@ -101,7 +107,8 @@ public static class VendorAgreementEndpoints
     private static async Task<IResult> UnassignOrganization(
     AssociationRequest request,
     IVendorAgreementService service,
-    CancellationToken cancellationToken) {
+    CancellationToken cancellationToken)
+    {
         var unassigned = await service.UnassignOrganization(request, cancellationToken);
         return unassigned ? Results.NoContent() : Results.NotFound();
     }
@@ -109,7 +116,8 @@ public static class VendorAgreementEndpoints
     private static async Task<IResult> AssignAgency(
         AssociationRequest request,
         IVendorAgreementService service,
-        CancellationToken cancellationToken) {
+        CancellationToken cancellationToken)
+    {
         var assigned = await service.AssignAgency(request, cancellationToken);
         return assigned ? Results.NoContent() : Results.NotFound();
     }
@@ -117,13 +125,15 @@ public static class VendorAgreementEndpoints
     private static async Task<IResult> UnassignAgency(
     AssociationRequest request,
     IVendorAgreementService service,
-    CancellationToken cancellationToken) {
+    CancellationToken cancellationToken)
+    {
         var unassigned = await service.UnassignAgency(request, cancellationToken);
         return unassigned ? Results.NoContent() : Results.NotFound();
     }
 
 
-    private static VendorAgreement mapRequestToVendorAgreement( VendorAgreementRequest request ) {
+    private static VendorAgreement mapRequestToVendorAgreement(VendorAgreementRequest request)
+    {
         var model = new VendorAgreement
         {
             Id = request.Id,

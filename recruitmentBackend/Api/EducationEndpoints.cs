@@ -27,9 +27,10 @@ public static class EducationEndpoints
     private static async Task<IResult> Create(
         EducationRequest request,
         IEducationService service,
-        CancellationToken cancellationToken) {
+        CancellationToken cancellationToken)
+    {
 
-        var model = mapRequestToEducation( request );
+        var model = mapRequestToEducation(request);
 
         try
         {
@@ -46,9 +47,10 @@ public static class EducationEndpoints
     private static async Task<IResult> Update(
         EducationRequest request,
         IEducationService service,
-        CancellationToken cancellationToken) {
+        CancellationToken cancellationToken)
+    {
 
-        var model = mapRequestToEducation( request );
+        var model = mapRequestToEducation(request);
 
         try
         {
@@ -65,25 +67,28 @@ public static class EducationEndpoints
     private static async Task<IResult> Get(
         IdentifierRequest identifier,
         IEducationService service,
-        CancellationToken cancellationToken) {
+        CancellationToken cancellationToken)
+    {
 
         var education = await service.Get(identifier, cancellationToken);
-        return education is null ? Results.NotFound() : Results.Ok( education );
+        return education is null ? Results.NotFound() : Results.Ok(education);
     }
 
 
     private static async Task<IResult> GetAll(
         IEducationService service,
-        CancellationToken cancellationToken) {
+        CancellationToken cancellationToken)
+    {
 
         var all = await service.GetAll(cancellationToken);
-        return Results.Ok( all.Select( EducationResponse.FromModel ) );
-        }
+        return Results.Ok(all.Select(EducationResponse.FromModel));
+    }
 
     private static async Task<IResult> Delete(
         IdentifierRequest identifier,
         IEducationService service,
-        CancellationToken cancellationToken) {
+        CancellationToken cancellationToken)
+    {
         var deleted = await service.Delete(identifier, cancellationToken);
         return deleted ? Results.NoContent() : Results.NotFound();
     }
@@ -91,7 +96,8 @@ public static class EducationEndpoints
     private static async Task<IResult> AssignResume(
         AssociationRequest request,
         IEducationService service,
-        CancellationToken cancellationToken) {
+        CancellationToken cancellationToken)
+    {
         var assigned = await service.AssignResume(request, cancellationToken);
         return assigned ? Results.NoContent() : Results.NotFound();
     }
@@ -99,13 +105,15 @@ public static class EducationEndpoints
     private static async Task<IResult> UnassignResume(
     AssociationRequest request,
     IEducationService service,
-    CancellationToken cancellationToken) {
+    CancellationToken cancellationToken)
+    {
         var unassigned = await service.UnassignResume(request, cancellationToken);
         return unassigned ? Results.NoContent() : Results.NotFound();
     }
 
 
-    private static Education mapRequestToEducation( EducationRequest request ) {
+    private static Education mapRequestToEducation(EducationRequest request)
+    {
         var model = new Education
         {
             Id = request.Id,

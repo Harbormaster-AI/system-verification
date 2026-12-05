@@ -36,7 +36,7 @@ namespace recruitmentBackend.Domain;
 
 public enum AssessmentType
 {
-    CodingTest=1,CaseStudy=2,Personality=3,Aptitude=4,Language=5
+    CodingTest = 1, CaseStudy = 2, Personality = 3, Aptitude = 4, Language = 5
 }
 
 /// <summary>

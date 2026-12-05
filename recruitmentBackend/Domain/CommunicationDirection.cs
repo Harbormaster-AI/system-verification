@@ -36,7 +36,7 @@ namespace recruitmentBackend.Domain;
 
 public enum CommunicationDirection
 {
-    Inbound=1,Outbound=2
+    Inbound = 1, Outbound = 2
 }
 
 /// <summary>
