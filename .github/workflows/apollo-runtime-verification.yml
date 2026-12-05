@@ -319,7 +319,7 @@ jobs:
             "RUNTIME" \
             "VERIFY_ARTIFACT" \
             20 \
-            "Apollo runtime artifact validation complete (${SCORE}/10)."
+            "Apollo runtime artifact validation complete (${SCORE}/10)." \
             "START_APPLICATION: PID ${APP_PID}"
 
       ###############################################################################
