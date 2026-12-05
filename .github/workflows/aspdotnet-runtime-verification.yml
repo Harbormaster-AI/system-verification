@@ -374,24 +374,23 @@ jobs:
                 --output /dev/null \
                 --connect-timeout 1 \
                 --max-time 3 \
-                http://127.0.0.1:8080/ \
+                http://127.0.0.1:8080/health \
                 2>/dev/null || true)
             
             echo "Startup attempt ${i}: HTTP ${RESPONSE}"
             
-            if [ "$RESPONSE" -ge 100 ] 2>/dev/null && [ "$RESPONSE" -lt 600 ] 2>/dev/null; then
-            
+            if [ "$RESPONSE" = "200" ]; then
+          
               post_pass \
                 "RUNTIME" \
                 "APPLICATION_STARTED" \
                 20 \
-                "ASP.NET application started successfully and is responding to HTTP requests." \
-                "HTTP ${RESPONSE}"
-              
+                "ASP.NET application started successfully and passed health verification." \
+                "APPLICATION_STARTED: HTTP ${RESPONSE}"
+            
               exit 0
             
-            fi
-            
+            fi            
             sleep 2
           
           done
