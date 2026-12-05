@@ -661,25 +661,25 @@ jobs:
             "Ruby on Rails and PostgreSQL containers removed and verification network cleaned up." \
             "CLEANUP: Docker resources cleaned up."
     
-          ###########################################################################
-          # Delete Verification Branch
-          ###########################################################################
-    
-          - name: Delete Verification Branch
-    
-            if: always()
-    
-            env:
-    
-              GH_TOKEN: ${{ inputs.gitHubToken }}
-    
-            run: |
-    
-              curl -L \
-                -X DELETE \
-                -H "Accept: application/vnd.github+json" \
-                -H "Authorization: Bearer ${{ inputs.gitHubToken }}" \
-                https://api.github.com/repos/${{ github.repository }}/git/refs/heads/${{ inputs.branch }}
+      ###########################################################################
+      # Delete Verification Branch
+      ###########################################################################
+
+      - name: Delete Verification Branch
+
+        if: always()
+
+        env:
+
+          GH_TOKEN: ${{ inputs.gitHubToken }}
+
+        run: |
+
+          curl -L \
+            -X DELETE \
+            -H "Accept: application/vnd.github+json" \
+            -H "Authorization: Bearer ${{ inputs.gitHubToken }}" \
+            https://api.github.com/repos/${{ github.repository }}/git/refs/heads/${{ inputs.branch }}
 
 
       ###########################################################################
