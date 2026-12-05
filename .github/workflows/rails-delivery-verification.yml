@@ -163,7 +163,7 @@ jobs:
           source "${GITHUB_WORKSPACE}/.github/actions/common/report.sh"
 
           post_pass \
-            "DEPLOYMENT" \
+            "DELIVERY" \
             "STARTING_DEPLOYMENT" \
             0 \
             "Ruby on Rails deployment verification starting..." \
@@ -216,7 +216,7 @@ jobs:
           if [ -f "Dockerfile" ]; then
 
             post_pass \
-              "DEPLOYMENT" \
+              "DELIVERY" \
               "VERIFY_DOCKERFILE" \
               5 \
               "Dockerfile located." \
@@ -225,7 +225,7 @@ jobs:
           else
 
             post_fail \
-              "DEPLOYMENT" \
+              "DELIVERY" \
               "VERIFY_DOCKERFILE" \
               0 \
               "Dockerfile not found." \
@@ -249,7 +249,7 @@ jobs:
           source "${GITHUB_WORKSPACE}/.github/actions/common/report.sh"
 
           post_pass \
-            "DEPLOYMENT" \
+            "DELIVERY" \
             "SETTING_UP_DOCKER" \
             0 \
             "Setting up Docker..." \
@@ -274,7 +274,7 @@ jobs:
           source "${GITHUB_WORKSPACE}/.github/actions/common/report.sh"
 
           post_pass \
-            "DEPLOYMENT" \
+            "DELIVERY" \
             "DOCKER_LOGIN" \
             0 \
             "Logging into Docker..." \
@@ -310,7 +310,7 @@ jobs:
           if [ "${{ steps.docker_login.outcome }}" = "success" ]; then
 
             post_pass \
-              "DEPLOYMENT" \
+              "DELIVERY" \
               "DOCKER_LOGIN" \
               10 \
               "Successfully authenticated with Docker registry." \
@@ -319,7 +319,7 @@ jobs:
           else
 
             post_fail \
-              "DEPLOYMENT" \
+              "DELIVERY" \
               "DOCKER_LOGIN" \
               0 \
               "Unable to authenticate with Docker registry." \
@@ -353,7 +353,7 @@ jobs:
             .; then
 
             post_pass \
-              "DEPLOYMENT" \
+              "DELIVERY" \
               "DOCKER_BUILD" \
               20 \
               "Ruby on Rails Docker image built successfully." \
@@ -362,7 +362,7 @@ jobs:
           else
 
             post_fail \
-              "DEPLOYMENT" \
+              "DELIVERY" \
               "DOCKER_BUILD" \
               0 \
               "Ruby on Rails Docker build failed." \
@@ -391,7 +391,7 @@ jobs:
           if [ -n "$IMAGE" ]; then
 
             post_pass \
-              "DEPLOYMENT" \
+              "DELIVERY" \
               "VERIFY_IMAGE" \
               15 \
               "Docker image verified." \
@@ -400,7 +400,7 @@ jobs:
           else
 
             post_fail \
-              "DEPLOYMENT" \
+              "DELIVERY" \
               "VERIFY_IMAGE" \
               0 \
               "Docker image missing." \
@@ -482,7 +482,7 @@ jobs:
           if [ $? -eq 0 ]; then
 
             post_pass \
-              "DEPLOYMENT" \
+              "DELIVERY" \
               "RUN_CONTAINER" \
               20 \
               "Ruby on Rails container ${APP_NAME} started." \
@@ -491,7 +491,7 @@ jobs:
           else
 
             post_fail \
-              "DEPLOYMENT" \
+              "DELIVERY" \
               "RUN_CONTAINER" \
               0 \
               "Unable to start Ruby on Rails container ${APP_NAME}." \
@@ -527,7 +527,7 @@ jobs:
           
             if [ "$HTTP_STATUS" != "000" ]; then
               post_pass \
-                "DEPLOYMENT" \
+                "DELIVERY" \
                 "CONTAINER_HEALTH" \
                 15 \
                 "Ruby on Rails container health check passed." \
@@ -543,7 +543,7 @@ jobs:
           cat ${LOG}
           
           post_fail \
-            "DEPLOYMENT" \
+            "DELIVERY" \
             "CONTAINER_HEALTH" \
             0 \
             "Ruby on Rails container failed health check." \
@@ -568,7 +568,7 @@ jobs:
             "${{ inputs.dockerOrg }}/${{ inputs.dockerRepository }}:${{ inputs.dockerTag }}"; then
 
             post_pass \
-              "DEPLOYMENT" \
+              "DELIVERY" \
               "PUBLISH_IMAGE" \
               15 \
               "Ruby on Rails Docker image published successfully." \
@@ -577,7 +577,7 @@ jobs:
           else
 
             post_fail \
-              "DEPLOYMENT" \
+              "DELIVERY" \
               "PUBLISH_IMAGE" \
               0 \
               "Ruby on Rails Docker image publication failed." \
@@ -652,7 +652,7 @@ jobs:
           docker logout ${{ inputs.dockerHost }} >/dev/null 2>&1 || true
 
           post_pass \
-            "DEPLOYMENT" \
+            "DELIVERY" \
             "CLEANUP" \
             0 \
             "Ruby on Rails container stopped and removed locally." \
