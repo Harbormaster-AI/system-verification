@@ -339,12 +339,15 @@ jobs:
 
 
       ###########################################################################
-      # Wait for Application Startup
+      # Application Health Verification
       #
-      # Verify that Kestrel is listening and accepting TCP connections.
+      # Wait for the ASP.NET application to start and verify that the
+      # application health endpoint returns HTTP 200.
+      #
+      # This verifies both TCP connectivity and application responsiveness.
       ###########################################################################
 
-      - name: Wait for Application Startup
+      - name: Application Health Verification
 
         shell: bash
 
@@ -352,18 +355,38 @@ jobs:
           
           source .github/actions/common/report.sh
           
+          RESPONSE="000"
+          DETAILS=""
+          
           for i in {1..30}; do
           
-            echo "Startup attempt ${i}/30"
+            echo "Application health attempt ${i}/30"
           
-            if timeout 2 bash -c 'echo > /dev/tcp/127.0.0.1/8080' 2>/dev/null; then
+            rm -f smoke.out
+          
+            RESPONSE=$(curl \
+              --silent \
+              --show-error \
+              --write-out "%{http_code}" \
+              --output smoke.out \
+              --connect-timeout 2 \
+              --max-time 5 \
+              http://127.0.0.1:8080/health 2>/dev/null || true)
+          
+            DETAILS="$(cat smoke.out 2>/dev/null || true)"
+          
+            echo "HTTP response: ${RESPONSE}"
+          
+            if [ "$RESPONSE" = "200" ]; then
+          
+              echo "$DETAILS"
           
               post_pass \
                 "RUNTIME" \
-                "APPLICATION_STARTED" \
-                20 \
-                "ASP.NET application started and is accepting TCP connections." \
-                "APPLICATION_STARTED: Port 8080 is listening."
+                "APPLICATION_HEALTH" \
+                50 \
+                "ASP.NET application started and health verification passed." \
+                "APPLICATION_HEALTH: HTTP ${RESPONSE}. ${DETAILS}"
           
               exit 0
           
@@ -373,104 +396,52 @@ jobs:
           
           done
           
+          echo "$DETAILS"
+          
           post_fail \
             "RUNTIME" \
-            "APPLICATION_STARTED" \
+            "APPLICATION_HEALTH" \
             0 \
-            "ASP.NET application failed to accept TCP connections." \
-            "APPLICATION_STARTED: Port 8080 is unavailable."
+            "ASP.NET application health verification failed." \
+            "APPLICATION_HEALTH: HTTP ${RESPONSE}. ${DETAILS}"
           
           post_terminate_runtime true
           
           exit 1
-
-      ###########################################################################
-      # Smoke Test
-      #
-      # The root URL is used as a generic HTTP smoke test. For an API, a 404
-      # response is still evidence that Kestrel and the ASP.NET request pipeline
-      # are alive. The test therefore validates HTTP reachability rather than
-      # assuming that "/" is a business endpoint.
-      ###########################################################################
-
-      - name: Smoke Test
-
-        shell: bash
-
-        run: |
-
-          source .github/actions/common/report.sh
-
-          RESPONSE=$(curl \
-            --silent \
-            --show-error \
-            --write-out "%{http_code}" \
-            --output smoke.out \
-            --max-time 10 \
-            http://127.0.0.1:8080/health 2>/dev/null || true)
-
-          DETAILS="$(cat smoke.out 2>/dev/null || true)"
-
-          if [ "$RESPONSE" = "200" ]; then
-
-            echo "$DETAILS"
-          
-            post_pass \
-              "RUNTIME" \
-              "SMOKE_TEST" \
-              30 \
-              "ASP.NET HTTP smoke test passed." \
-              "SMOKE_TEST: HTTP ${RESPONSE}. ${DETAILS}"
-
-          else
-          
-            echo "$DETAILS"
-            
-            post_fail \
-              "RUNTIME" \
-              "SMOKE_TEST" \
-              0 \
-              "ASP.NET HTTP smoke test failed." \
-              "SMOKE_TEST: HTTP ${RESPONSE}. ${DETAILS}"
-
-            post_terminate_runtime "RUNTIME"
-
-          fi
-
-
-      ###########################################################################
-      # Verify runtime process
-      ###########################################################################
-
-      - name: Verify Runtime Process
-
-        shell: bash
-
-        run: |
-
-          source .github/actions/common/report.sh
-
-          if [ -n "${APP_PID:-}" ] && ps -p "${APP_PID}" > /dev/null 2>&1; then
-
-            post_pass \
-              "RUNTIME" \
-              "RUNTIME_PROCESS" \
-              10 \
-              "ASP.NET application process remains running after smoke test." \
-              "RUNTIME_PROCESS: PID ${APP_PID}"
-
-          else
-
-            post_fail \
-              "RUNTIME" \
-              "RUNTIME_PROCESS" \
-              0 \
-              "ASP.NET application process is no longer running." \
-              "RUNTIME_PROCESS: PID ${APP_PID:-unknown}"
-
-            post_terminate_runtime "RUNTIME"
-
-          fi
+    
+          ###########################################################################
+          # Verify runtime process
+          ###########################################################################
+    
+          - name: Verify Runtime Process
+    
+            shell: bash
+    
+            run: |
+    
+              source .github/actions/common/report.sh
+    
+              if [ -n "${APP_PID:-}" ] && ps -p "${APP_PID}" > /dev/null 2>&1; then
+    
+                post_pass \
+                  "RUNTIME" \
+                  "RUNTIME_PROCESS" \
+                  10 \
+                  "ASP.NET application process remains running after smoke test." \
+                  "RUNTIME_PROCESS: PID ${APP_PID}"
+    
+              else
+    
+                post_fail \
+                  "RUNTIME" \
+                  "RUNTIME_PROCESS" \
+                  0 \
+                  "ASP.NET application process is no longer running." \
+                  "RUNTIME_PROCESS: PID ${APP_PID:-unknown}"
+    
+                post_terminate_runtime "RUNTIME"
+    
+              fi
 
 
       ###########################################################################
