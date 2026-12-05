@@ -27,9 +27,10 @@ public static class CertificationEndpoints
     private static async Task<IResult> Create(
         CertificationRequest request,
         ICertificationService service,
-        CancellationToken cancellationToken) {
+        CancellationToken cancellationToken)
+    {
 
-        var model = mapRequestToCertification( request );
+        var model = mapRequestToCertification(request);
 
         try
         {
@@ -46,9 +47,10 @@ public static class CertificationEndpoints
     private static async Task<IResult> Update(
         CertificationRequest request,
         ICertificationService service,
-        CancellationToken cancellationToken) {
+        CancellationToken cancellationToken)
+    {
 
-        var model = mapRequestToCertification( request );
+        var model = mapRequestToCertification(request);
 
         try
         {
@@ -65,25 +67,28 @@ public static class CertificationEndpoints
     private static async Task<IResult> Get(
         IdentifierRequest identifier,
         ICertificationService service,
-        CancellationToken cancellationToken) {
+        CancellationToken cancellationToken)
+    {
 
         var certification = await service.Get(identifier, cancellationToken);
-        return certification is null ? Results.NotFound() : Results.Ok( certification );
+        return certification is null ? Results.NotFound() : Results.Ok(certification);
     }
 
 
     private static async Task<IResult> GetAll(
         ICertificationService service,
-        CancellationToken cancellationToken) {
+        CancellationToken cancellationToken)
+    {
 
         var all = await service.GetAll(cancellationToken);
-        return Results.Ok( all.Select( CertificationResponse.FromModel ) );
-        }
+        return Results.Ok(all.Select(CertificationResponse.FromModel));
+    }
 
     private static async Task<IResult> Delete(
         IdentifierRequest identifier,
         ICertificationService service,
-        CancellationToken cancellationToken) {
+        CancellationToken cancellationToken)
+    {
         var deleted = await service.Delete(identifier, cancellationToken);
         return deleted ? Results.NoContent() : Results.NotFound();
     }
@@ -91,7 +96,8 @@ public static class CertificationEndpoints
     private static async Task<IResult> AssignResume(
         AssociationRequest request,
         ICertificationService service,
-        CancellationToken cancellationToken) {
+        CancellationToken cancellationToken)
+    {
         var assigned = await service.AssignResume(request, cancellationToken);
         return assigned ? Results.NoContent() : Results.NotFound();
     }
@@ -99,13 +105,15 @@ public static class CertificationEndpoints
     private static async Task<IResult> UnassignResume(
     AssociationRequest request,
     ICertificationService service,
-    CancellationToken cancellationToken) {
+    CancellationToken cancellationToken)
+    {
         var unassigned = await service.UnassignResume(request, cancellationToken);
         return unassigned ? Results.NoContent() : Results.NotFound();
     }
 
 
-    private static Certification mapRequestToCertification( CertificationRequest request ) {
+    private static Certification mapRequestToCertification(CertificationRequest request)
+    {
         var model = new Certification
         {
             Id = request.Id,

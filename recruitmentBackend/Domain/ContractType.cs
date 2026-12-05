@@ -36,7 +36,7 @@ namespace recruitmentBackend.Domain;
 
 public enum ContractType
 {
-    Permanent=1,FixedTerm=2,Contractor=3
+    Permanent = 1, FixedTerm = 2, Contractor = 3
 }
 
 /// <summary>

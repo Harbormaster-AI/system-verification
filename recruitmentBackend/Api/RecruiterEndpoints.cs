@@ -22,14 +22,14 @@ public static class RecruiterEndpoints
         group.MapPut("/assignDepartment", AssignDepartment);
         group.MapPut("/unassignDepartment", UnassignDepartment);
 
-    group.MapPut("/addToManagedRequisitions", AddToManagedRequisitions);
-    group.MapPut("/removeFromManagedRequisitions", RemoveFromManagedRequisitions);
+        group.MapPut("/addToManagedRequisitions", AddToManagedRequisitions);
+        group.MapPut("/removeFromManagedRequisitions", RemoveFromManagedRequisitions);
 
-    group.MapPut("/addToOwnedApplications", AddToOwnedApplications);
-    group.MapPut("/removeFromOwnedApplications", RemoveFromOwnedApplications);
+        group.MapPut("/addToOwnedApplications", AddToOwnedApplications);
+        group.MapPut("/removeFromOwnedApplications", RemoveFromOwnedApplications);
 
-    group.MapPut("/addToCommunications", AddToCommunications);
-    group.MapPut("/removeFromCommunications", RemoveFromCommunications);
+        group.MapPut("/addToCommunications", AddToCommunications);
+        group.MapPut("/removeFromCommunications", RemoveFromCommunications);
 
 
         return app;
@@ -38,9 +38,10 @@ public static class RecruiterEndpoints
     private static async Task<IResult> Create(
         RecruiterRequest request,
         IRecruiterService service,
-        CancellationToken cancellationToken) {
+        CancellationToken cancellationToken)
+    {
 
-        var model = mapRequestToRecruiter( request );
+        var model = mapRequestToRecruiter(request);
 
         try
         {
@@ -57,9 +58,10 @@ public static class RecruiterEndpoints
     private static async Task<IResult> Update(
         RecruiterRequest request,
         IRecruiterService service,
-        CancellationToken cancellationToken) {
+        CancellationToken cancellationToken)
+    {
 
-        var model = mapRequestToRecruiter( request );
+        var model = mapRequestToRecruiter(request);
 
         try
         {
@@ -76,25 +78,28 @@ public static class RecruiterEndpoints
     private static async Task<IResult> Get(
         IdentifierRequest identifier,
         IRecruiterService service,
-        CancellationToken cancellationToken) {
+        CancellationToken cancellationToken)
+    {
 
         var recruiter = await service.Get(identifier, cancellationToken);
-        return recruiter is null ? Results.NotFound() : Results.Ok( recruiter );
+        return recruiter is null ? Results.NotFound() : Results.Ok(recruiter);
     }
 
 
     private static async Task<IResult> GetAll(
         IRecruiterService service,
-        CancellationToken cancellationToken) {
+        CancellationToken cancellationToken)
+    {
 
         var all = await service.GetAll(cancellationToken);
-        return Results.Ok( all.Select( RecruiterResponse.FromModel ) );
-        }
+        return Results.Ok(all.Select(RecruiterResponse.FromModel));
+    }
 
     private static async Task<IResult> Delete(
         IdentifierRequest identifier,
         IRecruiterService service,
-        CancellationToken cancellationToken) {
+        CancellationToken cancellationToken)
+    {
         var deleted = await service.Delete(identifier, cancellationToken);
         return deleted ? Results.NoContent() : Results.NotFound();
     }
@@ -102,7 +107,8 @@ public static class RecruiterEndpoints
     private static async Task<IResult> AssignOrganization(
         AssociationRequest request,
         IRecruiterService service,
-        CancellationToken cancellationToken) {
+        CancellationToken cancellationToken)
+    {
         var assigned = await service.AssignOrganization(request, cancellationToken);
         return assigned ? Results.NoContent() : Results.NotFound();
     }
@@ -110,7 +116,8 @@ public static class RecruiterEndpoints
     private static async Task<IResult> UnassignOrganization(
     AssociationRequest request,
     IRecruiterService service,
-    CancellationToken cancellationToken) {
+    CancellationToken cancellationToken)
+    {
         var unassigned = await service.UnassignOrganization(request, cancellationToken);
         return unassigned ? Results.NoContent() : Results.NotFound();
     }
@@ -118,7 +125,8 @@ public static class RecruiterEndpoints
     private static async Task<IResult> AssignDepartment(
         AssociationRequest request,
         IRecruiterService service,
-        CancellationToken cancellationToken) {
+        CancellationToken cancellationToken)
+    {
         var assigned = await service.AssignDepartment(request, cancellationToken);
         return assigned ? Results.NoContent() : Results.NotFound();
     }
@@ -126,7 +134,8 @@ public static class RecruiterEndpoints
     private static async Task<IResult> UnassignDepartment(
     AssociationRequest request,
     IRecruiterService service,
-    CancellationToken cancellationToken) {
+    CancellationToken cancellationToken)
+    {
         var unassigned = await service.UnassignDepartment(request, cancellationToken);
         return unassigned ? Results.NoContent() : Results.NotFound();
     }
@@ -135,7 +144,8 @@ public static class RecruiterEndpoints
     private static async Task<IResult> AddToManagedRequisitions(
         MultipleAssociationRequest request,
         IRecruiterService service,
-        CancellationToken cancellationToken) {
+        CancellationToken cancellationToken)
+    {
         var addTo = await service.AddToManagedRequisitions(request, cancellationToken);
         return addTo ? Results.NoContent() : Results.NotFound();
     }
@@ -143,14 +153,16 @@ public static class RecruiterEndpoints
     private static async Task<IResult> RemoveFromManagedRequisitions(
         MultipleAssociationRequest request,
         IRecruiterService service,
-        CancellationToken cancellationToken) {
+        CancellationToken cancellationToken)
+    {
         var removeFrom = await service.RemoveFromManagedRequisitions(request, cancellationToken);
         return removeFrom ? Results.NoContent() : Results.NotFound();
     }
     private static async Task<IResult> AddToOwnedApplications(
         MultipleAssociationRequest request,
         IRecruiterService service,
-        CancellationToken cancellationToken) {
+        CancellationToken cancellationToken)
+    {
         var addTo = await service.AddToOwnedApplications(request, cancellationToken);
         return addTo ? Results.NoContent() : Results.NotFound();
     }
@@ -158,14 +170,16 @@ public static class RecruiterEndpoints
     private static async Task<IResult> RemoveFromOwnedApplications(
         MultipleAssociationRequest request,
         IRecruiterService service,
-        CancellationToken cancellationToken) {
+        CancellationToken cancellationToken)
+    {
         var removeFrom = await service.RemoveFromOwnedApplications(request, cancellationToken);
         return removeFrom ? Results.NoContent() : Results.NotFound();
     }
     private static async Task<IResult> AddToCommunications(
         MultipleAssociationRequest request,
         IRecruiterService service,
-        CancellationToken cancellationToken) {
+        CancellationToken cancellationToken)
+    {
         var addTo = await service.AddToCommunications(request, cancellationToken);
         return addTo ? Results.NoContent() : Results.NotFound();
     }
@@ -173,11 +187,13 @@ public static class RecruiterEndpoints
     private static async Task<IResult> RemoveFromCommunications(
         MultipleAssociationRequest request,
         IRecruiterService service,
-        CancellationToken cancellationToken) {
+        CancellationToken cancellationToken)
+    {
         var removeFrom = await service.RemoveFromCommunications(request, cancellationToken);
         return removeFrom ? Results.NoContent() : Results.NotFound();
     }
-    private static Recruiter mapRequestToRecruiter( RecruiterRequest request ) {
+    private static Recruiter mapRequestToRecruiter(RecruiterRequest request)
+    {
         var model = new Recruiter
         {
             Id = request.Id,

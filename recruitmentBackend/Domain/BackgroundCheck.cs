@@ -9,19 +9,21 @@ public class BackgroundCheck : IValidatableObject
 {
     public Guid Id { get; set; } = Guid.NewGuid();
 
- [Required]
-public required virtual DateOnly RequestedAt { get; set; } 
- [Required]
-public required virtual DateOnly CompletedAt { get; set; } 
- [Required]
-public required virtual URL ReportUrl { get; set; } 
-public virtual Application? Application { get; set; } 
-public virtual Agency? Agency { get; set; } 
- public virtual BackgroundCheckType? CheckType { get; set; } 
- public virtual BackgroundCheckStatus? Status { get; set; } 
+    [Required]
+    public required virtual DateOnly RequestedAt { get; set; }
+    [Required]
+    public required virtual DateOnly CompletedAt { get; set; }
+    [Required]
+    public required virtual URL ReportUrl { get; set; }
+    public virtual Application? Application { get; set; }
+    public virtual Agency? Agency { get; set; }
+    public virtual BackgroundCheckType? CheckType { get; set; }
+    public virtual BackgroundCheckStatus? Status { get; set; }
 
-    public static BackgroundCheck FromRequest(BackgroundCheckRequest request) {
-        return new BackgroundCheck {
+    public static BackgroundCheck FromRequest(BackgroundCheckRequest request)
+    {
+        return new BackgroundCheck
+        {
             Id = request.Id,
             RequestedAt = request.RequestedAt,
             CompletedAt = request.CompletedAt,

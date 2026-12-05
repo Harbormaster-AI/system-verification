@@ -36,7 +36,7 @@ namespace recruitmentBackend.Domain;
 
 public enum ApplicationStatus
 {
-    New=1,Screening=2,Interviewing=3,OfferExtended=4,Hired=5,Rejected=6,Withdrawn=7
+    New = 1, Screening = 2, Interviewing = 3, OfferExtended = 4, Hired = 5, Rejected = 6, Withdrawn = 7
 }
 
 /// <summary>

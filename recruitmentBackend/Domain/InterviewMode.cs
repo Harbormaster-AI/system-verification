@@ -36,7 +36,7 @@ namespace recruitmentBackend.Domain;
 
 public enum InterviewMode
 {
-    Phone=1,Video=2,Onsite=3
+    Phone = 1, Video = 2, Onsite = 3
 }
 
 /// <summary>

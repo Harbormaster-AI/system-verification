@@ -11,7 +11,7 @@ public interface ISourcingChannelRepository
     Task UpdateAsync(SourcingChannel sourcingChannel, CancellationToken cancellationToken);
     Task DeleteAsync(SourcingChannel sourcingChannel, CancellationToken cancellationToken);
 
-    Task AddToJobPostingsAsync( MultipleAssociationRequest request, CancellationToken cancellationToken);
-    Task RemoveFromJobPostingsAsync( MultipleAssociationRequest request, CancellationToken cancellationToken);
+    Task AddToJobPostingsAsync(MultipleAssociationRequest request, CancellationToken cancellationToken);
+    Task RemoveFromJobPostingsAsync(MultipleAssociationRequest request, CancellationToken cancellationToken);
 
 }

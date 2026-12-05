@@ -9,36 +9,38 @@ public class JobRequisition : IValidatableObject
 {
     public Guid Id { get; set; } = Guid.NewGuid();
 
- [Required]
-[Length(0, int.MaxValue)]
-public required virtual string RequisitionNumber { get; set; } 
- [Required]
-[Length(0, int.MaxValue)]
-public required virtual string Title { get; set; } 
- [Required]
-[Length(0, int.MaxValue)]
-public required virtual string Description { get; set; } 
- [Required]
-public required virtual int Headcount { get; set; } 
- [Required]
-public required virtual Address Location { get; set; } 
- [Required]
-public required virtual CompensationRange Compensation { get; set; } 
- [Required]
-public required virtual DateOnly TargetStartDate { get; set; } 
-public virtual Organization? Organization { get; set; } 
-public virtual Department? Department { get; set; } 
-public virtual HiringManager? HiringManager { get; set; } 
-public virtual Recruiter? Recruiter { get; set; } 
-public virtual ICollection<JobPosting> JobPostings { get; set; } = new List<JobPosting>();
-public virtual ICollection<Application> Applications { get; set; } = new List<Application>();
- public virtual EmploymentType? EmploymentType { get; set; } 
- public virtual WorkArrangement? WorkArrangement { get; set; } 
- public virtual SeniorityLevel? Seniority { get; set; } 
- public virtual RequisitionStatus? Status { get; set; } 
+    [Required]
+    [Length(0, int.MaxValue)]
+    public required virtual string RequisitionNumber { get; set; }
+    [Required]
+    [Length(0, int.MaxValue)]
+    public required virtual string Title { get; set; }
+    [Required]
+    [Length(0, int.MaxValue)]
+    public required virtual string Description { get; set; }
+    [Required]
+    public required virtual int Headcount { get; set; }
+    [Required]
+    public required virtual Address Location { get; set; }
+    [Required]
+    public required virtual CompensationRange Compensation { get; set; }
+    [Required]
+    public required virtual DateOnly TargetStartDate { get; set; }
+    public virtual Organization? Organization { get; set; }
+    public virtual Department? Department { get; set; }
+    public virtual HiringManager? HiringManager { get; set; }
+    public virtual Recruiter? Recruiter { get; set; }
+    public virtual ICollection<JobPosting> JobPostings { get; set; } = new List<JobPosting>();
+    public virtual ICollection<Application> Applications { get; set; } = new List<Application>();
+    public virtual EmploymentType? EmploymentType { get; set; }
+    public virtual WorkArrangement? WorkArrangement { get; set; }
+    public virtual SeniorityLevel? Seniority { get; set; }
+    public virtual RequisitionStatus? Status { get; set; }
 
-    public static JobRequisition FromRequest(JobRequisitionRequest request) {
-        return new JobRequisition {
+    public static JobRequisition FromRequest(JobRequisitionRequest request)
+    {
+        return new JobRequisition
+        {
             Id = request.Id,
             RequisitionNumber = request.RequisitionNumber,
             Title = request.Title,

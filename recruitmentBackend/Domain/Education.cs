@@ -9,19 +9,21 @@ public class Education : IValidatableObject
 {
     public Guid Id { get; set; } = Guid.NewGuid();
 
- [Required]
-[Length(0, int.MaxValue)]
-public required virtual string SchoolName { get; set; } 
- [Required]
-[Length(0, int.MaxValue)]
-public required virtual string FieldOfStudy { get; set; } 
- [Required]
-public required virtual DateOnly GraduationDate { get; set; } 
-public virtual Resume? Resume { get; set; } 
- public virtual DegreeType? Degree { get; set; } 
+    [Required]
+    [Length(0, int.MaxValue)]
+    public required virtual string SchoolName { get; set; }
+    [Required]
+    [Length(0, int.MaxValue)]
+    public required virtual string FieldOfStudy { get; set; }
+    [Required]
+    public required virtual DateOnly GraduationDate { get; set; }
+    public virtual Resume? Resume { get; set; }
+    public virtual DegreeType? Degree { get; set; }
 
-    public static Education FromRequest(EducationRequest request) {
-        return new Education {
+    public static Education FromRequest(EducationRequest request)
+    {
+        return new Education
+        {
             Id = request.Id,
             SchoolName = request.SchoolName,
             FieldOfStudy = request.FieldOfStudy,

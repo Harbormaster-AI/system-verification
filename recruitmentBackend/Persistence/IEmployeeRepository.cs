@@ -11,11 +11,11 @@ public interface IEmployeeRepository
     Task UpdateAsync(Employee employee, CancellationToken cancellationToken);
     Task DeleteAsync(Employee employee, CancellationToken cancellationToken);
 
-    Task AddToInterviewFeedbacksAsync( MultipleAssociationRequest request, CancellationToken cancellationToken);
-    Task RemoveFromInterviewFeedbacksAsync( MultipleAssociationRequest request, CancellationToken cancellationToken);
-    Task AddToReferralsMadeAsync( MultipleAssociationRequest request, CancellationToken cancellationToken);
-    Task RemoveFromReferralsMadeAsync( MultipleAssociationRequest request, CancellationToken cancellationToken);
-    Task AddToOfferApprovalsAsync( MultipleAssociationRequest request, CancellationToken cancellationToken);
-    Task RemoveFromOfferApprovalsAsync( MultipleAssociationRequest request, CancellationToken cancellationToken);
+    Task AddToInterviewFeedbacksAsync(MultipleAssociationRequest request, CancellationToken cancellationToken);
+    Task RemoveFromInterviewFeedbacksAsync(MultipleAssociationRequest request, CancellationToken cancellationToken);
+    Task AddToReferralsMadeAsync(MultipleAssociationRequest request, CancellationToken cancellationToken);
+    Task RemoveFromReferralsMadeAsync(MultipleAssociationRequest request, CancellationToken cancellationToken);
+    Task AddToOfferApprovalsAsync(MultipleAssociationRequest request, CancellationToken cancellationToken);
+    Task RemoveFromOfferApprovalsAsync(MultipleAssociationRequest request, CancellationToken cancellationToken);
 
 }

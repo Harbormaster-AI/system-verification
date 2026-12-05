@@ -20,17 +20,17 @@ public static class ResumeEndpoints
         group.MapPut("/assignCandidate", AssignCandidate);
         group.MapPut("/unassignCandidate", UnassignCandidate);
 
-    group.MapPut("/addToExperiences", AddToExperiences);
-    group.MapPut("/removeFromExperiences", RemoveFromExperiences);
+        group.MapPut("/addToExperiences", AddToExperiences);
+        group.MapPut("/removeFromExperiences", RemoveFromExperiences);
 
-    group.MapPut("/addToEducations", AddToEducations);
-    group.MapPut("/removeFromEducations", RemoveFromEducations);
+        group.MapPut("/addToEducations", AddToEducations);
+        group.MapPut("/removeFromEducations", RemoveFromEducations);
 
-    group.MapPut("/addToCertifications", AddToCertifications);
-    group.MapPut("/removeFromCertifications", RemoveFromCertifications);
+        group.MapPut("/addToCertifications", AddToCertifications);
+        group.MapPut("/removeFromCertifications", RemoveFromCertifications);
 
-    group.MapPut("/addToSkills", AddToSkills);
-    group.MapPut("/removeFromSkills", RemoveFromSkills);
+        group.MapPut("/addToSkills", AddToSkills);
+        group.MapPut("/removeFromSkills", RemoveFromSkills);
 
 
         return app;
@@ -39,9 +39,10 @@ public static class ResumeEndpoints
     private static async Task<IResult> Create(
         ResumeRequest request,
         IResumeService service,
-        CancellationToken cancellationToken) {
+        CancellationToken cancellationToken)
+    {
 
-        var model = mapRequestToResume( request );
+        var model = mapRequestToResume(request);
 
         try
         {
@@ -58,9 +59,10 @@ public static class ResumeEndpoints
     private static async Task<IResult> Update(
         ResumeRequest request,
         IResumeService service,
-        CancellationToken cancellationToken) {
+        CancellationToken cancellationToken)
+    {
 
-        var model = mapRequestToResume( request );
+        var model = mapRequestToResume(request);
 
         try
         {
@@ -77,25 +79,28 @@ public static class ResumeEndpoints
     private static async Task<IResult> Get(
         IdentifierRequest identifier,
         IResumeService service,
-        CancellationToken cancellationToken) {
+        CancellationToken cancellationToken)
+    {
 
         var resume = await service.Get(identifier, cancellationToken);
-        return resume is null ? Results.NotFound() : Results.Ok( resume );
+        return resume is null ? Results.NotFound() : Results.Ok(resume);
     }
 
 
     private static async Task<IResult> GetAll(
         IResumeService service,
-        CancellationToken cancellationToken) {
+        CancellationToken cancellationToken)
+    {
 
         var all = await service.GetAll(cancellationToken);
-        return Results.Ok( all.Select( ResumeResponse.FromModel ) );
-        }
+        return Results.Ok(all.Select(ResumeResponse.FromModel));
+    }
 
     private static async Task<IResult> Delete(
         IdentifierRequest identifier,
         IResumeService service,
-        CancellationToken cancellationToken) {
+        CancellationToken cancellationToken)
+    {
         var deleted = await service.Delete(identifier, cancellationToken);
         return deleted ? Results.NoContent() : Results.NotFound();
     }
@@ -103,7 +108,8 @@ public static class ResumeEndpoints
     private static async Task<IResult> AssignCandidate(
         AssociationRequest request,
         IResumeService service,
-        CancellationToken cancellationToken) {
+        CancellationToken cancellationToken)
+    {
         var assigned = await service.AssignCandidate(request, cancellationToken);
         return assigned ? Results.NoContent() : Results.NotFound();
     }
@@ -111,7 +117,8 @@ public static class ResumeEndpoints
     private static async Task<IResult> UnassignCandidate(
     AssociationRequest request,
     IResumeService service,
-    CancellationToken cancellationToken) {
+    CancellationToken cancellationToken)
+    {
         var unassigned = await service.UnassignCandidate(request, cancellationToken);
         return unassigned ? Results.NoContent() : Results.NotFound();
     }
@@ -120,7 +127,8 @@ public static class ResumeEndpoints
     private static async Task<IResult> AddToExperiences(
         MultipleAssociationRequest request,
         IResumeService service,
-        CancellationToken cancellationToken) {
+        CancellationToken cancellationToken)
+    {
         var addTo = await service.AddToExperiences(request, cancellationToken);
         return addTo ? Results.NoContent() : Results.NotFound();
     }
@@ -128,14 +136,16 @@ public static class ResumeEndpoints
     private static async Task<IResult> RemoveFromExperiences(
         MultipleAssociationRequest request,
         IResumeService service,
-        CancellationToken cancellationToken) {
+        CancellationToken cancellationToken)
+    {
         var removeFrom = await service.RemoveFromExperiences(request, cancellationToken);
         return removeFrom ? Results.NoContent() : Results.NotFound();
     }
     private static async Task<IResult> AddToEducations(
         MultipleAssociationRequest request,
         IResumeService service,
-        CancellationToken cancellationToken) {
+        CancellationToken cancellationToken)
+    {
         var addTo = await service.AddToEducations(request, cancellationToken);
         return addTo ? Results.NoContent() : Results.NotFound();
     }
@@ -143,14 +153,16 @@ public static class ResumeEndpoints
     private static async Task<IResult> RemoveFromEducations(
         MultipleAssociationRequest request,
         IResumeService service,
-        CancellationToken cancellationToken) {
+        CancellationToken cancellationToken)
+    {
         var removeFrom = await service.RemoveFromEducations(request, cancellationToken);
         return removeFrom ? Results.NoContent() : Results.NotFound();
     }
     private static async Task<IResult> AddToCertifications(
         MultipleAssociationRequest request,
         IResumeService service,
-        CancellationToken cancellationToken) {
+        CancellationToken cancellationToken)
+    {
         var addTo = await service.AddToCertifications(request, cancellationToken);
         return addTo ? Results.NoContent() : Results.NotFound();
     }
@@ -158,14 +170,16 @@ public static class ResumeEndpoints
     private static async Task<IResult> RemoveFromCertifications(
         MultipleAssociationRequest request,
         IResumeService service,
-        CancellationToken cancellationToken) {
+        CancellationToken cancellationToken)
+    {
         var removeFrom = await service.RemoveFromCertifications(request, cancellationToken);
         return removeFrom ? Results.NoContent() : Results.NotFound();
     }
     private static async Task<IResult> AddToSkills(
         MultipleAssociationRequest request,
         IResumeService service,
-        CancellationToken cancellationToken) {
+        CancellationToken cancellationToken)
+    {
         var addTo = await service.AddToSkills(request, cancellationToken);
         return addTo ? Results.NoContent() : Results.NotFound();
     }
@@ -173,11 +187,13 @@ public static class ResumeEndpoints
     private static async Task<IResult> RemoveFromSkills(
         MultipleAssociationRequest request,
         IResumeService service,
-        CancellationToken cancellationToken) {
+        CancellationToken cancellationToken)
+    {
         var removeFrom = await service.RemoveFromSkills(request, cancellationToken);
         return removeFrom ? Results.NoContent() : Results.NotFound();
     }
-    private static Resume mapRequestToResume( ResumeRequest request ) {
+    private static Resume mapRequestToResume(ResumeRequest request)
+    {
         var model = new Resume
         {
             Id = request.Id,

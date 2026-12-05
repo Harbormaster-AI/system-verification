@@ -36,7 +36,7 @@ namespace recruitmentBackend.Domain;
 
 public enum OfferStatus
 {
-    Draft=1,Sent=2,Accepted=3,Declined=4,Expired=5,Withdrawn=6
+    Draft = 1, Sent = 2, Accepted = 3, Declined = 4, Expired = 5, Withdrawn = 6
 }
 
 /// <summary>

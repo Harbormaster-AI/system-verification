@@ -36,7 +36,7 @@ namespace recruitmentBackend.Domain;
 
 public enum InterviewOutcome
 {
-    Pending=1,Pass=2,Fail=3,NoShow=4
+    Pending = 1, Pass = 2, Fail = 3, NoShow = 4
 }
 
 /// <summary>

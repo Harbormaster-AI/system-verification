@@ -36,7 +36,7 @@ namespace recruitmentBackend.Domain;
 
 public enum PipelineStage
 {
-    Sourcing=1,Applied=2,Screening=3,Interview=4,Decision=5,Offer=6,Hired=7,Rejected=8
+    Sourcing = 1, Applied = 2, Screening = 3, Interview = 4, Decision = 5, Offer = 6, Hired = 7, Rejected = 8
 }
 
 /// <summary>

@@ -18,8 +18,8 @@ public static class SkillEndpoints
         group.MapPost("/delete", Delete);
 
 
-    group.MapPut("/addToResumes", AddToResumes);
-    group.MapPut("/removeFromResumes", RemoveFromResumes);
+        group.MapPut("/addToResumes", AddToResumes);
+        group.MapPut("/removeFromResumes", RemoveFromResumes);
 
 
         return app;
@@ -28,9 +28,10 @@ public static class SkillEndpoints
     private static async Task<IResult> Create(
         SkillRequest request,
         ISkillService service,
-        CancellationToken cancellationToken) {
+        CancellationToken cancellationToken)
+    {
 
-        var model = mapRequestToSkill( request );
+        var model = mapRequestToSkill(request);
 
         try
         {
@@ -47,9 +48,10 @@ public static class SkillEndpoints
     private static async Task<IResult> Update(
         SkillRequest request,
         ISkillService service,
-        CancellationToken cancellationToken) {
+        CancellationToken cancellationToken)
+    {
 
-        var model = mapRequestToSkill( request );
+        var model = mapRequestToSkill(request);
 
         try
         {
@@ -66,25 +68,28 @@ public static class SkillEndpoints
     private static async Task<IResult> Get(
         IdentifierRequest identifier,
         ISkillService service,
-        CancellationToken cancellationToken) {
+        CancellationToken cancellationToken)
+    {
 
         var skill = await service.Get(identifier, cancellationToken);
-        return skill is null ? Results.NotFound() : Results.Ok( skill );
+        return skill is null ? Results.NotFound() : Results.Ok(skill);
     }
 
 
     private static async Task<IResult> GetAll(
         ISkillService service,
-        CancellationToken cancellationToken) {
+        CancellationToken cancellationToken)
+    {
 
         var all = await service.GetAll(cancellationToken);
-        return Results.Ok( all.Select( SkillResponse.FromModel ) );
-        }
+        return Results.Ok(all.Select(SkillResponse.FromModel));
+    }
 
     private static async Task<IResult> Delete(
         IdentifierRequest identifier,
         ISkillService service,
-        CancellationToken cancellationToken) {
+        CancellationToken cancellationToken)
+    {
         var deleted = await service.Delete(identifier, cancellationToken);
         return deleted ? Results.NoContent() : Results.NotFound();
     }
@@ -93,7 +98,8 @@ public static class SkillEndpoints
     private static async Task<IResult> AddToResumes(
         MultipleAssociationRequest request,
         ISkillService service,
-        CancellationToken cancellationToken) {
+        CancellationToken cancellationToken)
+    {
         var addTo = await service.AddToResumes(request, cancellationToken);
         return addTo ? Results.NoContent() : Results.NotFound();
     }
@@ -101,11 +107,13 @@ public static class SkillEndpoints
     private static async Task<IResult> RemoveFromResumes(
         MultipleAssociationRequest request,
         ISkillService service,
-        CancellationToken cancellationToken) {
+        CancellationToken cancellationToken)
+    {
         var removeFrom = await service.RemoveFromResumes(request, cancellationToken);
         return removeFrom ? Results.NoContent() : Results.NotFound();
     }
-    private static Skill mapRequestToSkill( SkillRequest request ) {
+    private static Skill mapRequestToSkill(SkillRequest request)
+    {
         var model = new Skill
         {
             Id = request.Id,
