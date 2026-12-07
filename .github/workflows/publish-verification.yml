@@ -200,7 +200,7 @@ jobs:
               "COMMIT: Successfully commit formatted source code to https://github.com/${{ inputs.destinationRepoOwner }}/${{ inputs.destinationRepository }}.git"  
 
       ###############################################################################
-      # Delete the formatted source artifact
+      # Delete the formatted source artifact 
       ###############################################################################
 
       - name: Delete Formatted Source Artifact
