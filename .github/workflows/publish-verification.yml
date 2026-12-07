@@ -197,7 +197,7 @@ jobs:
               "COMMIT_CODE" \
               60 \
               "Successfully commit formatted source code" \
-              "COMMIT: Successfully commit formatted source code to ${{ inputs.destinationRepository }} for ${{ inputs.destinationRepoOwner }}"  
+              "COMMIT: Successfully commit formatted source code to https://github.com/${{ inputs.destinationRepoOwner }}/${{ inputs.destinationRepository }}.git"  
 
       ###############################################################################
       # Delete the formatted source artifact
