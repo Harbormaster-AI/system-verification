@@ -74,6 +74,12 @@ on:
         required: true
         type: string
 
+      dockerInUse:
+        description: Flag indicating to use docker
+        required: false
+        default: false
+        type: boolean
+
       dockerHost:
         description: Docker registry host
         required: false
@@ -260,7 +266,7 @@ jobs:
 
   go-delivery:
 
-    if: ${{ contains(fromJSON('["go","golang"]'), inputs.technology) }}
+    if: ${{ contains(fromJSON('["go","golang"]'), inputs.technology) && inputs.dockerInUse }}
 
     needs: go-runtime
 
@@ -336,7 +342,7 @@ jobs:
 
   angular-delivery:
 
-    if: ${{ contains(fromJSON('["angular2"]'), inputs.technology) }}
+    if: ${{ contains(fromJSON('["angular2"]'), inputs.technology)  && inputs.dockerInUse }}
 
 
     needs: angular-runtime
@@ -408,7 +414,7 @@ jobs:
 
   django-delivery:
 
-    if: ${{ contains(fromJSON('["django"]'), inputs.technology) }}
+    if: ${{ contains(fromJSON('["django"]'), inputs.technology)  && inputs.dockerInUse }}
 
 
     needs: django-runtime
@@ -482,7 +488,7 @@ jobs:
 
   rails-delivery:
 
-    if: ${{ contains(fromJSON('["rails","rubyonrails"]'), inputs.technology) }}
+    if: ${{ contains(fromJSON('["rails","rubyonrails"]'), inputs.technology)  && inputs.dockerInUse }}
 
     needs: rails-runtime
 
@@ -539,7 +545,7 @@ jobs:
 
   apollo-delivery:
 
-    if: ${{ contains(fromJSON('["ApolloGraphQL2","Apollo2"]'), inputs.technology) }}
+    if: ${{ contains(fromJSON('["ApolloGraphQL2","Apollo2"]'), inputs.technology) && inputs.dockerInUse }}
 
     needs: apollo-runtime
 
@@ -613,7 +619,7 @@ jobs:
   delivery:
 
     if: >
-      always() &&
+      always()  && inputs.dockerInUse &&
       (
         (needs.spring-runtime.result == 'success') || (needs.aspdotnet-runtime.result == 'success')
         || (needs.angular-runtime.result == 'success') || (needs.apollo-runtime.result == 'success')
@@ -642,9 +648,32 @@ jobs:
 
   publish:
 
-    if: ${{ always() && (needs.delivery.result == 'success' || needs.go-delivery.result == 'success' || needs.rails-delivery.result == 'success' || needs.django-delivery.result == 'success' ) }}
+    if: >-
+      ${{
+        !cancelled() &&
+        (
+          needs.spring-runtime.result == 'success' ||
+          needs.aspdotnet-runtime.result == 'success' ||
+          needs.angular-runtime.result == 'success' ||
+          needs.apollo-runtime.result == 'success' ||
+          needs.go-runtime.result == 'success' ||
+          needs.rails-runtime.result == 'success' ||
+          needs.django-runtime.result == 'success'
+        )
+      }}
 
-    needs: [delivery, go-delivery, rails-delivery, django-delivery]
+    needs:
+      - spring-runtime
+      - aspdotnet-runtime
+      - angular-runtime
+      - apollo-runtime
+      - go-runtime
+      - rails-runtime
+      - django-runtime
+      - delivery
+      - go-delivery
+      - rails-delivery
+      - django-delivery
 
     uses: ./.github/workflows/publish-verification.yml
 
@@ -654,10 +683,10 @@ jobs:
       branch: ${{ inputs.branch }}
       resultUrl: ${{ inputs.resultUrl }}
       actionToCall: ${{ inputs.actionToCall }}
-      certificationIdentifier:   ${{ inputs.certificationIdentifier }}
-      appName:                   ${{ inputs.appName }}
-      destinationRepository:     ${{ inputs.destinationRepository }}
-      destinationRepoOwner:     ${{ inputs.destinationRepoOwner }}
+      certificationIdentifier: ${{ inputs.certificationIdentifier }}
+      appName: ${{ inputs.appName }}
+      destinationRepository: ${{ inputs.destinationRepository }}
+      destinationRepoOwner: ${{ inputs.destinationRepoOwner }}
 
   cloud:
 
