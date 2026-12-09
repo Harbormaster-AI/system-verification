@@ -267,8 +267,8 @@ jobs:
               "PUBLISH" \
               "CLEANUP" \
               10 \
-              "Container stopped and removed locally." \
-              "CLEANUP: Docker resources cleaned up."
+              "Deleted all temporary resources." \
+              "CLEANUP: Cleaned up the local formatted code and other temporary resources."
 
 
       ###############################################################################
