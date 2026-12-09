@@ -253,6 +253,7 @@ jobs:
     needs: go-runtime
 
     uses: ./.github/workflows/go-delivery-verification.yml
+    secrets: inherit
 
     with:
       runner: ${{ inputs.runner }}
@@ -328,6 +329,7 @@ jobs:
     needs: angular-runtime
 
     uses: ./.github/workflows/angular-delivery-verification.yml
+    secrets: inherit
 
     with:
       runner: ${{ inputs.runner }}
@@ -398,6 +400,7 @@ jobs:
     needs: django-runtime
 
     uses: ./.github/workflows/django-delivery-verification.yml
+    secrets: inherit
 
     with:
       runner: ${{ inputs.runner }}
@@ -469,6 +472,7 @@ jobs:
     needs: rails-runtime
 
     uses: ./.github/workflows/rails-delivery-verification.yml
+    secrets: inherit
 
     with:
       runner: ${{ inputs.runner }}
@@ -524,6 +528,7 @@ jobs:
     needs: apollo-runtime
 
     uses: ./.github/workflows/apollo-delivery-verification.yml
+    secrets: inherit
 
     with:
       runner: ${{ inputs.runner }}
@@ -601,6 +606,7 @@ jobs:
     needs: [spring-runtime, go-runtime, aspdotnet-runtime, angular-runtime, apollo-runtime, django-runtime, rails-runtime]
 
     uses: ./.github/workflows/delivery-verification.yml
+    secrets: inherit
 
     with:
       runner: ${{ inputs.runner }}
