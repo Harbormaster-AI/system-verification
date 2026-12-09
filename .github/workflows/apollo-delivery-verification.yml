@@ -100,7 +100,7 @@ env:
   REGISTRY_USERNAME:          ${{ inputs.dockerUsername }}
   REGISTRY_PASSWORD:          ${{ inputs.dockerPassword }}
   REGISTRY_TAG:               ${{ inputs.dockerTag }}
-
+  CONTAINER_NAME:             harbormaster-verification
 
 jobs:
 
@@ -508,7 +508,7 @@ jobs:
           source .github/actions/common/report.sh
 
           docker run -d \
-            --name ${APP_NAME} \
+            --name ${CONTAINER_NAME} \
             -p 4000:4000 \
             "${{ inputs.dockerOrg }}/${{ inputs.dockerRepository }}:${{ inputs.dockerTag }}"
 
@@ -518,8 +518,8 @@ jobs:
               "DELIVERY" \
               "RUN_CONTAINER" \
               20 \
-              "Apollo container ${APP_NAME} started." \
-              "RUN_CONTAINER: ${APP_NAME}"
+              "Apollo container ${CONTAINER_NAME} started." \
+              "RUN_CONTAINER: ${CONTAINER_NAME}"
 
           else
 
@@ -527,7 +527,7 @@ jobs:
               "DELIVERY" \
               "RUN_CONTAINER" \
               0 \
-              "Unable to start Apollo container ${APP_NAME}." \
+              "Unable to start Apollo container ${CONTAINER_NAME}." \
               "RUN_CONTAINER: docker run failed."
 
             post_terminate_delivery
@@ -587,7 +587,7 @@ jobs:
           done
 
 
-          LOG=$(docker logs ${APP_NAME} 2>&1 | tail -20 | tr '\n' ' ')
+          LOG=$(docker logs ${CONTAINER_NAME} 2>&1 | tail -20 | tr '\n' ' ')
 
           RESPONSE_BODY=$(cat graphql-response.json 2>/dev/null || true)
 
@@ -651,7 +651,7 @@ jobs:
 
             docker save \
               ${{ inputs.dockerOrg }}/${{ inputs.dockerRepository }}:${{ inputs.dockerTag }} \
-              -o ${APP_NAME}.tar
+              -o ${CONTAINER_NAME}.tar
 
           fi
 
@@ -666,7 +666,7 @@ jobs:
 
           name: docker-image
 
-          path: ${APP_NAME}.tar
+          path: ${CONTAINER_NAME}.tar
 
 
       ###############################################################################
@@ -687,14 +687,14 @@ jobs:
           # Stop Apollo container
           ###########################################################################
 
-          docker stop ${APP_NAME} >/dev/null 2>&1 || true
+          docker stop ${CONTAINER_NAME} >/dev/null 2>&1 || true
 
 
           ###########################################################################
           # Remove Apollo container
           ###########################################################################
 
-          docker rm ${APP_NAME} >/dev/null 2>&1 || true
+          docker rm ${CONTAINER_NAME} >/dev/null 2>&1 || true
 
 
           ###########################################################################

@@ -47,10 +47,10 @@ on:
 
 env:
 
-  RESULT_URL: ${{ inputs.resultUrl }}
-  ACTION_TO_CALL: ${{ inputs.actionToCall }}
+  RESULT_URL:               ${{ inputs.resultUrl }}
+  ACTION_TO_CALL:           ${{ inputs.actionToCall }}
   CERTIFICATION_IDENTIFIER: ${{ inputs.certificationIdentifier }}
-  APP_NAME: ${{ inputs.appName }}
+  APP_NAME:                 ${{ inputs.appName }}
 
 
 jobs:

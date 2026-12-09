@@ -100,6 +100,7 @@ env:
   REGISTRY_USERNAME:            ${{ inputs.dockerUsername }}
   REGISTRY_PASSWORD:            ${{ inputs.dockerPassword }}
   REGISTRY_TAG:                 ${{ inputs.dockerTag }}
+  CONTAINER_NAME:               harbormaster-verification
 
 
 jobs:
@@ -467,7 +468,7 @@ jobs:
           source "${GITHUB_WORKSPACE}/.github/actions/common/report.sh"
 
           docker run -d \
-            --name ${APP_NAME} \
+            --name ${CONTAINER_NAME} \
             --network harbormaster-verification \
             -e PORT=3000 \
             -e RAILS_ENV=harbormaster_test \
@@ -486,8 +487,8 @@ jobs:
               "DELIVERY" \
               "RUN_CONTAINER" \
               20 \
-              "Ruby on Rails container ${APP_NAME} started." \
-              "RUN_CONTAINER: ${APP_NAME}"
+              "Ruby on Rails container ${CONTAINER_NAME} started." \
+              "RUN_CONTAINER: ${CONTAINER_NAME}"
 
           else
 
@@ -495,7 +496,7 @@ jobs:
               "DELIVERY" \
               "RUN_CONTAINER" \
               0 \
-              "Unable to start Ruby on Rails container ${APP_NAME}." \
+              "Unable to start Ruby on Rails container ${CONTAINER_NAME}." \
               "RUN_CONTAINER: docker run failed."
 
             post_terminate_delivery
@@ -525,7 +526,7 @@ jobs:
           
             RUNNING=$(docker inspect \
               --format='{{.State.Running}}' \
-              "${APP_NAME}" 2>/dev/null || true)
+              "${CONTAINER_NAME}" 2>/dev/null || true)
           
             if [ "$RUNNING" != "true" ]; then
           
@@ -580,11 +581,11 @@ jobs:
           
           docker inspect \
             --format='Status={{.State.Status}} Running={{.State.Running}} ExitCode={{.State.ExitCode}} OOMKilled={{.State.OOMKilled}} Error={{.State.Error}}' \
-            "${APP_NAME}" || true
+            "${CONTAINER_NAME}" || true
           
           echo "========== FULL CONTAINER LOG =========="
           
-          LOG=$(docker logs "${APP_NAME}" 2>&1 || true)
+          LOG=$(docker logs "${CONTAINER_NAME}" 2>&1 || true)
           
           printf '%s\n' "$LOG"
           
@@ -657,7 +658,7 @@ jobs:
 
             docker save \
               "${{ inputs.dockerOrg }}/${{ inputs.dockerRepository }}:${{ inputs.dockerTag }}" \
-              -o ${APP_NAME}.tar
+              -o ${CONTAINER_NAME}.tar
 
           fi
 
@@ -671,7 +672,7 @@ jobs:
         with:
 
           name: docker-image
-          path: ${APP_NAME}.tar
+          path: ${CONTAINER_NAME}.tar
 
 
       ###########################################################################
@@ -692,7 +693,7 @@ jobs:
           # Stop and remove the Rails container
           #######################################################################
           
-          docker rm -f -v "${APP_NAME}" >/dev/null 2>&1 || true
+          docker rm -f -v "${CONTAINER_NAME}" >/dev/null 2>&1 || true
           
           #######################################################################
           # Stop and remove the PostgreSQL container

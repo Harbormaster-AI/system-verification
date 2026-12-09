@@ -92,6 +92,7 @@ env:
   REGISTRY_USERNAME:            ${{ inputs.dockerUsername }}
   REGISTRY_PASSWORD:            ${{ inputs.dockerPassword }}
   REGISTRY_TAG:                 ${{ inputs.dockerTag }}
+  CONTAINER_NAME:              harbormaster-verification
 
 jobs:
 
@@ -408,7 +409,7 @@ jobs:
           
           # Container must reach GitHub Actions MySQL service on the host.
           # Pass DB settings the same way runtime does (workflow owns credentials).
-          docker run -d --name ${APP_NAME} -p 8080:8080 \
+          docker run -d --name ${CONTAINER_NAME} -p 8080:8080 \
             --add-host=host.docker.internal:host-gateway \
             -e SERVER_PORT=8080 \
             -e SPRING_DATASOURCE_URL='jdbc:mysql://host.docker.internal:3306/harbormaster' \
@@ -424,8 +425,8 @@ jobs:
                   "DELIVERY" \
                   "RUN_CONTAINER" \
                   20 \
-                  "Container ${APP_NAME} started." \
-                  "RUN_CONTAINER: ${APP_NAME}"
+                  "Container ${CONTAINER_NAME} started." \
+                  "RUN_CONTAINER: ${CONTAINER_NAME}"
           
           else
           
@@ -433,8 +434,8 @@ jobs:
                   "DELIVERY" \
                   "RUN_CONTAINER" \
                   0 \
-                  "Unable to start container ${APP_NAME}." \
-                  "RUN_CONTAINER: docker run failed on ${APP_NAME}."
+                  "Unable to start container ${CONTAINER_NAME}." \
+                  "RUN_CONTAINER: docker run failed on ${CONTAINER_NAME}."
           
               post_terminate_delivery
           
@@ -471,7 +472,7 @@ jobs:
           
           done
           
-          LOG=$(docker logs ${APP_NAME} | tail -20 | tr '\n' ' ')
+          LOG=$(docker logs ${CONTAINER_NAME} | tail -20 | tr '\n' ' ')
           
           post_fail \
               "DELIVERY" \
@@ -527,7 +528,7 @@ jobs:
         run: |
         
           if [ "${{ inputs.saveDockerImage }}" = "TRUE" ]; then
-            docker save ${{ inputs.dockerRepository }}:${{ inputs.dockerTag }}:latest -o ${APP_NAME}.tar
+            docker save ${{ inputs.dockerRepository }}:${{ inputs.dockerTag }}:latest -o ${CONTAINER_NAME}.tar
           fi
 
       - uses: actions/upload-artifact@v4
@@ -536,7 +537,7 @@ jobs:
 
           name: docker-image
 
-          path: ${{ env.APP_NAME }}.tar
+          path: ${{ env.CONTAINER_NAME }}.tar
 
       ###############################################################################
       # Cleanup
@@ -556,13 +557,13 @@ jobs:
           # stop the image
           ###########################################################################
           
-          docker stop ${APP_NAME} >/dev/null 2>&1 || true
+          docker stop ${CONTAINER_NAME} >/dev/null 2>&1 || true
           
           ###########################################################################
           # remove the image
           ###########################################################################
           
-          docker rm ${APP_NAME} >/dev/null 2>&1 || true
+          docker rm ${CONTAINER_NAME} >/dev/null 2>&1 || true
 
           ###########################################################################
           # Logout
