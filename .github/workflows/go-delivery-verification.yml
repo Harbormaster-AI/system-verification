@@ -38,6 +38,12 @@ on:
         required: true
         type: string
 
+      dockerPublish:
+        description: Flag indicating to publish the docker image
+        required: false
+        default: false
+        type: boolean
+
       dockerHost:
         description: Docker registry host
         required: false
@@ -86,6 +92,7 @@ env:
   DOCKER_USERNAME:              ${{ vars.HM_DOCKER_USERNAME }}
   DOCKER_PASSWORD:              ${{ secrets.HM_DOCKER_PASSWORD }}
   REGISTRY_TAG:                 ${{ inputs.dockerTag }}
+  DOCKER_PUBLISH:               ${{ inputs.dockerPublish }}
   CONTAINER_NAME:               harbormaster-verification
 
 jobs:
@@ -237,7 +244,7 @@ jobs:
       # Report Docker login
       ###############################################################################
 
-      - name: Report Docker Login
+      - name: Report Docker Loginf
 
         shell: bash
 
@@ -453,6 +460,17 @@ jobs:
         run: |
           
           source .github/actions/common/report.sh
+
+          if [[ "$DOCKER_PUBLISH" == "false" ]]; then
+            post_pass \
+              "DELIVERY" \
+              "DOCKER_PUBLISH_NOT_APPLICABLE" \
+              20 \
+              "Publishing to Docker not enabled..." \
+              ""
+          
+            exit 0
+          fi
 
           if docker push ${{ inputs.dockerOrg }}/${{ inputs.dockerRepository }}:${{ inputs.dockerTag }}; then
           

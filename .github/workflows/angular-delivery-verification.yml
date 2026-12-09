@@ -44,6 +44,12 @@ on:
         required: true
         type: string
 
+      dockerPublish:
+        description: Flag indicating to publish the docker image
+        required: false
+        default: false
+        type: boolean
+
       dockerHost:
         description: Docker registry host
         required: false
@@ -100,7 +106,8 @@ env:
   DOCKER_USERNAME:              ${{ vars.HM_DOCKER_USERNAME }}
   DOCKER_PASSWORD:              ${{ secrets.HM_DOCKER_PASSWORD }}
   REGISTRY_TAG:                 ${{ inputs.dockerTag }}
-
+  DOCKER_PUBLISH:               ${{ inputs.dockerPublish }}
+  CONTAINER_NAME:               harbormaster-verification
 
 jobs:
 
@@ -381,7 +388,7 @@ jobs:
           source .github/actions/common/report.sh
 
           docker run -d \
-            --name ${APP_NAME} \
+            --name ${CONTAINER_NAME} \
             -p 8080:80 \
             ${{ inputs.dockerOrg }}/${{ inputs.dockerRepository }}:${{ inputs.dockerTag }}
 
@@ -391,8 +398,8 @@ jobs:
                 "DELIVERY" \
                 "RUN_CONTAINER" \
                 20 \
-                "Angular container ${APP_NAME} started." \
-                "RUN_CONTAINER: ${APP_NAME}"
+                "Angular container ${CONTAINER_NAME} started." \
+                "RUN_CONTAINER: ${CONTAINER_NAME}"
 
           else
 
@@ -400,7 +407,7 @@ jobs:
                 "DELIVERY" \
                 "RUN_CONTAINER" \
                 0 \
-                "Unable to start Angular container ${APP_NAME}." \
+                "Unable to start Angular container ${CONTAINER_NAME}." \
                 "RUN_CONTAINER: docker run failed."
 
               post_terminate_delivery
@@ -442,7 +449,7 @@ jobs:
 
           done
 
-          LOG=$(docker logs ${APP_NAME} 2>&1 | tail -20 | tr '\n' ' ')
+          LOG=$(docker logs ${CONTAINER_NAME} 2>&1 | tail -20 | tr '\n' ' ')
 
           post_fail \
             "DELIVERY" \
@@ -465,6 +472,17 @@ jobs:
         run: |
 
           source .github/actions/common/report.sh
+
+          if [[ "$DOCKER_PUBLISH" == "false" ]]; then
+            post_pass \
+              "DELIVERY" \
+              "DOCKER_PUBLISH_NOT_APPLICABLE" \
+              20 \
+              "Publishing to Docker not enabled..." \
+              ""
+          
+            exit 0
+          fi
 
           if docker push \
             ${{ inputs.dockerOrg }}/${{ inputs.dockerRepository }}:${{ inputs.dockerTag }}; then
@@ -504,7 +522,7 @@ jobs:
 
             docker save \
               ${{ inputs.dockerOrg }}/${{ inputs.dockerRepository }}:${{ inputs.dockerTag }} \
-              -o ${APP_NAME}.tar
+              -o ${CONTAINER_NAME}.tar
 
           fi
 
@@ -519,7 +537,7 @@ jobs:
 
           name: docker-image
 
-          path: ${APP_NAME}.tar
+          path: ${CONTAINER_NAME}.tar
 
 
       ###########################################################################
@@ -540,13 +558,13 @@ jobs:
           # Stop the Angular container
           ###########################################################################
 
-          docker stop ${APP_NAME} >/dev/null 2>&1 || true
+          docker stop ${CONTAINER_NAME} >/dev/null 2>&1 || true
 
           ###########################################################################
           # Remove the Angular container
           ###########################################################################
 
-          docker rm ${APP_NAME} >/dev/null 2>&1 || true
+          docker rm ${CONTAINER_NAME} >/dev/null 2>&1 || true
 
           ###########################################################################
           # Logout
