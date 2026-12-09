@@ -55,25 +55,6 @@ on:
         default: false
         type: boolean
 
-      # Kept for verify.yml interface compatibility (not used by terraform.sh today).
-      dockerOrg:
-        description: Docker organization
-        required: false
-        default: ""
-        type: string
-
-      dockerRepository:
-        description: Docker repository
-        required: false
-        default: ""
-        type: string
-
-      dockerTag:
-        description: Docker image tag
-        required: false
-        default: latest
-        type: string
-
       awsAccessKey:
         description: AWS access key (used when secret is unavailable)
         required: false

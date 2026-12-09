@@ -62,18 +62,6 @@ on:
         default: ""
         type: string
 
-      dockerUsername:
-        description: Docker username
-        required: false
-        default: ""
-        type: string
-
-      dockerPassword:
-        description: Docker password
-        required: false
-        default: ""
-        type: string
-
       dockerTag:
         description: Docker image tag
         required: false
@@ -96,8 +84,6 @@ env:
   REGISTRY_HOST:                ${{ inputs.dockerHost }}
   REGISTRY_ORG:                 ${{ inputs.dockerOrg }}
   REGISTRY_REPOSITORY:          ${{ inputs.dockerRepository }}
-  REGISTRY_USERNAME:            ${{ inputs.dockerUsername }}
-  REGISTRY_PASSWORD:            ${{ inputs.dockerPassword }}
   REGISTRY_TAG:                 ${{ inputs.dockerTag }}
   CONTAINER_NAME:               harbormaster-verification
 
@@ -263,8 +249,8 @@ jobs:
         continue-on-error: true
         uses: docker/login-action@v3
         with:
-          username:  ${{ inputs.dockerUsername }}
-          password:  ${{ inputs.dockerPassword }}
+          username: ${{ vars.HM_DOCKER_USERNAME }}
+          password: ${{ secrets.HM_DOCKER_PASSWORD }}
 
       ###############################################################################
       # Report Docker login

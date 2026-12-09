@@ -116,40 +116,10 @@ on:
         default: ""
         type: string
 
-      dockerUsername:
-        description: Docker username
-        required: false
-        default: ""
-        type: string
-
-      dockerPassword:
-        description: Docker password
-        required: false
-        default: ""
-        type: string
-
       dockerTag:
         description: Docker image tag
         required: false
         default: latest
-        type: string
-
-      awsAccessKey:
-        description: AWS access key (used when workflow secret is unavailable)
-        required: false
-        default: ""
-        type: string
-
-      awsSecretKey:
-        description: AWS secret key (used when workflow secret is unavailable)
-        required: false
-        default: ""
-        type: string
-
-      awsRegion:
-        description: AWS region (used when workflow secret is unavailable)
-        required: false
-        default: ""
         type: string
 
       destinationRepoOwner:
@@ -294,8 +264,6 @@ jobs:
       dockerHost:                ${{ inputs.dockerHost }}
       dockerOrg:                 ${{ inputs.dockerOrg }}
       dockerRepository:          ${{ inputs.dockerRepository }}
-      dockerUsername:            ${{ inputs.dockerUsername }}
-      dockerPassword:            ${{ inputs.dockerPassword }}
       dockerTag:                 ${{ inputs.dockerTag }}
 
   node-frontend-prebuild:
@@ -372,8 +340,6 @@ jobs:
       dockerHost:                ${{ inputs.dockerHost }}
       dockerOrg:                 ${{ inputs.dockerOrg }}
       dockerRepository:          ${{ inputs.dockerRepository }}
-      dockerUsername:            ${{ inputs.dockerUsername }}
-      dockerPassword:            ${{ inputs.dockerPassword }}
       dockerTag:                 ${{ inputs.dockerTag }}
 
   django-prebuild:
@@ -444,8 +410,6 @@ jobs:
       dockerHost:                ${{ inputs.dockerHost }}
       dockerOrg:                 ${{ inputs.dockerOrg }}
       dockerRepository:          ${{ inputs.dockerRepository }}
-      dockerUsername:            ${{ inputs.dockerUsername }}
-      dockerPassword:            ${{ inputs.dockerPassword }}
       dockerTag:                 ${{ inputs.dockerTag }}
 
   rails-prebuild:
@@ -517,8 +481,6 @@ jobs:
       dockerHost:                ${{ inputs.dockerHost }}
       dockerOrg:                 ${{ inputs.dockerOrg }}
       dockerRepository:          ${{ inputs.dockerRepository }}
-      dockerUsername:            ${{ inputs.dockerUsername }}
-      dockerPassword:            ${{ inputs.dockerPassword }}
       dockerTag:                 ${{ inputs.dockerTag }}
 
   apollo-build:
@@ -574,8 +536,6 @@ jobs:
       dockerHost:                ${{ inputs.dockerHost }}
       dockerOrg:                 ${{ inputs.dockerOrg }}
       dockerRepository:          ${{ inputs.dockerRepository }}
-      dockerUsername:            ${{ inputs.dockerUsername }}
-      dockerPassword:            ${{ inputs.dockerPassword }}
       dockerTag:                 ${{ inputs.dockerTag }}
 
   aspdotnet-prebuild:
@@ -653,8 +613,6 @@ jobs:
       dockerHost:                ${{ inputs.dockerHost }}
       dockerOrg:                 ${{ inputs.dockerOrg }}
       dockerRepository:          ${{ inputs.dockerRepository }}
-      dockerUsername:            ${{ inputs.dockerUsername }}
-      dockerPassword:            ${{ inputs.dockerPassword }}
       dockerTag:                 ${{ inputs.dockerTag }}
       cloudDeploy:               ${{ inputs.cloudDeploy }}
 
@@ -721,7 +679,4 @@ jobs:
       dockerOrg:                 ${{ inputs.dockerOrg }}
       dockerRepository:          ${{ inputs.dockerRepository }}
       dockerTag:                 ${{ inputs.dockerTag }}
-      awsAccessKey:              ${{ inputs.awsAccessKey }}
-      awsSecretKey:              ${{ inputs.awsSecretKey }}
-      awsRegion:                 ${{ inputs.awsRegion }}
       cloudPublish:              ${{ inputs.cloudPublish }}
