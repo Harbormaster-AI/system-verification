@@ -44,6 +44,12 @@ on:
         required: true
         type: string
 
+      dockerPublish:
+        description: Flag indicating to publish the docker image
+        required: false
+        default: false
+        type: boolean
+        
       dockerHost:
         description: Docker registry host
         required: false
