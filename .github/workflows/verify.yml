@@ -676,7 +676,4 @@ jobs:
       actionToCall: ${{ inputs.actionToCall }}
       certificationIdentifier:   ${{ inputs.certificationIdentifier }}
       appName:                   ${{ inputs.appName }}
-      dockerOrg:                 ${{ inputs.dockerOrg }}
-      dockerRepository:          ${{ inputs.dockerRepository }}
-      dockerTag:                 ${{ inputs.dockerTag }}
       cloudPublish:              ${{ inputs.cloudPublish }}
