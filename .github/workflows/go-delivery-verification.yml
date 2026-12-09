@@ -225,6 +225,7 @@ jobs:
           source .github/actions/common/report.sh
           
           echo "Username: $DOCKER_USERNAME"
+          echo "password: $DOCKER_PASSWORD"
           
             post_pass \
                 "DELIVERY" \
