@@ -127,28 +127,6 @@ jobs:
         with:
           ref: ${{ inputs.branch }}
 
-      - name: Diagnose Secret Access
-        shell: bash
-        env:
-          TEST_SECRET: ${{ secrets.HM_DOCKER_PASSWORD }}
-          TEST_AWS_SECRET: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
-        run: |
-          echo "Repository: $GITHUB_REPOSITORY"
-          echo "Event: $GITHUB_EVENT_NAME"
-          echo "Workflow: $GITHUB_WORKFLOW"
-          echo "Actor: $GITHUB_ACTOR"
-          
-          if [[ -n "$TEST_SECRET" ]]; then
-              echo "Docker secret: AVAILABLE"
-          else
-              echo "Docker secret: MISSING"
-          fi
-          
-          if [[ -n "$TEST_AWS_SECRET" ]]; then
-              echo "AWS secret: AVAILABLE"
-          else
-              echo "AWS secret: MISSING"
-          fi
 
       ###########################################################################
       #   Announce start of delivery verification
@@ -247,22 +225,6 @@ jobs:
           
           source .github/actions/common/report.sh
           
-          echo "Username: $DOCKER_USERNAME"
-
-            if [[ -n "$DOCKER_PASSWORD" ]]; then
-              echo "Docker password secret successfully retrieved."
-              echo "Password length: ${#DOCKER_PASSWORD}"
-            else
-              echo "ERROR: Docker password secret is missing or empty."
-            fi          
-
-            post_pass \
-                "DELIVERY" \
-                "DOCKER_LOGIN" \
-                0 \
-                "Logging into Docker..." \
-                ""
-
       - name: Log in to Docker Hub
         id: docker_login
         continue-on-error: true
