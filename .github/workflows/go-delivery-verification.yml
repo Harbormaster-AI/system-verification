@@ -225,8 +225,14 @@ jobs:
           source .github/actions/common/report.sh
           
           echo "Username: $DOCKER_USERNAME"
-          echo "password: $DOCKER_PASSWORD"
-          
+
+            if [[ -n "$DOCKER_PASSWORD" ]]; then
+              echo "Docker password secret successfully retrieved."
+              echo "Password length: ${#DOCKER_PASSWORD}"
+            else
+              echo "ERROR: Docker password secret is missing or empty."
+            fi          
+
             post_pass \
                 "DELIVERY" \
                 "DOCKER_LOGIN" \
