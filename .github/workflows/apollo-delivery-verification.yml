@@ -623,7 +623,7 @@ jobs:
             post_pass \
               "DELIVERY" \
               "DOCKER_PUBLISH_NOT_APPLICABLE" \
-              20 \
+              15 \
               "Publishing to Docker not enabled..." \
               ""
           
