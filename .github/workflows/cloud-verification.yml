@@ -49,6 +49,12 @@ on:
         required: true
         type: string
 
+      cloudPublish:
+        description: AWS region (used when secret is unavailable)
+        required: false
+        default: false
+        type: boolean
+
       # Kept for verify.yml interface compatibility (not used by terraform.sh today).
       dockerOrg:
         description: Docker organization
@@ -88,10 +94,11 @@ on:
 
 # Used by report.sh when posting progress to HarborMaster.
 env:
-  RESULT_URL: ${{ inputs.resultUrl }}
-  ACTION_TO_CALL: ${{ inputs.actionToCall }}
-  CERTIFICATION_IDENTIFIER: ${{ inputs.certificationIdentifier }}
-  APP_NAME: ${{ inputs.appName }}
+  RESULT_URL:                 ${{ inputs.resultUrl }}
+  ACTION_TO_CALL:             ${{ inputs.actionToCall }}
+  CERTIFICATION_IDENTIFIER:   ${{ inputs.certificationIdentifier }}
+  APP_NAME:                   ${{ inputs.appName }}
+  CLOUD_PUBLISH:              ${{ inputs.cloudPublish }}
 
 jobs:
   cloud-verification:
@@ -158,6 +165,17 @@ jobs:
           TF_VAR_aws_secret_key: ${{ secrets.AWS_SECRET_ACCESS_KEY != '' && secrets.AWS_SECRET_ACCESS_KEY || inputs.awsSecretKey }}
         run: |
           source .github/actions/common/report.sh
+
+          if [ "$CLOUD_PUBLISH" = "false" ]; then
+            post_pass \
+              "CLOUD" \
+              "DEPLOY_TO_CLOUD_NOT_APPLICABLE" \
+              20 \
+              "Deploying to cloud not enabled..." \
+            ""
+            
+            exit 0
+          fi          
 
           post_pass \
             "CLOUD" \

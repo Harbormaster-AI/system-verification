@@ -74,6 +74,24 @@ on:
         required: true
         type: string
 
+      cloudDeploy:
+        description: Whether to run Terraform cloud deploy after delivery
+        required: false
+        default: true
+        type: boolean
+
+      cloudPublish:
+        description: Flag indicating to publish to the cloud
+        required: false
+        default: false
+        type: boolean
+
+      dockerPublish:
+        description: Flag indicating to publish the docker image
+        required: false
+        default: false
+        type: boolean
+
       dockerInUse:
         description: Flag indicating to use docker
         required: false
@@ -133,12 +151,6 @@ on:
         required: false
         default: ""
         type: string
-
-      deployToCloud:
-        description: Whether to run Terraform cloud deploy after delivery
-        required: false
-        default: true
-        type: boolean
 
       destinationRepoOwner:
         description: The owner of the final commit of the formatted source code
@@ -644,7 +656,7 @@ jobs:
       dockerUsername:            ${{ inputs.dockerUsername }}
       dockerPassword:            ${{ inputs.dockerPassword }}
       dockerTag:                 ${{ inputs.dockerTag }}
-      deployToCloud:             ${{ inputs.deployToCloud }}
+      cloudDeploy:               ${{ inputs.cloudDeploy }}
 
   publish:
 
@@ -690,7 +702,7 @@ jobs:
 
   cloud:
 
-    if: ${{ !always() && inputs.deployToCloud && needs.delivery.result == 'success' }}
+    if: ${{ !always() && inputs.cloudDeploy && needs.delivery.result == 'success'  }}
 
     needs: publish
 
@@ -712,3 +724,4 @@ jobs:
       awsAccessKey:              ${{ inputs.awsAccessKey }}
       awsSecretKey:              ${{ inputs.awsSecretKey }}
       awsRegion:                 ${{ inputs.awsRegion }}
+      cloudPublish:              ${{ inputs.cloudPublish }}

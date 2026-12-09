@@ -80,7 +80,7 @@ on:
         default: latest
         type: string
 
-      deployToCloud:
+      cloudDeploy:
         description: When false, delivery deletes the verification branch at the end
         required: false
         default: true
@@ -618,7 +618,7 @@ jobs:
       ###############################################################################
 
       - name: Delete Verification Branch
-        if: ${{ always() && inputs.deployToCloud == false }}
+        if: ${{ always() && inputs.cloudDeploy == false }}
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
