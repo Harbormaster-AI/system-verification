@@ -98,8 +98,8 @@ env:
   REGISTRY_HOST:                ${{ inputs.dockerHost }}
   REGISTRY_ORG:                 ${{ inputs.dockerOrg }}
   REGISTRY_REPOSITORY:          ${{ inputs.dockerRepository }}
-  REGISTRY_USERNAME:            ${{ inputs.dockerUsername }}
-  REGISTRY_PASSWORD:            ${{ inputs.dockerPassword }}
+  REGISTRY_USERNAME:            ${{ vars.HM_DOCKER_USERNAME }}
+  REGISTRY_PASSWORD:            ${{ secrets.HM_DOCKER_PASSWORD }}
   REGISTRY_TAG:                 ${{ inputs.dockerTag }}
   CONTAINER_NAME:               harbormaster-verification
 
@@ -305,8 +305,8 @@ jobs:
 
         with:
 
-          username: ${{ inputs.dockerUsername }}
-          password: ${{ inputs.dockerPassword }}
+          username: ${{ vars.HM_DOCKER_USERNAME }}
+          password: ${{ secrets.HM_DOCKER_PASSWORD }}
 
 
       ###########################################################################
