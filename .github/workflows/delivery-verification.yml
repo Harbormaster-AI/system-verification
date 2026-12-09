@@ -49,7 +49,7 @@ on:
         required: false
         default: false
         type: boolean
-        
+
       dockerHost:
         description: Docker registry host
         required: false
