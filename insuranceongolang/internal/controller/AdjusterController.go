@@ -1,13 +1,12 @@
-
 package controller
 
 import (
-    AdjusterDAO "insuranceongolang/internal/dao"
-    "insuranceongolang/internal/model"
-    "insuranceongolang/internal/utils"
-    "net/http"
-    "encoding/json"
-    "log"
+	"encoding/json"
+	AdjusterDAO "insuranceongolang/internal/dao"
+	"insuranceongolang/internal/model"
+	"insuranceongolang/internal/utils"
+	"log"
+	"net/http"
 )
 
 // ----------------------------------------------------------------------------
@@ -18,7 +17,7 @@ func CreateAdjuster(w http.ResponseWriter, r *http.Request) {
 	// Initialize an empty Adjuster model
 	// ----------------------------------------------------------------------------
 	data := model.Adjuster{}
-	
+
 	// ----------------------------------------------------------------------------
 	// Parse the body into a Adjuster model structure
 	// ----------------------------------------------------------------------------
@@ -27,17 +26,17 @@ func CreateAdjuster(w http.ResponseWriter, r *http.Request) {
 	// ----------------------------------------------------------------------------
 	// Delegate to the Adjuster data access object to create
 	// ----------------------------------------------------------------------------
-	requestResult := AdjusterDAO.CreateAdjuster( data )
-	
+	requestResult := AdjusterDAO.CreateAdjuster(data)
+
 	// ----------------------------------------------------------------------------
 	// Marshal the model into a JSON object
 	// ----------------------------------------------------------------------------
-	res,_ := json.Marshal(requestResult)
+	res, _ := json.Marshal(requestResult)
 
 	w.WriteHeader(http.StatusOK)
 	if _, err := w.Write(res); err != nil {
-        log.Printf("Failed to write response: %v", err)
-    }
+		log.Printf("Failed to write response: %v", err)
+	}
 }
 
 // ----------------------------------------------------------------------------
@@ -60,18 +59,17 @@ func GetAdjuster(w http.ResponseWriter, r *http.Request) {
 	// find the one with the matching identifier
 	// ----------------------------------------------------------------------------
 	requestResult := AdjusterDAO.GetAdjuster(data.Id)
-	
+
 	// ----------------------------------------------------------------------------
 	// Marshal the model into a JSON object
 	// ----------------------------------------------------------------------------
-	res,_ := json.Marshal(requestResult)
+	res, _ := json.Marshal(requestResult)
 
 	w.WriteHeader(http.StatusOK)
 	if _, err := w.Write(res); err != nil {
-        log.Printf("Failed to write response: %v", err)
-    }
+		log.Printf("Failed to write response: %v", err)
+	}
 }
-
 
 // ----------------------------------------------------------------------------
 // GetAll controller, delegates to AdjusterDAO for database read of all Adjusters
@@ -81,16 +79,16 @@ func GetAllAdjuster(w http.ResponseWriter, r *http.Request) {
 	// Delegate to the Adjuster data access object to get all
 	// ----------------------------------------------------------------------------
 	requestResult := AdjusterDAO.GetAllAdjuster()
-	
+
 	// ----------------------------------------------------------------------------
 	// Marshal the model into a JSON object
 	// ----------------------------------------------------------------------------
-	res,_ := json.Marshal(requestResult)
+	res, _ := json.Marshal(requestResult)
 
 	w.WriteHeader(http.StatusOK)
 	if _, err := w.Write(res); err != nil {
-        log.Printf("Failed to write response: %v", err)
-    }
+		log.Printf("Failed to write response: %v", err)
+	}
 }
 
 // ----------------------------------------------------------------------------
@@ -101,7 +99,7 @@ func UpdateAdjuster(w http.ResponseWriter, r *http.Request) {
 	// Initialize an empty Adjuster model
 	// ----------------------------------------------------------------------------
 	var data = model.Adjuster{}
-	
+
 	// ----------------------------------------------------------------------------
 	// Parse the body into a Adjuster model structure
 	// ----------------------------------------------------------------------------
@@ -119,8 +117,8 @@ func UpdateAdjuster(w http.ResponseWriter, r *http.Request) {
 	res, _ := json.Marshal(requestResult)
 	w.WriteHeader(http.StatusOK)
 	if _, err := w.Write(res); err != nil {
-        log.Printf("Failed to write response: %v", err)
-    }
+		log.Printf("Failed to write response: %v", err)
+	}
 }
 
 // ----------------------------------------------------------------------------
@@ -140,25 +138,24 @@ func DeleteAdjuster(w http.ResponseWriter, r *http.Request) {
 	// ----------------------------------------------------------------------------
 	// Delegate to the Adjuster data access object
 	// delete the one with the matching identifier
-	// ----------------------------------------------------------------------------	
+	// ----------------------------------------------------------------------------
 	requestResult := AdjusterDAO.DeleteAdjuster(data.Id)
 
 	// ----------------------------------------------------------------------------
 	// Marshal the model into a JSON object
 	// ----------------------------------------------------------------------------
 	res, _ := json.Marshal(requestResult)
-	
+
 	w.WriteHeader(http.StatusOK)
 	if _, err := w.Write(res); err != nil {
-        log.Printf("Failed to write response: %v", err)
-    }
+		log.Printf("Failed to write response: %v", err)
+	}
 }
 
-
-	// ----------------------------------------------------------------------------
-	// adds one or more claimsIds as a Claims to a Adjuster
-	// ----------------------------------------------------------------------------
-func AddClaimsToAdjuster(w http.ResponseWriter, r *http.Request)  {
+// ----------------------------------------------------------------------------
+// adds one or more claimsIds as a Claims to a Adjuster
+// ----------------------------------------------------------------------------
+func AddClaimsToAdjuster(w http.ResponseWriter, r *http.Request) {
 
 	// ----------------------------------------------------------------------------
 	// Initialize an empty AddToRequest model
@@ -181,15 +178,15 @@ func AddClaimsToAdjuster(w http.ResponseWriter, r *http.Request)  {
 	res, _ := json.Marshal(requestResult)
 	w.WriteHeader(http.StatusOK)
 	if _, err := w.Write(res); err != nil {
-        log.Printf("Failed to write response: %v", err)
-    }
+		log.Printf("Failed to write response: %v", err)
+	}
 }
 
-	// ----------------------------------------------------------------------------
-	// removes one or more claimsIds as a Claims from a Adjuster
-	// delegates via URI to an ORM handler
-	// ----------------------------------------------------------------------------
-func RemoveClaimsFromAdjuster(w http.ResponseWriter, r *http.Request)  {
+// ----------------------------------------------------------------------------
+// removes one or more claimsIds as a Claims from a Adjuster
+// delegates via URI to an ORM handler
+// ----------------------------------------------------------------------------
+func RemoveClaimsFromAdjuster(w http.ResponseWriter, r *http.Request) {
 
 	// ----------------------------------------------------------------------------
 	// Initialize an empty RemoveFromRequest model
@@ -212,14 +209,14 @@ func RemoveClaimsFromAdjuster(w http.ResponseWriter, r *http.Request)  {
 	res, _ := json.Marshal(requestResult)
 	w.WriteHeader(http.StatusOK)
 	if _, err := w.Write(res); err != nil {
-        log.Printf("Failed to write response: %v", err)
-    }
+		log.Printf("Failed to write response: %v", err)
+	}
 }
-		
-	// ----------------------------------------------------------------------------
-	// adds one or more serviceProvidersIds as a ServiceProviders to a Adjuster
-	// ----------------------------------------------------------------------------
-func AddServiceProvidersToAdjuster(w http.ResponseWriter, r *http.Request)  {
+
+// ----------------------------------------------------------------------------
+// adds one or more serviceProvidersIds as a ServiceProviders to a Adjuster
+// ----------------------------------------------------------------------------
+func AddServiceProvidersToAdjuster(w http.ResponseWriter, r *http.Request) {
 
 	// ----------------------------------------------------------------------------
 	// Initialize an empty AddToRequest model
@@ -242,15 +239,15 @@ func AddServiceProvidersToAdjuster(w http.ResponseWriter, r *http.Request)  {
 	res, _ := json.Marshal(requestResult)
 	w.WriteHeader(http.StatusOK)
 	if _, err := w.Write(res); err != nil {
-        log.Printf("Failed to write response: %v", err)
-    }
+		log.Printf("Failed to write response: %v", err)
+	}
 }
 
-	// ----------------------------------------------------------------------------
-	// removes one or more serviceProvidersIds as a ServiceProviders from a Adjuster
-	// delegates via URI to an ORM handler
-	// ----------------------------------------------------------------------------
-func RemoveServiceProvidersFromAdjuster(w http.ResponseWriter, r *http.Request)  {
+// ----------------------------------------------------------------------------
+// removes one or more serviceProvidersIds as a ServiceProviders from a Adjuster
+// delegates via URI to an ORM handler
+// ----------------------------------------------------------------------------
+func RemoveServiceProvidersFromAdjuster(w http.ResponseWriter, r *http.Request) {
 
 	// ----------------------------------------------------------------------------
 	// Initialize an empty RemoveFromRequest model
@@ -273,7 +270,6 @@ func RemoveServiceProvidersFromAdjuster(w http.ResponseWriter, r *http.Request) 
 	res, _ := json.Marshal(requestResult)
 	w.WriteHeader(http.StatusOK)
 	if _, err := w.Write(res); err != nil {
-        log.Printf("Failed to write response: %v", err)
-    }
+		log.Printf("Failed to write response: %v", err)
+	}
 }
-		

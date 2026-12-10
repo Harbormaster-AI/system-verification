@@ -1,23 +1,21 @@
-
 package dao
 
 import (
-    "insuranceongolang/internal/model"
-    "insuranceongolang/internal/utils"
-    "fmt"
-    "strings"
-    "github.com/google/uuid"
+	"fmt"
+	"github.com/google/uuid"
+	"insuranceongolang/internal/model"
+	"insuranceongolang/internal/utils"
+	"strings"
 )
 
-
 func init() {
-	fmt.Println( strings.ToTitle( "Initializing ReinsuranceAgreementDAO..." ) )
+	fmt.Println(strings.ToTitle("Initializing ReinsuranceAgreementDAO..."))
 }
 
-//----------------------------------------------------------------------------
+// ----------------------------------------------------------------------------
 // CreateReinsuranceAgreement - creates a new db entry
-//----------------------------------------------------------------------------
-func CreateReinsuranceAgreement(obj model.ReinsuranceAgreement)(utils.RequestResult){
+// ----------------------------------------------------------------------------
+func CreateReinsuranceAgreement(obj model.ReinsuranceAgreement) utils.RequestResult {
 	//----------------------------------------------------------------------------
 	// variable initialization
 	//----------------------------------------------------------------------------
@@ -30,26 +28,25 @@ func CreateReinsuranceAgreement(obj model.ReinsuranceAgreement)(utils.RequestRes
 	result := utils.GetDB().Create(&obj).Error
 
 	if result == nil {
-	    createMsg = fmt.Sprintf( "Created a ReinsuranceAgreement with ID=%v", obj.ID )
-	    success = true
+		createMsg = fmt.Sprintf("Created a ReinsuranceAgreement with ID=%v", obj.ID)
+		success = true
 	} else {
-		createMsg = fmt.Sprintf( "Failed trying to create a ReinsuranceAgreement. Result: %s", result )
+		createMsg = fmt.Sprintf("Failed trying to create a ReinsuranceAgreement. Result: %s", result)
 		success = false
 	}
 
-    return utils.RequestResult{
-        Success:    success,
-        Msg:        createMsg,
-        Call:       "CreateReinsuranceAgreement",
-        Data:       obj,
-    }
+	return utils.RequestResult{
+		Success: success,
+		Msg:     createMsg,
+		Call:    "CreateReinsuranceAgreement",
+		Data:    obj,
+	}
 }
 
-
-//----------------------------------------------------------------------------
+// ----------------------------------------------------------------------------
 // GetReinsuranceAgreement - returns the matching the provided identifier
-//----------------------------------------------------------------------------
-func GetReinsuranceAgreement(id uuid.UUID)(utils.RequestResult){
+// ----------------------------------------------------------------------------
+func GetReinsuranceAgreement(id uuid.UUID) utils.RequestResult {
 	//----------------------------------------------------------------------------
 	// variable initialization
 	//----------------------------------------------------------------------------
@@ -67,26 +64,26 @@ func GetReinsuranceAgreement(id uuid.UUID)(utils.RequestResult){
 	result := utils.GetDB().First(&obj, id).Error // find first using identifier
 
 	if result == nil {
-	    getMsg = fmt.Sprintf( "Retrieved a ReinsuranceAgreement using ID=%v", id )
-	    success = true
+		getMsg = fmt.Sprintf("Retrieved a ReinsuranceAgreement using ID=%v", id)
+		success = true
 	} else {
-		getMsg = fmt.Sprintf( "Failed trying to retrieve a ReinsuranceAgreement using ID=%v", id )
+		getMsg = fmt.Sprintf("Failed trying to retrieve a ReinsuranceAgreement using ID=%v", id)
 		success = false
 	}
 
-    return utils.RequestResult{
-        Success:    success,
-        Msg:        getMsg,
-        Call:       "GetReinsuranceAgreement",
-        Data:       obj,
-    }
+	return utils.RequestResult{
+		Success: success,
+		Msg:     getMsg,
+		Call:    "GetReinsuranceAgreement",
+		Data:    obj,
+	}
 
 }
 
-//----------------------------------------------------------------------------
+// ----------------------------------------------------------------------------
 // GetAllReinsuranceAgreement - returns all
-//----------------------------------------------------------------------------
-func GetAllReinsuranceAgreement()(requestResult utils.RequestResult){
+// ----------------------------------------------------------------------------
+func GetAllReinsuranceAgreement() (requestResult utils.RequestResult) {
 	//----------------------------------------------------------------------------
 	// variable initialization
 	//----------------------------------------------------------------------------
@@ -100,26 +97,26 @@ func GetAllReinsuranceAgreement()(requestResult utils.RequestResult){
 	result := utils.GetDB().Find(&objs).Error // find all
 
 	if result == nil {
-	    getAllMsg = "Retrieved all ReinsuranceAgreement"
-	    success = true
+		getAllMsg = "Retrieved all ReinsuranceAgreement"
+		success = true
 	} else {
-		getAllMsg = fmt.Sprintf( "Failed trying to retrieve all ReinsuranceAgreement. Result: %s", result )
+		getAllMsg = fmt.Sprintf("Failed trying to retrieve all ReinsuranceAgreement. Result: %s", result)
 		success = false
 	}
 
-    return utils.RequestResult{
-        Success:    success,
-        Msg:        getAllMsg,
-        Call:       "GetAllReinsuranceAgreement",
-        Data:       objs,
-    }
+	return utils.RequestResult{
+		Success: success,
+		Msg:     getAllMsg,
+		Call:    "GetAllReinsuranceAgreement",
+		Data:    objs,
+	}
 
 }
 
-//----------------------------------------------------------------------------
+// ----------------------------------------------------------------------------
 // UpdateReinsuranceAgreement - updates matching the provided identifier
-//----------------------------------------------------------------------------
-func UpdateReinsuranceAgreement(obj model.ReinsuranceAgreement)(requestResult utils.RequestResult){
+// ----------------------------------------------------------------------------
+func UpdateReinsuranceAgreement(obj model.ReinsuranceAgreement) (requestResult utils.RequestResult) {
 	//----------------------------------------------------------------------------
 	// variable initialization
 	//----------------------------------------------------------------------------
@@ -132,26 +129,26 @@ func UpdateReinsuranceAgreement(obj model.ReinsuranceAgreement)(requestResult ut
 	result := utils.GetDB().Save(&obj).Error
 
 	if result == nil {
-	    updateMsg = fmt.Sprintf( "Updated a ReinsuranceAgreement using ID=%v", obj.ID )
-	    success = true
+		updateMsg = fmt.Sprintf("Updated a ReinsuranceAgreement using ID=%v", obj.ID)
+		success = true
 	} else {
-		updateMsg = fmt.Sprintf( "Failed trying to update a ReinsuranceAgreement using ID=%v", obj.ID )
+		updateMsg = fmt.Sprintf("Failed trying to update a ReinsuranceAgreement using ID=%v", obj.ID)
 		success = false
 	}
 
 	return utils.RequestResult{
-        Success:    success,
-        Msg:        updateMsg,
-        Call:       "UpdateReinsuranceAgreement",
-        Data:       obj,
-    }
+		Success: success,
+		Msg:     updateMsg,
+		Call:    "UpdateReinsuranceAgreement",
+		Data:    obj,
+	}
 
 }
 
-//----------------------------------------------------------------------------
+// ----------------------------------------------------------------------------
 // DeleteReinsuranceAgreement - deletes matching the provided identifier
-//----------------------------------------------------------------------------
-func DeleteReinsuranceAgreement(id uuid.UUID)(requestResult utils.RequestResult){
+// ----------------------------------------------------------------------------
+func DeleteReinsuranceAgreement(id uuid.UUID) (requestResult utils.RequestResult) {
 	//----------------------------------------------------------------------------
 	// variable initialization
 	//----------------------------------------------------------------------------
@@ -168,7 +165,7 @@ func DeleteReinsuranceAgreement(id uuid.UUID)(requestResult utils.RequestResult)
 		// Need to cast the interface to a model.ReinsuranceAgreement so the ORM can figure
 		// out which table to deal with
 		//----------------------------------------------------------------------------
-		obj,_ := requestResult.Data.(model.ReinsuranceAgreement)
+		obj, _ := requestResult.Data.(model.ReinsuranceAgreement)
 
 		//----------------------------------------------------------------------------
 		// Make call to the ORM to delete
@@ -176,30 +173,29 @@ func DeleteReinsuranceAgreement(id uuid.UUID)(requestResult utils.RequestResult)
 		result := utils.GetDB().Delete(&obj).Error // pass pointer of data to Delete
 
 		if result == nil {
-		    deleteMsg = fmt.Sprintf( "Deleted a ReinsuranceAgreement using ID=%v", id )
-		    success = true
+			deleteMsg = fmt.Sprintf("Deleted a ReinsuranceAgreement using ID=%v", id)
+			success = true
 		} else {
-			deleteMsg = fmt.Sprintf( "Failed trying to delete a ReinsuranceAgreement using ID=%v", id )
+			deleteMsg = fmt.Sprintf("Failed trying to delete a ReinsuranceAgreement using ID=%v", id)
 			success = false
 		}
 
-        requestResult = utils.RequestResult{
-            Success:    success,
-            Msg:        deleteMsg,
-            Call:       "DeleteReinsuranceAgreement",
-            Data:       requestResult.Data,
-        }
+		requestResult = utils.RequestResult{
+			Success: success,
+			Msg:     deleteMsg,
+			Call:    "DeleteReinsuranceAgreement",
+			Data:    requestResult.Data,
+		}
 
 	}
 
 	return requestResult
 }
 
-
-//----------------------------------------------------------------------------
+// ----------------------------------------------------------------------------
 // assigns a Insurer on a ReinsuranceAgreement
-//----------------------------------------------------------------------------
-func AssignInsurerToReinsuranceAgreement( reinsuranceAgreementId uuid.UUID, insurerId uuid.UUID )(utils.RequestResult){
+// ----------------------------------------------------------------------------
+func AssignInsurerToReinsuranceAgreement(reinsuranceAgreementId uuid.UUID, insurerId uuid.UUID) utils.RequestResult {
 
 	//----------------------------------------------------------------------------
 	// Obtain the ReinsuranceAgreement with the matching identifier
@@ -211,7 +207,7 @@ func AssignInsurerToReinsuranceAgreement( reinsuranceAgreementId uuid.UUID, insu
 		// Need to cast the interface to a model.ReinsuranceAgreement so the ORM can figure
 		// out which table to deal with
 		//----------------------------------------------------------------------------
-		parentObj,_ := parentRequestResult.Data. (model.ReinsuranceAgreement)
+		parentObj, _ := parentRequestResult.Data.(model.ReinsuranceAgreement)
 
 		//----------------------------------------------------------------------------
 		// Pass the reference to the ORM to get
@@ -235,24 +231,24 @@ func AssignInsurerToReinsuranceAgreement( reinsuranceAgreementId uuid.UUID, insu
 			//----------------------------------------------------------------------------
 			return UpdateReinsuranceAgreement(parentObj)
 		} else {
-			msg := fmt.Sprintf( "Failed trying to read %s using ID=%v", "Insurer", insurerId )
+			msg := fmt.Sprintf("Failed trying to read %s using ID=%v", "Insurer", insurerId)
 
-            return utils.RequestResult{
-                        Success:    false,
-                        Msg:        msg,
-                        Call:       "assignInsurer",
-                        Data:       childObj,
-            }
+			return utils.RequestResult{
+				Success: false,
+				Msg:     msg,
+				Call:    "assignInsurer",
+				Data:    childObj,
+			}
 		}
 	} else {
 		return parentRequestResult
 	}
 }
 
-//----------------------------------------------------------------------------
+// ----------------------------------------------------------------------------
 // unassigns a Insurer on a ReinsuranceAgreement
-//----------------------------------------------------------------------------
-func UnassignInsurerFromReinsuranceAgreement(reinsuranceAgreementId uuid.UUID)(utils.RequestResult) {
+// ----------------------------------------------------------------------------
+func UnassignInsurerFromReinsuranceAgreement(reinsuranceAgreementId uuid.UUID) utils.RequestResult {
 
 	//----------------------------------------------------------------------------
 	// Obtain the ReinsuranceAgreement with the matching identifier
@@ -264,17 +260,17 @@ func UnassignInsurerFromReinsuranceAgreement(reinsuranceAgreementId uuid.UUID)(u
 		// Need to cast the interface to a model.ReinsuranceAgreement so the ORM can figure
 		// out which table to deal with
 		//----------------------------------------------------------------------------
-		parentObj,_ := parentRequestResult.Data. (model.ReinsuranceAgreement)
+		parentObj, _ := parentRequestResult.Data.(model.ReinsuranceAgreement)
 
 		//----------------------------------------------------------------------------
 		// assign an empty Insurer to the Insurer
 		//----------------------------------------------------------------------------
-		parentObj.Insurer = nil;
+		parentObj.Insurer = nil
 
 		//----------------------------------------------------------------------------
 		// assign  nil to the Insurer
 		//----------------------------------------------------------------------------
-		parentObj.InsurerId = nil;
+		parentObj.InsurerId = nil
 
 		//----------------------------------------------------------------------------
 		// save the ReinsuranceAgreement
@@ -287,11 +283,10 @@ func UnassignInsurerFromReinsuranceAgreement(reinsuranceAgreementId uuid.UUID)(u
 
 }
 
-
-//----------------------------------------------------------------------------
+// ----------------------------------------------------------------------------
 // adds one or more policiesIds as a Policies to a ReinsuranceAgreement
-//----------------------------------------------------------------------------
-func AddPoliciesToReinsuranceAgreement ( reinsuranceAgreementId uuid.UUID, policiesIds []uuid.UUID )(utils.RequestResult) {
+// ----------------------------------------------------------------------------
+func AddPoliciesToReinsuranceAgreement(reinsuranceAgreementId uuid.UUID, policiesIds []uuid.UUID) utils.RequestResult {
 
 	//----------------------------------------------------------------------------
 	// Obtain the ReinsuranceAgreement with the matching identifier
@@ -303,9 +298,9 @@ func AddPoliciesToReinsuranceAgreement ( reinsuranceAgreementId uuid.UUID, polic
 		// Need to cast the interface to a model.ReinsuranceAgreement so the ORM can figure
 		// out which table to deal with
 		//----------------------------------------------------------------------------
-		parentObj,_ := parentRequestResult.Data. (model.ReinsuranceAgreement)
+		parentObj, _ := parentRequestResult.Data.(model.ReinsuranceAgreement)
 
-		for _, policiesId:= range policiesIds {
+		for _, policiesId := range policiesIds {
 			//----------------------------------------------------------------------------
 			// Pass the reference to the ORM to get
 			//----------------------------------------------------------------------------
@@ -315,29 +310,29 @@ func AddPoliciesToReinsuranceAgreement ( reinsuranceAgreementId uuid.UUID, polic
 			// Retrieve the 1st occurrence from the ORM of a Policy
 			// with a matching policiesId
 			//----------------------------------------------------------------------------
-			childRequestResult := utils.GetDB().First(&childObj , policiesId).Error // find first using identifier
+			childRequestResult := utils.GetDB().First(&childObj, policiesId).Error // find first using identifier
 
 			if childRequestResult == nil {
 				//----------------------------------------------------------------------------
 				// append to the Policies using the gorm mechanism
 				//----------------------------------------------------------------------------
-                if err := utils.GetDB().Model(&parentObj).Association("Policies").Append(&childObj); err != nil {
-                    return utils.RequestResult {
-                        Success: false,
-                        Msg:     err.Error(),
-                        Call:    "addPoliciesToReinsuranceAgreement",
-                        Data:    nil,
-                    }
-                }
+				if err := utils.GetDB().Model(&parentObj).Association("Policies").Append(&childObj); err != nil {
+					return utils.RequestResult{
+						Success: false,
+						Msg:     err.Error(),
+						Call:    "addPoliciesToReinsuranceAgreement",
+						Data:    nil,
+					}
+				}
 			} else {
-				msg := fmt.Sprintf( "Failed trying to read %s using ID=%v", "Policies", policiesId )
+				msg := fmt.Sprintf("Failed trying to read %s using ID=%v", "Policies", policiesId)
 
-                return utils.RequestResult{
-                    Success:    false,
-                    Msg:        msg,
-                    Call:       "addPoliciesToReinsuranceAgreement",
-                    Data:       childObj,
-                }
+				return utils.RequestResult{
+					Success: false,
+					Msg:     msg,
+					Call:    "addPoliciesToReinsuranceAgreement",
+					Data:    childObj,
+				}
 			}
 		}
 
@@ -351,10 +346,10 @@ func AddPoliciesToReinsuranceAgreement ( reinsuranceAgreementId uuid.UUID, polic
 	}
 }
 
-//----------------------------------------------------------------------------
+// ----------------------------------------------------------------------------
 // removes one or more policiesIds as a Policies from a ReinsuranceAgreement
-//----------------------------------------------------------------------------
-func RemovePoliciesFromReinsuranceAgreement( reinsuranceAgreementId uuid.UUID, policiesIds []uuid.UUID )(utils.RequestResult) {
+// ----------------------------------------------------------------------------
+func RemovePoliciesFromReinsuranceAgreement(reinsuranceAgreementId uuid.UUID, policiesIds []uuid.UUID) utils.RequestResult {
 	//----------------------------------------------------------------------------
 	// Obtain the ReinsuranceAgreement with the matching identifier
 	//----------------------------------------------------------------------------
@@ -365,9 +360,9 @@ func RemovePoliciesFromReinsuranceAgreement( reinsuranceAgreementId uuid.UUID, p
 		// Need to cast the interface to a model.ReinsuranceAgreement so the ORM can figure
 		// out which table to deal with
 		//----------------------------------------------------------------------------
-		parentObj,_ := parentRequestResult.Data. (model.ReinsuranceAgreement)
+		parentObj, _ := parentRequestResult.Data.(model.ReinsuranceAgreement)
 
-		for _, policiesId:= range policiesIds {
+		for _, policiesId := range policiesIds {
 			//----------------------------------------------------------------------------
 			// Pass the reference to the ORM to get
 			//----------------------------------------------------------------------------
@@ -377,29 +372,29 @@ func RemovePoliciesFromReinsuranceAgreement( reinsuranceAgreementId uuid.UUID, p
 			// Retrieve the 1st occurrence from the ORM of a Policy
 			// with a matching policiesId
 			//----------------------------------------------------------------------------
-			childRequestResult := utils.GetDB().First(&childObj , policiesId).Error // find first using identifier
+			childRequestResult := utils.GetDB().First(&childObj, policiesId).Error // find first using identifier
 
 			if childRequestResult == nil {
 				//----------------------------------------------------------------------------
 				// remove PolicyObj from the Policies array, but wont delete it from db
 				//----------------------------------------------------------------------------
 				if err := utils.GetDB().Model(&parentObj).Association("Policies").Delete(&childObj); err != nil {
-                    return utils.RequestResult {
-                        Success: false,
-                        Msg:     err.Error(),
-                        Call:    "removePoliciesFromReinsuranceAgreement",
-                        Data:    nil,
-                    }
-                }
+					return utils.RequestResult{
+						Success: false,
+						Msg:     err.Error(),
+						Call:    "removePoliciesFromReinsuranceAgreement",
+						Data:    nil,
+					}
+				}
 			} else {
-				msg := fmt.Sprintf( "Failed trying to read %s using ID=%v", "Policies", policiesId )
+				msg := fmt.Sprintf("Failed trying to read %s using ID=%v", "Policies", policiesId)
 
-                return utils.RequestResult{
-                    Success:    false,
-                    Msg:        msg,
-                    Call:       "removePoliciesFromReinsuranceAgreement",
-                    Data:       childObj,
-                }
+				return utils.RequestResult{
+					Success: false,
+					Msg:     msg,
+					Call:    "removePoliciesFromReinsuranceAgreement",
+					Data:    childObj,
+				}
 			}
 		}
 
@@ -412,4 +407,3 @@ func RemovePoliciesFromReinsuranceAgreement( reinsuranceAgreementId uuid.UUID, p
 		return parentRequestResult
 	}
 }
-

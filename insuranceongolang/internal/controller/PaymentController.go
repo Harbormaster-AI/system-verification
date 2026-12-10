@@ -1,13 +1,12 @@
-
 package controller
 
 import (
-    PaymentDAO "insuranceongolang/internal/dao"
-    "insuranceongolang/internal/model"
-    "insuranceongolang/internal/utils"
-    "net/http"
-    "encoding/json"
-    "log"
+	"encoding/json"
+	PaymentDAO "insuranceongolang/internal/dao"
+	"insuranceongolang/internal/model"
+	"insuranceongolang/internal/utils"
+	"log"
+	"net/http"
 )
 
 // ----------------------------------------------------------------------------
@@ -18,7 +17,7 @@ func CreatePayment(w http.ResponseWriter, r *http.Request) {
 	// Initialize an empty Payment model
 	// ----------------------------------------------------------------------------
 	data := model.Payment{}
-	
+
 	// ----------------------------------------------------------------------------
 	// Parse the body into a Payment model structure
 	// ----------------------------------------------------------------------------
@@ -27,17 +26,17 @@ func CreatePayment(w http.ResponseWriter, r *http.Request) {
 	// ----------------------------------------------------------------------------
 	// Delegate to the Payment data access object to create
 	// ----------------------------------------------------------------------------
-	requestResult := PaymentDAO.CreatePayment( data )
-	
+	requestResult := PaymentDAO.CreatePayment(data)
+
 	// ----------------------------------------------------------------------------
 	// Marshal the model into a JSON object
 	// ----------------------------------------------------------------------------
-	res,_ := json.Marshal(requestResult)
+	res, _ := json.Marshal(requestResult)
 
 	w.WriteHeader(http.StatusOK)
 	if _, err := w.Write(res); err != nil {
-        log.Printf("Failed to write response: %v", err)
-    }
+		log.Printf("Failed to write response: %v", err)
+	}
 }
 
 // ----------------------------------------------------------------------------
@@ -60,18 +59,17 @@ func GetPayment(w http.ResponseWriter, r *http.Request) {
 	// find the one with the matching identifier
 	// ----------------------------------------------------------------------------
 	requestResult := PaymentDAO.GetPayment(data.Id)
-	
+
 	// ----------------------------------------------------------------------------
 	// Marshal the model into a JSON object
 	// ----------------------------------------------------------------------------
-	res,_ := json.Marshal(requestResult)
+	res, _ := json.Marshal(requestResult)
 
 	w.WriteHeader(http.StatusOK)
 	if _, err := w.Write(res); err != nil {
-        log.Printf("Failed to write response: %v", err)
-    }
+		log.Printf("Failed to write response: %v", err)
+	}
 }
-
 
 // ----------------------------------------------------------------------------
 // GetAll controller, delegates to PaymentDAO for database read of all Payments
@@ -81,16 +79,16 @@ func GetAllPayment(w http.ResponseWriter, r *http.Request) {
 	// Delegate to the Payment data access object to get all
 	// ----------------------------------------------------------------------------
 	requestResult := PaymentDAO.GetAllPayment()
-	
+
 	// ----------------------------------------------------------------------------
 	// Marshal the model into a JSON object
 	// ----------------------------------------------------------------------------
-	res,_ := json.Marshal(requestResult)
+	res, _ := json.Marshal(requestResult)
 
 	w.WriteHeader(http.StatusOK)
 	if _, err := w.Write(res); err != nil {
-        log.Printf("Failed to write response: %v", err)
-    }
+		log.Printf("Failed to write response: %v", err)
+	}
 }
 
 // ----------------------------------------------------------------------------
@@ -101,7 +99,7 @@ func UpdatePayment(w http.ResponseWriter, r *http.Request) {
 	// Initialize an empty Payment model
 	// ----------------------------------------------------------------------------
 	var data = model.Payment{}
-	
+
 	// ----------------------------------------------------------------------------
 	// Parse the body into a Payment model structure
 	// ----------------------------------------------------------------------------
@@ -119,8 +117,8 @@ func UpdatePayment(w http.ResponseWriter, r *http.Request) {
 	res, _ := json.Marshal(requestResult)
 	w.WriteHeader(http.StatusOK)
 	if _, err := w.Write(res); err != nil {
-        log.Printf("Failed to write response: %v", err)
-    }
+		log.Printf("Failed to write response: %v", err)
+	}
 }
 
 // ----------------------------------------------------------------------------
@@ -140,24 +138,24 @@ func DeletePayment(w http.ResponseWriter, r *http.Request) {
 	// ----------------------------------------------------------------------------
 	// Delegate to the Payment data access object
 	// delete the one with the matching identifier
-	// ----------------------------------------------------------------------------	
+	// ----------------------------------------------------------------------------
 	requestResult := PaymentDAO.DeletePayment(data.Id)
 
 	// ----------------------------------------------------------------------------
 	// Marshal the model into a JSON object
 	// ----------------------------------------------------------------------------
 	res, _ := json.Marshal(requestResult)
-	
+
 	w.WriteHeader(http.StatusOK)
 	if _, err := w.Write(res); err != nil {
-        log.Printf("Failed to write response: %v", err)
-    }
+		log.Printf("Failed to write response: %v", err)
+	}
 }
 
-	// ----------------------------------------------------------------------------
-	// assigns a Invoice on a Payment
-	// delegates to an ORM handler
-	// ----------------------------------------------------------------------------
+// ----------------------------------------------------------------------------
+// assigns a Invoice on a Payment
+// delegates to an ORM handler
+// ----------------------------------------------------------------------------
 func AssignInvoiceToPayment(w http.ResponseWriter, r *http.Request) {
 
 	// ----------------------------------------------------------------------------
@@ -181,15 +179,15 @@ func AssignInvoiceToPayment(w http.ResponseWriter, r *http.Request) {
 	res, _ := json.Marshal(requestResult)
 	w.WriteHeader(http.StatusOK)
 	if _, err := w.Write(res); err != nil {
-        log.Printf("Failed to write response: %v", err)
-    }
+		log.Printf("Failed to write response: %v", err)
+	}
 }
 
-	// ----------------------------------------------------------------------------
-	// unassigns a Invoice on a Payment
-	// delegates to the ORM handler
-	// ----------------------------------------------------------------------------
-func UnassignInvoiceFromPayment( w http.ResponseWriter, r *http.Request ) {
+// ----------------------------------------------------------------------------
+// unassigns a Invoice on a Payment
+// delegates to the ORM handler
+// ----------------------------------------------------------------------------
+func UnassignInvoiceFromPayment(w http.ResponseWriter, r *http.Request) {
 
 	// ----------------------------------------------------------------------------
 	// Initialize an empty UnassignRequest model
@@ -212,14 +210,14 @@ func UnassignInvoiceFromPayment( w http.ResponseWriter, r *http.Request ) {
 	res, _ := json.Marshal(requestResult)
 	w.WriteHeader(http.StatusOK)
 	if _, err := w.Write(res); err != nil {
-        log.Printf("Failed to write response: %v", err)
-    }
+		log.Printf("Failed to write response: %v", err)
+	}
 }
 
-	// ----------------------------------------------------------------------------
-	// assigns a BillingAccount on a Payment
-	// delegates to an ORM handler
-	// ----------------------------------------------------------------------------
+// ----------------------------------------------------------------------------
+// assigns a BillingAccount on a Payment
+// delegates to an ORM handler
+// ----------------------------------------------------------------------------
 func AssignBillingAccountToPayment(w http.ResponseWriter, r *http.Request) {
 
 	// ----------------------------------------------------------------------------
@@ -243,15 +241,15 @@ func AssignBillingAccountToPayment(w http.ResponseWriter, r *http.Request) {
 	res, _ := json.Marshal(requestResult)
 	w.WriteHeader(http.StatusOK)
 	if _, err := w.Write(res); err != nil {
-        log.Printf("Failed to write response: %v", err)
-    }
+		log.Printf("Failed to write response: %v", err)
+	}
 }
 
-	// ----------------------------------------------------------------------------
-	// unassigns a BillingAccount on a Payment
-	// delegates to the ORM handler
-	// ----------------------------------------------------------------------------
-func UnassignBillingAccountFromPayment( w http.ResponseWriter, r *http.Request ) {
+// ----------------------------------------------------------------------------
+// unassigns a BillingAccount on a Payment
+// delegates to the ORM handler
+// ----------------------------------------------------------------------------
+func UnassignBillingAccountFromPayment(w http.ResponseWriter, r *http.Request) {
 
 	// ----------------------------------------------------------------------------
 	// Initialize an empty UnassignRequest model
@@ -274,14 +272,14 @@ func UnassignBillingAccountFromPayment( w http.ResponseWriter, r *http.Request )
 	res, _ := json.Marshal(requestResult)
 	w.WriteHeader(http.StatusOK)
 	if _, err := w.Write(res); err != nil {
-        log.Printf("Failed to write response: %v", err)
-    }
+		log.Printf("Failed to write response: %v", err)
+	}
 }
 
-	// ----------------------------------------------------------------------------
-	// assigns a Policy on a Payment
-	// delegates to an ORM handler
-	// ----------------------------------------------------------------------------
+// ----------------------------------------------------------------------------
+// assigns a Policy on a Payment
+// delegates to an ORM handler
+// ----------------------------------------------------------------------------
 func AssignPolicyToPayment(w http.ResponseWriter, r *http.Request) {
 
 	// ----------------------------------------------------------------------------
@@ -305,15 +303,15 @@ func AssignPolicyToPayment(w http.ResponseWriter, r *http.Request) {
 	res, _ := json.Marshal(requestResult)
 	w.WriteHeader(http.StatusOK)
 	if _, err := w.Write(res); err != nil {
-        log.Printf("Failed to write response: %v", err)
-    }
+		log.Printf("Failed to write response: %v", err)
+	}
 }
 
-	// ----------------------------------------------------------------------------
-	// unassigns a Policy on a Payment
-	// delegates to the ORM handler
-	// ----------------------------------------------------------------------------
-func UnassignPolicyFromPayment( w http.ResponseWriter, r *http.Request ) {
+// ----------------------------------------------------------------------------
+// unassigns a Policy on a Payment
+// delegates to the ORM handler
+// ----------------------------------------------------------------------------
+func UnassignPolicyFromPayment(w http.ResponseWriter, r *http.Request) {
 
 	// ----------------------------------------------------------------------------
 	// Initialize an empty UnassignRequest model
@@ -336,8 +334,6 @@ func UnassignPolicyFromPayment( w http.ResponseWriter, r *http.Request ) {
 	res, _ := json.Marshal(requestResult)
 	w.WriteHeader(http.StatusOK)
 	if _, err := w.Write(res); err != nil {
-        log.Printf("Failed to write response: %v", err)
-    }
+		log.Printf("Failed to write response: %v", err)
+	}
 }
-
-

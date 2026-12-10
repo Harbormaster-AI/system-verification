@@ -1,13 +1,12 @@
-
 package controller
 
 import (
-    IncidentDAO "insuranceongolang/internal/dao"
-    "insuranceongolang/internal/model"
-    "insuranceongolang/internal/utils"
-    "net/http"
-    "encoding/json"
-    "log"
+	"encoding/json"
+	IncidentDAO "insuranceongolang/internal/dao"
+	"insuranceongolang/internal/model"
+	"insuranceongolang/internal/utils"
+	"log"
+	"net/http"
 )
 
 // ----------------------------------------------------------------------------
@@ -18,7 +17,7 @@ func CreateIncident(w http.ResponseWriter, r *http.Request) {
 	// Initialize an empty Incident model
 	// ----------------------------------------------------------------------------
 	data := model.Incident{}
-	
+
 	// ----------------------------------------------------------------------------
 	// Parse the body into a Incident model structure
 	// ----------------------------------------------------------------------------
@@ -27,17 +26,17 @@ func CreateIncident(w http.ResponseWriter, r *http.Request) {
 	// ----------------------------------------------------------------------------
 	// Delegate to the Incident data access object to create
 	// ----------------------------------------------------------------------------
-	requestResult := IncidentDAO.CreateIncident( data )
-	
+	requestResult := IncidentDAO.CreateIncident(data)
+
 	// ----------------------------------------------------------------------------
 	// Marshal the model into a JSON object
 	// ----------------------------------------------------------------------------
-	res,_ := json.Marshal(requestResult)
+	res, _ := json.Marshal(requestResult)
 
 	w.WriteHeader(http.StatusOK)
 	if _, err := w.Write(res); err != nil {
-        log.Printf("Failed to write response: %v", err)
-    }
+		log.Printf("Failed to write response: %v", err)
+	}
 }
 
 // ----------------------------------------------------------------------------
@@ -60,18 +59,17 @@ func GetIncident(w http.ResponseWriter, r *http.Request) {
 	// find the one with the matching identifier
 	// ----------------------------------------------------------------------------
 	requestResult := IncidentDAO.GetIncident(data.Id)
-	
+
 	// ----------------------------------------------------------------------------
 	// Marshal the model into a JSON object
 	// ----------------------------------------------------------------------------
-	res,_ := json.Marshal(requestResult)
+	res, _ := json.Marshal(requestResult)
 
 	w.WriteHeader(http.StatusOK)
 	if _, err := w.Write(res); err != nil {
-        log.Printf("Failed to write response: %v", err)
-    }
+		log.Printf("Failed to write response: %v", err)
+	}
 }
-
 
 // ----------------------------------------------------------------------------
 // GetAll controller, delegates to IncidentDAO for database read of all Incidents
@@ -81,16 +79,16 @@ func GetAllIncident(w http.ResponseWriter, r *http.Request) {
 	// Delegate to the Incident data access object to get all
 	// ----------------------------------------------------------------------------
 	requestResult := IncidentDAO.GetAllIncident()
-	
+
 	// ----------------------------------------------------------------------------
 	// Marshal the model into a JSON object
 	// ----------------------------------------------------------------------------
-	res,_ := json.Marshal(requestResult)
+	res, _ := json.Marshal(requestResult)
 
 	w.WriteHeader(http.StatusOK)
 	if _, err := w.Write(res); err != nil {
-        log.Printf("Failed to write response: %v", err)
-    }
+		log.Printf("Failed to write response: %v", err)
+	}
 }
 
 // ----------------------------------------------------------------------------
@@ -101,7 +99,7 @@ func UpdateIncident(w http.ResponseWriter, r *http.Request) {
 	// Initialize an empty Incident model
 	// ----------------------------------------------------------------------------
 	var data = model.Incident{}
-	
+
 	// ----------------------------------------------------------------------------
 	// Parse the body into a Incident model structure
 	// ----------------------------------------------------------------------------
@@ -119,8 +117,8 @@ func UpdateIncident(w http.ResponseWriter, r *http.Request) {
 	res, _ := json.Marshal(requestResult)
 	w.WriteHeader(http.StatusOK)
 	if _, err := w.Write(res); err != nil {
-        log.Printf("Failed to write response: %v", err)
-    }
+		log.Printf("Failed to write response: %v", err)
+	}
 }
 
 // ----------------------------------------------------------------------------
@@ -140,24 +138,24 @@ func DeleteIncident(w http.ResponseWriter, r *http.Request) {
 	// ----------------------------------------------------------------------------
 	// Delegate to the Incident data access object
 	// delete the one with the matching identifier
-	// ----------------------------------------------------------------------------	
+	// ----------------------------------------------------------------------------
 	requestResult := IncidentDAO.DeleteIncident(data.Id)
 
 	// ----------------------------------------------------------------------------
 	// Marshal the model into a JSON object
 	// ----------------------------------------------------------------------------
 	res, _ := json.Marshal(requestResult)
-	
+
 	w.WriteHeader(http.StatusOK)
 	if _, err := w.Write(res); err != nil {
-        log.Printf("Failed to write response: %v", err)
-    }
+		log.Printf("Failed to write response: %v", err)
+	}
 }
 
-	// ----------------------------------------------------------------------------
-	// assigns a Claim on a Incident
-	// delegates to an ORM handler
-	// ----------------------------------------------------------------------------
+// ----------------------------------------------------------------------------
+// assigns a Claim on a Incident
+// delegates to an ORM handler
+// ----------------------------------------------------------------------------
 func AssignClaimToIncident(w http.ResponseWriter, r *http.Request) {
 
 	// ----------------------------------------------------------------------------
@@ -181,15 +179,15 @@ func AssignClaimToIncident(w http.ResponseWriter, r *http.Request) {
 	res, _ := json.Marshal(requestResult)
 	w.WriteHeader(http.StatusOK)
 	if _, err := w.Write(res); err != nil {
-        log.Printf("Failed to write response: %v", err)
-    }
+		log.Printf("Failed to write response: %v", err)
+	}
 }
 
-	// ----------------------------------------------------------------------------
-	// unassigns a Claim on a Incident
-	// delegates to the ORM handler
-	// ----------------------------------------------------------------------------
-func UnassignClaimFromIncident( w http.ResponseWriter, r *http.Request ) {
+// ----------------------------------------------------------------------------
+// unassigns a Claim on a Incident
+// delegates to the ORM handler
+// ----------------------------------------------------------------------------
+func UnassignClaimFromIncident(w http.ResponseWriter, r *http.Request) {
 
 	// ----------------------------------------------------------------------------
 	// Initialize an empty UnassignRequest model
@@ -212,15 +210,14 @@ func UnassignClaimFromIncident( w http.ResponseWriter, r *http.Request ) {
 	res, _ := json.Marshal(requestResult)
 	w.WriteHeader(http.StatusOK)
 	if _, err := w.Write(res); err != nil {
-        log.Printf("Failed to write response: %v", err)
-    }
+		log.Printf("Failed to write response: %v", err)
+	}
 }
 
-
-	// ----------------------------------------------------------------------------
-	// adds one or more insuredObjectsIds as a InsuredObjects to a Incident
-	// ----------------------------------------------------------------------------
-func AddInsuredObjectsToIncident(w http.ResponseWriter, r *http.Request)  {
+// ----------------------------------------------------------------------------
+// adds one or more insuredObjectsIds as a InsuredObjects to a Incident
+// ----------------------------------------------------------------------------
+func AddInsuredObjectsToIncident(w http.ResponseWriter, r *http.Request) {
 
 	// ----------------------------------------------------------------------------
 	// Initialize an empty AddToRequest model
@@ -243,15 +240,15 @@ func AddInsuredObjectsToIncident(w http.ResponseWriter, r *http.Request)  {
 	res, _ := json.Marshal(requestResult)
 	w.WriteHeader(http.StatusOK)
 	if _, err := w.Write(res); err != nil {
-        log.Printf("Failed to write response: %v", err)
-    }
+		log.Printf("Failed to write response: %v", err)
+	}
 }
 
-	// ----------------------------------------------------------------------------
-	// removes one or more insuredObjectsIds as a InsuredObjects from a Incident
-	// delegates via URI to an ORM handler
-	// ----------------------------------------------------------------------------
-func RemoveInsuredObjectsFromIncident(w http.ResponseWriter, r *http.Request)  {
+// ----------------------------------------------------------------------------
+// removes one or more insuredObjectsIds as a InsuredObjects from a Incident
+// delegates via URI to an ORM handler
+// ----------------------------------------------------------------------------
+func RemoveInsuredObjectsFromIncident(w http.ResponseWriter, r *http.Request) {
 
 	// ----------------------------------------------------------------------------
 	// Initialize an empty RemoveFromRequest model
@@ -274,7 +271,6 @@ func RemoveInsuredObjectsFromIncident(w http.ResponseWriter, r *http.Request)  {
 	res, _ := json.Marshal(requestResult)
 	w.WriteHeader(http.StatusOK)
 	if _, err := w.Write(res); err != nil {
-        log.Printf("Failed to write response: %v", err)
-    }
+		log.Printf("Failed to write response: %v", err)
+	}
 }
-		

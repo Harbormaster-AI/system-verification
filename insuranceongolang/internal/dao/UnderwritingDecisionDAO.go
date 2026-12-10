@@ -1,23 +1,21 @@
-
 package dao
 
 import (
-    "insuranceongolang/internal/model"
-    "insuranceongolang/internal/utils"
-    "fmt"
-    "strings"
-    "github.com/google/uuid"
+	"fmt"
+	"github.com/google/uuid"
+	"insuranceongolang/internal/model"
+	"insuranceongolang/internal/utils"
+	"strings"
 )
 
-
 func init() {
-	fmt.Println( strings.ToTitle( "Initializing UnderwritingDecisionDAO..." ) )
+	fmt.Println(strings.ToTitle("Initializing UnderwritingDecisionDAO..."))
 }
 
-//----------------------------------------------------------------------------
+// ----------------------------------------------------------------------------
 // CreateUnderwritingDecision - creates a new db entry
-//----------------------------------------------------------------------------
-func CreateUnderwritingDecision(obj model.UnderwritingDecision)(utils.RequestResult){
+// ----------------------------------------------------------------------------
+func CreateUnderwritingDecision(obj model.UnderwritingDecision) utils.RequestResult {
 	//----------------------------------------------------------------------------
 	// variable initialization
 	//----------------------------------------------------------------------------
@@ -30,26 +28,25 @@ func CreateUnderwritingDecision(obj model.UnderwritingDecision)(utils.RequestRes
 	result := utils.GetDB().Create(&obj).Error
 
 	if result == nil {
-	    createMsg = fmt.Sprintf( "Created a UnderwritingDecision with ID=%v", obj.ID )
-	    success = true
+		createMsg = fmt.Sprintf("Created a UnderwritingDecision with ID=%v", obj.ID)
+		success = true
 	} else {
-		createMsg = fmt.Sprintf( "Failed trying to create a UnderwritingDecision. Result: %s", result )
+		createMsg = fmt.Sprintf("Failed trying to create a UnderwritingDecision. Result: %s", result)
 		success = false
 	}
 
-    return utils.RequestResult{
-        Success:    success,
-        Msg:        createMsg,
-        Call:       "CreateUnderwritingDecision",
-        Data:       obj,
-    }
+	return utils.RequestResult{
+		Success: success,
+		Msg:     createMsg,
+		Call:    "CreateUnderwritingDecision",
+		Data:    obj,
+	}
 }
 
-
-//----------------------------------------------------------------------------
+// ----------------------------------------------------------------------------
 // GetUnderwritingDecision - returns the matching the provided identifier
-//----------------------------------------------------------------------------
-func GetUnderwritingDecision(id uuid.UUID)(utils.RequestResult){
+// ----------------------------------------------------------------------------
+func GetUnderwritingDecision(id uuid.UUID) utils.RequestResult {
 	//----------------------------------------------------------------------------
 	// variable initialization
 	//----------------------------------------------------------------------------
@@ -67,26 +64,26 @@ func GetUnderwritingDecision(id uuid.UUID)(utils.RequestResult){
 	result := utils.GetDB().First(&obj, id).Error // find first using identifier
 
 	if result == nil {
-	    getMsg = fmt.Sprintf( "Retrieved a UnderwritingDecision using ID=%v", id )
-	    success = true
+		getMsg = fmt.Sprintf("Retrieved a UnderwritingDecision using ID=%v", id)
+		success = true
 	} else {
-		getMsg = fmt.Sprintf( "Failed trying to retrieve a UnderwritingDecision using ID=%v", id )
+		getMsg = fmt.Sprintf("Failed trying to retrieve a UnderwritingDecision using ID=%v", id)
 		success = false
 	}
 
-    return utils.RequestResult{
-        Success:    success,
-        Msg:        getMsg,
-        Call:       "GetUnderwritingDecision",
-        Data:       obj,
-    }
+	return utils.RequestResult{
+		Success: success,
+		Msg:     getMsg,
+		Call:    "GetUnderwritingDecision",
+		Data:    obj,
+	}
 
 }
 
-//----------------------------------------------------------------------------
+// ----------------------------------------------------------------------------
 // GetAllUnderwritingDecision - returns all
-//----------------------------------------------------------------------------
-func GetAllUnderwritingDecision()(requestResult utils.RequestResult){
+// ----------------------------------------------------------------------------
+func GetAllUnderwritingDecision() (requestResult utils.RequestResult) {
 	//----------------------------------------------------------------------------
 	// variable initialization
 	//----------------------------------------------------------------------------
@@ -100,26 +97,26 @@ func GetAllUnderwritingDecision()(requestResult utils.RequestResult){
 	result := utils.GetDB().Find(&objs).Error // find all
 
 	if result == nil {
-	    getAllMsg = "Retrieved all UnderwritingDecision"
-	    success = true
+		getAllMsg = "Retrieved all UnderwritingDecision"
+		success = true
 	} else {
-		getAllMsg = fmt.Sprintf( "Failed trying to retrieve all UnderwritingDecision. Result: %s", result )
+		getAllMsg = fmt.Sprintf("Failed trying to retrieve all UnderwritingDecision. Result: %s", result)
 		success = false
 	}
 
-    return utils.RequestResult{
-        Success:    success,
-        Msg:        getAllMsg,
-        Call:       "GetAllUnderwritingDecision",
-        Data:       objs,
-    }
+	return utils.RequestResult{
+		Success: success,
+		Msg:     getAllMsg,
+		Call:    "GetAllUnderwritingDecision",
+		Data:    objs,
+	}
 
 }
 
-//----------------------------------------------------------------------------
+// ----------------------------------------------------------------------------
 // UpdateUnderwritingDecision - updates matching the provided identifier
-//----------------------------------------------------------------------------
-func UpdateUnderwritingDecision(obj model.UnderwritingDecision)(requestResult utils.RequestResult){
+// ----------------------------------------------------------------------------
+func UpdateUnderwritingDecision(obj model.UnderwritingDecision) (requestResult utils.RequestResult) {
 	//----------------------------------------------------------------------------
 	// variable initialization
 	//----------------------------------------------------------------------------
@@ -132,26 +129,26 @@ func UpdateUnderwritingDecision(obj model.UnderwritingDecision)(requestResult ut
 	result := utils.GetDB().Save(&obj).Error
 
 	if result == nil {
-	    updateMsg = fmt.Sprintf( "Updated a UnderwritingDecision using ID=%v", obj.ID )
-	    success = true
+		updateMsg = fmt.Sprintf("Updated a UnderwritingDecision using ID=%v", obj.ID)
+		success = true
 	} else {
-		updateMsg = fmt.Sprintf( "Failed trying to update a UnderwritingDecision using ID=%v", obj.ID )
+		updateMsg = fmt.Sprintf("Failed trying to update a UnderwritingDecision using ID=%v", obj.ID)
 		success = false
 	}
 
 	return utils.RequestResult{
-        Success:    success,
-        Msg:        updateMsg,
-        Call:       "UpdateUnderwritingDecision",
-        Data:       obj,
-    }
+		Success: success,
+		Msg:     updateMsg,
+		Call:    "UpdateUnderwritingDecision",
+		Data:    obj,
+	}
 
 }
 
-//----------------------------------------------------------------------------
+// ----------------------------------------------------------------------------
 // DeleteUnderwritingDecision - deletes matching the provided identifier
-//----------------------------------------------------------------------------
-func DeleteUnderwritingDecision(id uuid.UUID)(requestResult utils.RequestResult){
+// ----------------------------------------------------------------------------
+func DeleteUnderwritingDecision(id uuid.UUID) (requestResult utils.RequestResult) {
 	//----------------------------------------------------------------------------
 	// variable initialization
 	//----------------------------------------------------------------------------
@@ -168,7 +165,7 @@ func DeleteUnderwritingDecision(id uuid.UUID)(requestResult utils.RequestResult)
 		// Need to cast the interface to a model.UnderwritingDecision so the ORM can figure
 		// out which table to deal with
 		//----------------------------------------------------------------------------
-		obj,_ := requestResult.Data.(model.UnderwritingDecision)
+		obj, _ := requestResult.Data.(model.UnderwritingDecision)
 
 		//----------------------------------------------------------------------------
 		// Make call to the ORM to delete
@@ -176,30 +173,29 @@ func DeleteUnderwritingDecision(id uuid.UUID)(requestResult utils.RequestResult)
 		result := utils.GetDB().Delete(&obj).Error // pass pointer of data to Delete
 
 		if result == nil {
-		    deleteMsg = fmt.Sprintf( "Deleted a UnderwritingDecision using ID=%v", id )
-		    success = true
+			deleteMsg = fmt.Sprintf("Deleted a UnderwritingDecision using ID=%v", id)
+			success = true
 		} else {
-			deleteMsg = fmt.Sprintf( "Failed trying to delete a UnderwritingDecision using ID=%v", id )
+			deleteMsg = fmt.Sprintf("Failed trying to delete a UnderwritingDecision using ID=%v", id)
 			success = false
 		}
 
-        requestResult = utils.RequestResult{
-            Success:    success,
-            Msg:        deleteMsg,
-            Call:       "DeleteUnderwritingDecision",
-            Data:       requestResult.Data,
-        }
+		requestResult = utils.RequestResult{
+			Success: success,
+			Msg:     deleteMsg,
+			Call:    "DeleteUnderwritingDecision",
+			Data:    requestResult.Data,
+		}
 
 	}
 
 	return requestResult
 }
 
-
-//----------------------------------------------------------------------------
+// ----------------------------------------------------------------------------
 // assigns a Quote on a UnderwritingDecision
-//----------------------------------------------------------------------------
-func AssignQuoteToUnderwritingDecision( underwritingDecisionId uuid.UUID, quoteId uuid.UUID )(utils.RequestResult){
+// ----------------------------------------------------------------------------
+func AssignQuoteToUnderwritingDecision(underwritingDecisionId uuid.UUID, quoteId uuid.UUID) utils.RequestResult {
 
 	//----------------------------------------------------------------------------
 	// Obtain the UnderwritingDecision with the matching identifier
@@ -211,7 +207,7 @@ func AssignQuoteToUnderwritingDecision( underwritingDecisionId uuid.UUID, quoteI
 		// Need to cast the interface to a model.UnderwritingDecision so the ORM can figure
 		// out which table to deal with
 		//----------------------------------------------------------------------------
-		parentObj,_ := parentRequestResult.Data. (model.UnderwritingDecision)
+		parentObj, _ := parentRequestResult.Data.(model.UnderwritingDecision)
 
 		//----------------------------------------------------------------------------
 		// Pass the reference to the ORM to get
@@ -235,24 +231,24 @@ func AssignQuoteToUnderwritingDecision( underwritingDecisionId uuid.UUID, quoteI
 			//----------------------------------------------------------------------------
 			return UpdateUnderwritingDecision(parentObj)
 		} else {
-			msg := fmt.Sprintf( "Failed trying to read %s using ID=%v", "Quote", quoteId )
+			msg := fmt.Sprintf("Failed trying to read %s using ID=%v", "Quote", quoteId)
 
-            return utils.RequestResult{
-                        Success:    false,
-                        Msg:        msg,
-                        Call:       "assignQuote",
-                        Data:       childObj,
-            }
+			return utils.RequestResult{
+				Success: false,
+				Msg:     msg,
+				Call:    "assignQuote",
+				Data:    childObj,
+			}
 		}
 	} else {
 		return parentRequestResult
 	}
 }
 
-//----------------------------------------------------------------------------
+// ----------------------------------------------------------------------------
 // unassigns a Quote on a UnderwritingDecision
-//----------------------------------------------------------------------------
-func UnassignQuoteFromUnderwritingDecision(underwritingDecisionId uuid.UUID)(utils.RequestResult) {
+// ----------------------------------------------------------------------------
+func UnassignQuoteFromUnderwritingDecision(underwritingDecisionId uuid.UUID) utils.RequestResult {
 
 	//----------------------------------------------------------------------------
 	// Obtain the UnderwritingDecision with the matching identifier
@@ -264,17 +260,17 @@ func UnassignQuoteFromUnderwritingDecision(underwritingDecisionId uuid.UUID)(uti
 		// Need to cast the interface to a model.UnderwritingDecision so the ORM can figure
 		// out which table to deal with
 		//----------------------------------------------------------------------------
-		parentObj,_ := parentRequestResult.Data. (model.UnderwritingDecision)
+		parentObj, _ := parentRequestResult.Data.(model.UnderwritingDecision)
 
 		//----------------------------------------------------------------------------
 		// assign an empty Quote to the Quote
 		//----------------------------------------------------------------------------
-		parentObj.Quote = nil;
+		parentObj.Quote = nil
 
 		//----------------------------------------------------------------------------
 		// assign  nil to the Quote
 		//----------------------------------------------------------------------------
-		parentObj.QuoteId = nil;
+		parentObj.QuoteId = nil
 
 		//----------------------------------------------------------------------------
 		// save the UnderwritingDecision
@@ -287,10 +283,10 @@ func UnassignQuoteFromUnderwritingDecision(underwritingDecisionId uuid.UUID)(uti
 
 }
 
-//----------------------------------------------------------------------------
+// ----------------------------------------------------------------------------
 // assigns a Underwriter on a UnderwritingDecision
-//----------------------------------------------------------------------------
-func AssignUnderwriterToUnderwritingDecision( underwritingDecisionId uuid.UUID, underwriterId uuid.UUID )(utils.RequestResult){
+// ----------------------------------------------------------------------------
+func AssignUnderwriterToUnderwritingDecision(underwritingDecisionId uuid.UUID, underwriterId uuid.UUID) utils.RequestResult {
 
 	//----------------------------------------------------------------------------
 	// Obtain the UnderwritingDecision with the matching identifier
@@ -302,7 +298,7 @@ func AssignUnderwriterToUnderwritingDecision( underwritingDecisionId uuid.UUID, 
 		// Need to cast the interface to a model.UnderwritingDecision so the ORM can figure
 		// out which table to deal with
 		//----------------------------------------------------------------------------
-		parentObj,_ := parentRequestResult.Data. (model.UnderwritingDecision)
+		parentObj, _ := parentRequestResult.Data.(model.UnderwritingDecision)
 
 		//----------------------------------------------------------------------------
 		// Pass the reference to the ORM to get
@@ -326,24 +322,24 @@ func AssignUnderwriterToUnderwritingDecision( underwritingDecisionId uuid.UUID, 
 			//----------------------------------------------------------------------------
 			return UpdateUnderwritingDecision(parentObj)
 		} else {
-			msg := fmt.Sprintf( "Failed trying to read %s using ID=%v", "Underwriter", underwriterId )
+			msg := fmt.Sprintf("Failed trying to read %s using ID=%v", "Underwriter", underwriterId)
 
-            return utils.RequestResult{
-                        Success:    false,
-                        Msg:        msg,
-                        Call:       "assignUnderwriter",
-                        Data:       childObj,
-            }
+			return utils.RequestResult{
+				Success: false,
+				Msg:     msg,
+				Call:    "assignUnderwriter",
+				Data:    childObj,
+			}
 		}
 	} else {
 		return parentRequestResult
 	}
 }
 
-//----------------------------------------------------------------------------
+// ----------------------------------------------------------------------------
 // unassigns a Underwriter on a UnderwritingDecision
-//----------------------------------------------------------------------------
-func UnassignUnderwriterFromUnderwritingDecision(underwritingDecisionId uuid.UUID)(utils.RequestResult) {
+// ----------------------------------------------------------------------------
+func UnassignUnderwriterFromUnderwritingDecision(underwritingDecisionId uuid.UUID) utils.RequestResult {
 
 	//----------------------------------------------------------------------------
 	// Obtain the UnderwritingDecision with the matching identifier
@@ -355,17 +351,17 @@ func UnassignUnderwriterFromUnderwritingDecision(underwritingDecisionId uuid.UUI
 		// Need to cast the interface to a model.UnderwritingDecision so the ORM can figure
 		// out which table to deal with
 		//----------------------------------------------------------------------------
-		parentObj,_ := parentRequestResult.Data. (model.UnderwritingDecision)
+		parentObj, _ := parentRequestResult.Data.(model.UnderwritingDecision)
 
 		//----------------------------------------------------------------------------
 		// assign an empty Underwriter to the Underwriter
 		//----------------------------------------------------------------------------
-		parentObj.Underwriter = nil;
+		parentObj.Underwriter = nil
 
 		//----------------------------------------------------------------------------
 		// assign  nil to the Underwriter
 		//----------------------------------------------------------------------------
-		parentObj.UnderwriterId = nil;
+		parentObj.UnderwriterId = nil
 
 		//----------------------------------------------------------------------------
 		// save the UnderwritingDecision
@@ -377,5 +373,3 @@ func UnassignUnderwriterFromUnderwritingDecision(underwritingDecisionId uuid.UUI
 	}
 
 }
-
-

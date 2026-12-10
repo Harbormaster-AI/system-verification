@@ -1,23 +1,21 @@
-
 package dao
 
 import (
-    "insuranceongolang/internal/model"
-    "insuranceongolang/internal/utils"
-    "fmt"
-    "strings"
-    "github.com/google/uuid"
+	"fmt"
+	"github.com/google/uuid"
+	"insuranceongolang/internal/model"
+	"insuranceongolang/internal/utils"
+	"strings"
 )
 
-
 func init() {
-	fmt.Println( strings.ToTitle( "Initializing BillingAccountDAO..." ) )
+	fmt.Println(strings.ToTitle("Initializing BillingAccountDAO..."))
 }
 
-//----------------------------------------------------------------------------
+// ----------------------------------------------------------------------------
 // CreateBillingAccount - creates a new db entry
-//----------------------------------------------------------------------------
-func CreateBillingAccount(obj model.BillingAccount)(utils.RequestResult){
+// ----------------------------------------------------------------------------
+func CreateBillingAccount(obj model.BillingAccount) utils.RequestResult {
 	//----------------------------------------------------------------------------
 	// variable initialization
 	//----------------------------------------------------------------------------
@@ -30,26 +28,25 @@ func CreateBillingAccount(obj model.BillingAccount)(utils.RequestResult){
 	result := utils.GetDB().Create(&obj).Error
 
 	if result == nil {
-	    createMsg = fmt.Sprintf( "Created a BillingAccount with ID=%v", obj.ID )
-	    success = true
+		createMsg = fmt.Sprintf("Created a BillingAccount with ID=%v", obj.ID)
+		success = true
 	} else {
-		createMsg = fmt.Sprintf( "Failed trying to create a BillingAccount. Result: %s", result )
+		createMsg = fmt.Sprintf("Failed trying to create a BillingAccount. Result: %s", result)
 		success = false
 	}
 
-    return utils.RequestResult{
-        Success:    success,
-        Msg:        createMsg,
-        Call:       "CreateBillingAccount",
-        Data:       obj,
-    }
+	return utils.RequestResult{
+		Success: success,
+		Msg:     createMsg,
+		Call:    "CreateBillingAccount",
+		Data:    obj,
+	}
 }
 
-
-//----------------------------------------------------------------------------
+// ----------------------------------------------------------------------------
 // GetBillingAccount - returns the matching the provided identifier
-//----------------------------------------------------------------------------
-func GetBillingAccount(id uuid.UUID)(utils.RequestResult){
+// ----------------------------------------------------------------------------
+func GetBillingAccount(id uuid.UUID) utils.RequestResult {
 	//----------------------------------------------------------------------------
 	// variable initialization
 	//----------------------------------------------------------------------------
@@ -67,26 +64,26 @@ func GetBillingAccount(id uuid.UUID)(utils.RequestResult){
 	result := utils.GetDB().First(&obj, id).Error // find first using identifier
 
 	if result == nil {
-	    getMsg = fmt.Sprintf( "Retrieved a BillingAccount using ID=%v", id )
-	    success = true
+		getMsg = fmt.Sprintf("Retrieved a BillingAccount using ID=%v", id)
+		success = true
 	} else {
-		getMsg = fmt.Sprintf( "Failed trying to retrieve a BillingAccount using ID=%v", id )
+		getMsg = fmt.Sprintf("Failed trying to retrieve a BillingAccount using ID=%v", id)
 		success = false
 	}
 
-    return utils.RequestResult{
-        Success:    success,
-        Msg:        getMsg,
-        Call:       "GetBillingAccount",
-        Data:       obj,
-    }
+	return utils.RequestResult{
+		Success: success,
+		Msg:     getMsg,
+		Call:    "GetBillingAccount",
+		Data:    obj,
+	}
 
 }
 
-//----------------------------------------------------------------------------
+// ----------------------------------------------------------------------------
 // GetAllBillingAccount - returns all
-//----------------------------------------------------------------------------
-func GetAllBillingAccount()(requestResult utils.RequestResult){
+// ----------------------------------------------------------------------------
+func GetAllBillingAccount() (requestResult utils.RequestResult) {
 	//----------------------------------------------------------------------------
 	// variable initialization
 	//----------------------------------------------------------------------------
@@ -100,26 +97,26 @@ func GetAllBillingAccount()(requestResult utils.RequestResult){
 	result := utils.GetDB().Find(&objs).Error // find all
 
 	if result == nil {
-	    getAllMsg = "Retrieved all BillingAccount"
-	    success = true
+		getAllMsg = "Retrieved all BillingAccount"
+		success = true
 	} else {
-		getAllMsg = fmt.Sprintf( "Failed trying to retrieve all BillingAccount. Result: %s", result )
+		getAllMsg = fmt.Sprintf("Failed trying to retrieve all BillingAccount. Result: %s", result)
 		success = false
 	}
 
-    return utils.RequestResult{
-        Success:    success,
-        Msg:        getAllMsg,
-        Call:       "GetAllBillingAccount",
-        Data:       objs,
-    }
+	return utils.RequestResult{
+		Success: success,
+		Msg:     getAllMsg,
+		Call:    "GetAllBillingAccount",
+		Data:    objs,
+	}
 
 }
 
-//----------------------------------------------------------------------------
+// ----------------------------------------------------------------------------
 // UpdateBillingAccount - updates matching the provided identifier
-//----------------------------------------------------------------------------
-func UpdateBillingAccount(obj model.BillingAccount)(requestResult utils.RequestResult){
+// ----------------------------------------------------------------------------
+func UpdateBillingAccount(obj model.BillingAccount) (requestResult utils.RequestResult) {
 	//----------------------------------------------------------------------------
 	// variable initialization
 	//----------------------------------------------------------------------------
@@ -132,26 +129,26 @@ func UpdateBillingAccount(obj model.BillingAccount)(requestResult utils.RequestR
 	result := utils.GetDB().Save(&obj).Error
 
 	if result == nil {
-	    updateMsg = fmt.Sprintf( "Updated a BillingAccount using ID=%v", obj.ID )
-	    success = true
+		updateMsg = fmt.Sprintf("Updated a BillingAccount using ID=%v", obj.ID)
+		success = true
 	} else {
-		updateMsg = fmt.Sprintf( "Failed trying to update a BillingAccount using ID=%v", obj.ID )
+		updateMsg = fmt.Sprintf("Failed trying to update a BillingAccount using ID=%v", obj.ID)
 		success = false
 	}
 
 	return utils.RequestResult{
-        Success:    success,
-        Msg:        updateMsg,
-        Call:       "UpdateBillingAccount",
-        Data:       obj,
-    }
+		Success: success,
+		Msg:     updateMsg,
+		Call:    "UpdateBillingAccount",
+		Data:    obj,
+	}
 
 }
 
-//----------------------------------------------------------------------------
+// ----------------------------------------------------------------------------
 // DeleteBillingAccount - deletes matching the provided identifier
-//----------------------------------------------------------------------------
-func DeleteBillingAccount(id uuid.UUID)(requestResult utils.RequestResult){
+// ----------------------------------------------------------------------------
+func DeleteBillingAccount(id uuid.UUID) (requestResult utils.RequestResult) {
 	//----------------------------------------------------------------------------
 	// variable initialization
 	//----------------------------------------------------------------------------
@@ -168,7 +165,7 @@ func DeleteBillingAccount(id uuid.UUID)(requestResult utils.RequestResult){
 		// Need to cast the interface to a model.BillingAccount so the ORM can figure
 		// out which table to deal with
 		//----------------------------------------------------------------------------
-		obj,_ := requestResult.Data.(model.BillingAccount)
+		obj, _ := requestResult.Data.(model.BillingAccount)
 
 		//----------------------------------------------------------------------------
 		// Make call to the ORM to delete
@@ -176,30 +173,29 @@ func DeleteBillingAccount(id uuid.UUID)(requestResult utils.RequestResult){
 		result := utils.GetDB().Delete(&obj).Error // pass pointer of data to Delete
 
 		if result == nil {
-		    deleteMsg = fmt.Sprintf( "Deleted a BillingAccount using ID=%v", id )
-		    success = true
+			deleteMsg = fmt.Sprintf("Deleted a BillingAccount using ID=%v", id)
+			success = true
 		} else {
-			deleteMsg = fmt.Sprintf( "Failed trying to delete a BillingAccount using ID=%v", id )
+			deleteMsg = fmt.Sprintf("Failed trying to delete a BillingAccount using ID=%v", id)
 			success = false
 		}
 
-        requestResult = utils.RequestResult{
-            Success:    success,
-            Msg:        deleteMsg,
-            Call:       "DeleteBillingAccount",
-            Data:       requestResult.Data,
-        }
+		requestResult = utils.RequestResult{
+			Success: success,
+			Msg:     deleteMsg,
+			Call:    "DeleteBillingAccount",
+			Data:    requestResult.Data,
+		}
 
 	}
 
 	return requestResult
 }
 
-
-//----------------------------------------------------------------------------
+// ----------------------------------------------------------------------------
 // assigns a Customer on a BillingAccount
-//----------------------------------------------------------------------------
-func AssignCustomerToBillingAccount( billingAccountId uuid.UUID, customerId uuid.UUID )(utils.RequestResult){
+// ----------------------------------------------------------------------------
+func AssignCustomerToBillingAccount(billingAccountId uuid.UUID, customerId uuid.UUID) utils.RequestResult {
 
 	//----------------------------------------------------------------------------
 	// Obtain the BillingAccount with the matching identifier
@@ -211,7 +207,7 @@ func AssignCustomerToBillingAccount( billingAccountId uuid.UUID, customerId uuid
 		// Need to cast the interface to a model.BillingAccount so the ORM can figure
 		// out which table to deal with
 		//----------------------------------------------------------------------------
-		parentObj,_ := parentRequestResult.Data. (model.BillingAccount)
+		parentObj, _ := parentRequestResult.Data.(model.BillingAccount)
 
 		//----------------------------------------------------------------------------
 		// Pass the reference to the ORM to get
@@ -235,24 +231,24 @@ func AssignCustomerToBillingAccount( billingAccountId uuid.UUID, customerId uuid
 			//----------------------------------------------------------------------------
 			return UpdateBillingAccount(parentObj)
 		} else {
-			msg := fmt.Sprintf( "Failed trying to read %s using ID=%v", "Customer", customerId )
+			msg := fmt.Sprintf("Failed trying to read %s using ID=%v", "Customer", customerId)
 
-            return utils.RequestResult{
-                        Success:    false,
-                        Msg:        msg,
-                        Call:       "assignCustomer",
-                        Data:       childObj,
-            }
+			return utils.RequestResult{
+				Success: false,
+				Msg:     msg,
+				Call:    "assignCustomer",
+				Data:    childObj,
+			}
 		}
 	} else {
 		return parentRequestResult
 	}
 }
 
-//----------------------------------------------------------------------------
+// ----------------------------------------------------------------------------
 // unassigns a Customer on a BillingAccount
-//----------------------------------------------------------------------------
-func UnassignCustomerFromBillingAccount(billingAccountId uuid.UUID)(utils.RequestResult) {
+// ----------------------------------------------------------------------------
+func UnassignCustomerFromBillingAccount(billingAccountId uuid.UUID) utils.RequestResult {
 
 	//----------------------------------------------------------------------------
 	// Obtain the BillingAccount with the matching identifier
@@ -264,17 +260,17 @@ func UnassignCustomerFromBillingAccount(billingAccountId uuid.UUID)(utils.Reques
 		// Need to cast the interface to a model.BillingAccount so the ORM can figure
 		// out which table to deal with
 		//----------------------------------------------------------------------------
-		parentObj,_ := parentRequestResult.Data. (model.BillingAccount)
+		parentObj, _ := parentRequestResult.Data.(model.BillingAccount)
 
 		//----------------------------------------------------------------------------
 		// assign an empty Customer to the Customer
 		//----------------------------------------------------------------------------
-		parentObj.Customer = nil;
+		parentObj.Customer = nil
 
 		//----------------------------------------------------------------------------
 		// assign  nil to the Customer
 		//----------------------------------------------------------------------------
-		parentObj.CustomerId = nil;
+		parentObj.CustomerId = nil
 
 		//----------------------------------------------------------------------------
 		// save the BillingAccount
@@ -287,11 +283,10 @@ func UnassignCustomerFromBillingAccount(billingAccountId uuid.UUID)(utils.Reques
 
 }
 
-
-//----------------------------------------------------------------------------
+// ----------------------------------------------------------------------------
 // adds one or more policiesIds as a Policies to a BillingAccount
-//----------------------------------------------------------------------------
-func AddPoliciesToBillingAccount ( billingAccountId uuid.UUID, policiesIds []uuid.UUID )(utils.RequestResult) {
+// ----------------------------------------------------------------------------
+func AddPoliciesToBillingAccount(billingAccountId uuid.UUID, policiesIds []uuid.UUID) utils.RequestResult {
 
 	//----------------------------------------------------------------------------
 	// Obtain the BillingAccount with the matching identifier
@@ -303,9 +298,9 @@ func AddPoliciesToBillingAccount ( billingAccountId uuid.UUID, policiesIds []uui
 		// Need to cast the interface to a model.BillingAccount so the ORM can figure
 		// out which table to deal with
 		//----------------------------------------------------------------------------
-		parentObj,_ := parentRequestResult.Data. (model.BillingAccount)
+		parentObj, _ := parentRequestResult.Data.(model.BillingAccount)
 
-		for _, policiesId:= range policiesIds {
+		for _, policiesId := range policiesIds {
 			//----------------------------------------------------------------------------
 			// Pass the reference to the ORM to get
 			//----------------------------------------------------------------------------
@@ -315,29 +310,29 @@ func AddPoliciesToBillingAccount ( billingAccountId uuid.UUID, policiesIds []uui
 			// Retrieve the 1st occurrence from the ORM of a Policy
 			// with a matching policiesId
 			//----------------------------------------------------------------------------
-			childRequestResult := utils.GetDB().First(&childObj , policiesId).Error // find first using identifier
+			childRequestResult := utils.GetDB().First(&childObj, policiesId).Error // find first using identifier
 
 			if childRequestResult == nil {
 				//----------------------------------------------------------------------------
 				// append to the Policies using the gorm mechanism
 				//----------------------------------------------------------------------------
-                if err := utils.GetDB().Model(&parentObj).Association("Policies").Append(&childObj); err != nil {
-                    return utils.RequestResult {
-                        Success: false,
-                        Msg:     err.Error(),
-                        Call:    "addPoliciesToBillingAccount",
-                        Data:    nil,
-                    }
-                }
+				if err := utils.GetDB().Model(&parentObj).Association("Policies").Append(&childObj); err != nil {
+					return utils.RequestResult{
+						Success: false,
+						Msg:     err.Error(),
+						Call:    "addPoliciesToBillingAccount",
+						Data:    nil,
+					}
+				}
 			} else {
-				msg := fmt.Sprintf( "Failed trying to read %s using ID=%v", "Policies", policiesId )
+				msg := fmt.Sprintf("Failed trying to read %s using ID=%v", "Policies", policiesId)
 
-                return utils.RequestResult{
-                    Success:    false,
-                    Msg:        msg,
-                    Call:       "addPoliciesToBillingAccount",
-                    Data:       childObj,
-                }
+				return utils.RequestResult{
+					Success: false,
+					Msg:     msg,
+					Call:    "addPoliciesToBillingAccount",
+					Data:    childObj,
+				}
 			}
 		}
 
@@ -351,10 +346,10 @@ func AddPoliciesToBillingAccount ( billingAccountId uuid.UUID, policiesIds []uui
 	}
 }
 
-//----------------------------------------------------------------------------
+// ----------------------------------------------------------------------------
 // removes one or more policiesIds as a Policies from a BillingAccount
-//----------------------------------------------------------------------------
-func RemovePoliciesFromBillingAccount( billingAccountId uuid.UUID, policiesIds []uuid.UUID )(utils.RequestResult) {
+// ----------------------------------------------------------------------------
+func RemovePoliciesFromBillingAccount(billingAccountId uuid.UUID, policiesIds []uuid.UUID) utils.RequestResult {
 	//----------------------------------------------------------------------------
 	// Obtain the BillingAccount with the matching identifier
 	//----------------------------------------------------------------------------
@@ -365,9 +360,9 @@ func RemovePoliciesFromBillingAccount( billingAccountId uuid.UUID, policiesIds [
 		// Need to cast the interface to a model.BillingAccount so the ORM can figure
 		// out which table to deal with
 		//----------------------------------------------------------------------------
-		parentObj,_ := parentRequestResult.Data. (model.BillingAccount)
+		parentObj, _ := parentRequestResult.Data.(model.BillingAccount)
 
-		for _, policiesId:= range policiesIds {
+		for _, policiesId := range policiesIds {
 			//----------------------------------------------------------------------------
 			// Pass the reference to the ORM to get
 			//----------------------------------------------------------------------------
@@ -377,29 +372,29 @@ func RemovePoliciesFromBillingAccount( billingAccountId uuid.UUID, policiesIds [
 			// Retrieve the 1st occurrence from the ORM of a Policy
 			// with a matching policiesId
 			//----------------------------------------------------------------------------
-			childRequestResult := utils.GetDB().First(&childObj , policiesId).Error // find first using identifier
+			childRequestResult := utils.GetDB().First(&childObj, policiesId).Error // find first using identifier
 
 			if childRequestResult == nil {
 				//----------------------------------------------------------------------------
 				// remove PolicyObj from the Policies array, but wont delete it from db
 				//----------------------------------------------------------------------------
 				if err := utils.GetDB().Model(&parentObj).Association("Policies").Delete(&childObj); err != nil {
-                    return utils.RequestResult {
-                        Success: false,
-                        Msg:     err.Error(),
-                        Call:    "removePoliciesFromBillingAccount",
-                        Data:    nil,
-                    }
-                }
+					return utils.RequestResult{
+						Success: false,
+						Msg:     err.Error(),
+						Call:    "removePoliciesFromBillingAccount",
+						Data:    nil,
+					}
+				}
 			} else {
-				msg := fmt.Sprintf( "Failed trying to read %s using ID=%v", "Policies", policiesId )
+				msg := fmt.Sprintf("Failed trying to read %s using ID=%v", "Policies", policiesId)
 
-                return utils.RequestResult{
-                    Success:    false,
-                    Msg:        msg,
-                    Call:       "removePoliciesFromBillingAccount",
-                    Data:       childObj,
-                }
+				return utils.RequestResult{
+					Success: false,
+					Msg:     msg,
+					Call:    "removePoliciesFromBillingAccount",
+					Data:    childObj,
+				}
 			}
 		}
 
@@ -413,10 +408,10 @@ func RemovePoliciesFromBillingAccount( billingAccountId uuid.UUID, policiesIds [
 	}
 }
 
-//----------------------------------------------------------------------------
+// ----------------------------------------------------------------------------
 // adds one or more invoicesIds as a Invoices to a BillingAccount
-//----------------------------------------------------------------------------
-func AddInvoicesToBillingAccount ( billingAccountId uuid.UUID, invoicesIds []uuid.UUID )(utils.RequestResult) {
+// ----------------------------------------------------------------------------
+func AddInvoicesToBillingAccount(billingAccountId uuid.UUID, invoicesIds []uuid.UUID) utils.RequestResult {
 
 	//----------------------------------------------------------------------------
 	// Obtain the BillingAccount with the matching identifier
@@ -428,9 +423,9 @@ func AddInvoicesToBillingAccount ( billingAccountId uuid.UUID, invoicesIds []uui
 		// Need to cast the interface to a model.BillingAccount so the ORM can figure
 		// out which table to deal with
 		//----------------------------------------------------------------------------
-		parentObj,_ := parentRequestResult.Data. (model.BillingAccount)
+		parentObj, _ := parentRequestResult.Data.(model.BillingAccount)
 
-		for _, invoicesId:= range invoicesIds {
+		for _, invoicesId := range invoicesIds {
 			//----------------------------------------------------------------------------
 			// Pass the reference to the ORM to get
 			//----------------------------------------------------------------------------
@@ -440,29 +435,29 @@ func AddInvoicesToBillingAccount ( billingAccountId uuid.UUID, invoicesIds []uui
 			// Retrieve the 1st occurrence from the ORM of a Invoice
 			// with a matching invoicesId
 			//----------------------------------------------------------------------------
-			childRequestResult := utils.GetDB().First(&childObj , invoicesId).Error // find first using identifier
+			childRequestResult := utils.GetDB().First(&childObj, invoicesId).Error // find first using identifier
 
 			if childRequestResult == nil {
 				//----------------------------------------------------------------------------
 				// append to the Invoices using the gorm mechanism
 				//----------------------------------------------------------------------------
-                if err := utils.GetDB().Model(&parentObj).Association("Invoices").Append(&childObj); err != nil {
-                    return utils.RequestResult {
-                        Success: false,
-                        Msg:     err.Error(),
-                        Call:    "addInvoicesToBillingAccount",
-                        Data:    nil,
-                    }
-                }
+				if err := utils.GetDB().Model(&parentObj).Association("Invoices").Append(&childObj); err != nil {
+					return utils.RequestResult{
+						Success: false,
+						Msg:     err.Error(),
+						Call:    "addInvoicesToBillingAccount",
+						Data:    nil,
+					}
+				}
 			} else {
-				msg := fmt.Sprintf( "Failed trying to read %s using ID=%v", "Invoices", invoicesId )
+				msg := fmt.Sprintf("Failed trying to read %s using ID=%v", "Invoices", invoicesId)
 
-                return utils.RequestResult{
-                    Success:    false,
-                    Msg:        msg,
-                    Call:       "addInvoicesToBillingAccount",
-                    Data:       childObj,
-                }
+				return utils.RequestResult{
+					Success: false,
+					Msg:     msg,
+					Call:    "addInvoicesToBillingAccount",
+					Data:    childObj,
+				}
 			}
 		}
 
@@ -476,10 +471,10 @@ func AddInvoicesToBillingAccount ( billingAccountId uuid.UUID, invoicesIds []uui
 	}
 }
 
-//----------------------------------------------------------------------------
+// ----------------------------------------------------------------------------
 // removes one or more invoicesIds as a Invoices from a BillingAccount
-//----------------------------------------------------------------------------
-func RemoveInvoicesFromBillingAccount( billingAccountId uuid.UUID, invoicesIds []uuid.UUID )(utils.RequestResult) {
+// ----------------------------------------------------------------------------
+func RemoveInvoicesFromBillingAccount(billingAccountId uuid.UUID, invoicesIds []uuid.UUID) utils.RequestResult {
 	//----------------------------------------------------------------------------
 	// Obtain the BillingAccount with the matching identifier
 	//----------------------------------------------------------------------------
@@ -490,9 +485,9 @@ func RemoveInvoicesFromBillingAccount( billingAccountId uuid.UUID, invoicesIds [
 		// Need to cast the interface to a model.BillingAccount so the ORM can figure
 		// out which table to deal with
 		//----------------------------------------------------------------------------
-		parentObj,_ := parentRequestResult.Data. (model.BillingAccount)
+		parentObj, _ := parentRequestResult.Data.(model.BillingAccount)
 
-		for _, invoicesId:= range invoicesIds {
+		for _, invoicesId := range invoicesIds {
 			//----------------------------------------------------------------------------
 			// Pass the reference to the ORM to get
 			//----------------------------------------------------------------------------
@@ -502,29 +497,29 @@ func RemoveInvoicesFromBillingAccount( billingAccountId uuid.UUID, invoicesIds [
 			// Retrieve the 1st occurrence from the ORM of a Invoice
 			// with a matching invoicesId
 			//----------------------------------------------------------------------------
-			childRequestResult := utils.GetDB().First(&childObj , invoicesId).Error // find first using identifier
+			childRequestResult := utils.GetDB().First(&childObj, invoicesId).Error // find first using identifier
 
 			if childRequestResult == nil {
 				//----------------------------------------------------------------------------
 				// remove InvoiceObj from the Invoices array, but wont delete it from db
 				//----------------------------------------------------------------------------
 				if err := utils.GetDB().Model(&parentObj).Association("Invoices").Delete(&childObj); err != nil {
-                    return utils.RequestResult {
-                        Success: false,
-                        Msg:     err.Error(),
-                        Call:    "removeInvoicesFromBillingAccount",
-                        Data:    nil,
-                    }
-                }
+					return utils.RequestResult{
+						Success: false,
+						Msg:     err.Error(),
+						Call:    "removeInvoicesFromBillingAccount",
+						Data:    nil,
+					}
+				}
 			} else {
-				msg := fmt.Sprintf( "Failed trying to read %s using ID=%v", "Invoices", invoicesId )
+				msg := fmt.Sprintf("Failed trying to read %s using ID=%v", "Invoices", invoicesId)
 
-                return utils.RequestResult{
-                    Success:    false,
-                    Msg:        msg,
-                    Call:       "removeInvoicesFromBillingAccount",
-                    Data:       childObj,
-                }
+				return utils.RequestResult{
+					Success: false,
+					Msg:     msg,
+					Call:    "removeInvoicesFromBillingAccount",
+					Data:    childObj,
+				}
 			}
 		}
 
@@ -538,10 +533,10 @@ func RemoveInvoicesFromBillingAccount( billingAccountId uuid.UUID, invoicesIds [
 	}
 }
 
-//----------------------------------------------------------------------------
+// ----------------------------------------------------------------------------
 // adds one or more paymentsIds as a Payments to a BillingAccount
-//----------------------------------------------------------------------------
-func AddPaymentsToBillingAccount ( billingAccountId uuid.UUID, paymentsIds []uuid.UUID )(utils.RequestResult) {
+// ----------------------------------------------------------------------------
+func AddPaymentsToBillingAccount(billingAccountId uuid.UUID, paymentsIds []uuid.UUID) utils.RequestResult {
 
 	//----------------------------------------------------------------------------
 	// Obtain the BillingAccount with the matching identifier
@@ -553,9 +548,9 @@ func AddPaymentsToBillingAccount ( billingAccountId uuid.UUID, paymentsIds []uui
 		// Need to cast the interface to a model.BillingAccount so the ORM can figure
 		// out which table to deal with
 		//----------------------------------------------------------------------------
-		parentObj,_ := parentRequestResult.Data. (model.BillingAccount)
+		parentObj, _ := parentRequestResult.Data.(model.BillingAccount)
 
-		for _, paymentsId:= range paymentsIds {
+		for _, paymentsId := range paymentsIds {
 			//----------------------------------------------------------------------------
 			// Pass the reference to the ORM to get
 			//----------------------------------------------------------------------------
@@ -565,29 +560,29 @@ func AddPaymentsToBillingAccount ( billingAccountId uuid.UUID, paymentsIds []uui
 			// Retrieve the 1st occurrence from the ORM of a Payment
 			// with a matching paymentsId
 			//----------------------------------------------------------------------------
-			childRequestResult := utils.GetDB().First(&childObj , paymentsId).Error // find first using identifier
+			childRequestResult := utils.GetDB().First(&childObj, paymentsId).Error // find first using identifier
 
 			if childRequestResult == nil {
 				//----------------------------------------------------------------------------
 				// append to the Payments using the gorm mechanism
 				//----------------------------------------------------------------------------
-                if err := utils.GetDB().Model(&parentObj).Association("Payments").Append(&childObj); err != nil {
-                    return utils.RequestResult {
-                        Success: false,
-                        Msg:     err.Error(),
-                        Call:    "addPaymentsToBillingAccount",
-                        Data:    nil,
-                    }
-                }
+				if err := utils.GetDB().Model(&parentObj).Association("Payments").Append(&childObj); err != nil {
+					return utils.RequestResult{
+						Success: false,
+						Msg:     err.Error(),
+						Call:    "addPaymentsToBillingAccount",
+						Data:    nil,
+					}
+				}
 			} else {
-				msg := fmt.Sprintf( "Failed trying to read %s using ID=%v", "Payments", paymentsId )
+				msg := fmt.Sprintf("Failed trying to read %s using ID=%v", "Payments", paymentsId)
 
-                return utils.RequestResult{
-                    Success:    false,
-                    Msg:        msg,
-                    Call:       "addPaymentsToBillingAccount",
-                    Data:       childObj,
-                }
+				return utils.RequestResult{
+					Success: false,
+					Msg:     msg,
+					Call:    "addPaymentsToBillingAccount",
+					Data:    childObj,
+				}
 			}
 		}
 
@@ -601,10 +596,10 @@ func AddPaymentsToBillingAccount ( billingAccountId uuid.UUID, paymentsIds []uui
 	}
 }
 
-//----------------------------------------------------------------------------
+// ----------------------------------------------------------------------------
 // removes one or more paymentsIds as a Payments from a BillingAccount
-//----------------------------------------------------------------------------
-func RemovePaymentsFromBillingAccount( billingAccountId uuid.UUID, paymentsIds []uuid.UUID )(utils.RequestResult) {
+// ----------------------------------------------------------------------------
+func RemovePaymentsFromBillingAccount(billingAccountId uuid.UUID, paymentsIds []uuid.UUID) utils.RequestResult {
 	//----------------------------------------------------------------------------
 	// Obtain the BillingAccount with the matching identifier
 	//----------------------------------------------------------------------------
@@ -615,9 +610,9 @@ func RemovePaymentsFromBillingAccount( billingAccountId uuid.UUID, paymentsIds [
 		// Need to cast the interface to a model.BillingAccount so the ORM can figure
 		// out which table to deal with
 		//----------------------------------------------------------------------------
-		parentObj,_ := parentRequestResult.Data. (model.BillingAccount)
+		parentObj, _ := parentRequestResult.Data.(model.BillingAccount)
 
-		for _, paymentsId:= range paymentsIds {
+		for _, paymentsId := range paymentsIds {
 			//----------------------------------------------------------------------------
 			// Pass the reference to the ORM to get
 			//----------------------------------------------------------------------------
@@ -627,29 +622,29 @@ func RemovePaymentsFromBillingAccount( billingAccountId uuid.UUID, paymentsIds [
 			// Retrieve the 1st occurrence from the ORM of a Payment
 			// with a matching paymentsId
 			//----------------------------------------------------------------------------
-			childRequestResult := utils.GetDB().First(&childObj , paymentsId).Error // find first using identifier
+			childRequestResult := utils.GetDB().First(&childObj, paymentsId).Error // find first using identifier
 
 			if childRequestResult == nil {
 				//----------------------------------------------------------------------------
 				// remove PaymentObj from the Payments array, but wont delete it from db
 				//----------------------------------------------------------------------------
 				if err := utils.GetDB().Model(&parentObj).Association("Payments").Delete(&childObj); err != nil {
-                    return utils.RequestResult {
-                        Success: false,
-                        Msg:     err.Error(),
-                        Call:    "removePaymentsFromBillingAccount",
-                        Data:    nil,
-                    }
-                }
+					return utils.RequestResult{
+						Success: false,
+						Msg:     err.Error(),
+						Call:    "removePaymentsFromBillingAccount",
+						Data:    nil,
+					}
+				}
 			} else {
-				msg := fmt.Sprintf( "Failed trying to read %s using ID=%v", "Payments", paymentsId )
+				msg := fmt.Sprintf("Failed trying to read %s using ID=%v", "Payments", paymentsId)
 
-                return utils.RequestResult{
-                    Success:    false,
-                    Msg:        msg,
-                    Call:       "removePaymentsFromBillingAccount",
-                    Data:       childObj,
-                }
+				return utils.RequestResult{
+					Success: false,
+					Msg:     msg,
+					Call:    "removePaymentsFromBillingAccount",
+					Data:    childObj,
+				}
 			}
 		}
 
@@ -662,4 +657,3 @@ func RemovePaymentsFromBillingAccount( billingAccountId uuid.UUID, paymentsIds [
 		return parentRequestResult
 	}
 }
-

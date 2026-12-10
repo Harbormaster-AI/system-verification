@@ -1,23 +1,21 @@
-
 package dao
 
 import (
-    "insuranceongolang/internal/model"
-    "insuranceongolang/internal/utils"
-    "fmt"
-    "strings"
-    "github.com/google/uuid"
+	"fmt"
+	"github.com/google/uuid"
+	"insuranceongolang/internal/model"
+	"insuranceongolang/internal/utils"
+	"strings"
 )
 
-
 func init() {
-	fmt.Println( strings.ToTitle( "Initializing ClaimReserveDAO..." ) )
+	fmt.Println(strings.ToTitle("Initializing ClaimReserveDAO..."))
 }
 
-//----------------------------------------------------------------------------
+// ----------------------------------------------------------------------------
 // CreateClaimReserve - creates a new db entry
-//----------------------------------------------------------------------------
-func CreateClaimReserve(obj model.ClaimReserve)(utils.RequestResult){
+// ----------------------------------------------------------------------------
+func CreateClaimReserve(obj model.ClaimReserve) utils.RequestResult {
 	//----------------------------------------------------------------------------
 	// variable initialization
 	//----------------------------------------------------------------------------
@@ -30,26 +28,25 @@ func CreateClaimReserve(obj model.ClaimReserve)(utils.RequestResult){
 	result := utils.GetDB().Create(&obj).Error
 
 	if result == nil {
-	    createMsg = fmt.Sprintf( "Created a ClaimReserve with ID=%v", obj.ID )
-	    success = true
+		createMsg = fmt.Sprintf("Created a ClaimReserve with ID=%v", obj.ID)
+		success = true
 	} else {
-		createMsg = fmt.Sprintf( "Failed trying to create a ClaimReserve. Result: %s", result )
+		createMsg = fmt.Sprintf("Failed trying to create a ClaimReserve. Result: %s", result)
 		success = false
 	}
 
-    return utils.RequestResult{
-        Success:    success,
-        Msg:        createMsg,
-        Call:       "CreateClaimReserve",
-        Data:       obj,
-    }
+	return utils.RequestResult{
+		Success: success,
+		Msg:     createMsg,
+		Call:    "CreateClaimReserve",
+		Data:    obj,
+	}
 }
 
-
-//----------------------------------------------------------------------------
+// ----------------------------------------------------------------------------
 // GetClaimReserve - returns the matching the provided identifier
-//----------------------------------------------------------------------------
-func GetClaimReserve(id uuid.UUID)(utils.RequestResult){
+// ----------------------------------------------------------------------------
+func GetClaimReserve(id uuid.UUID) utils.RequestResult {
 	//----------------------------------------------------------------------------
 	// variable initialization
 	//----------------------------------------------------------------------------
@@ -67,26 +64,26 @@ func GetClaimReserve(id uuid.UUID)(utils.RequestResult){
 	result := utils.GetDB().First(&obj, id).Error // find first using identifier
 
 	if result == nil {
-	    getMsg = fmt.Sprintf( "Retrieved a ClaimReserve using ID=%v", id )
-	    success = true
+		getMsg = fmt.Sprintf("Retrieved a ClaimReserve using ID=%v", id)
+		success = true
 	} else {
-		getMsg = fmt.Sprintf( "Failed trying to retrieve a ClaimReserve using ID=%v", id )
+		getMsg = fmt.Sprintf("Failed trying to retrieve a ClaimReserve using ID=%v", id)
 		success = false
 	}
 
-    return utils.RequestResult{
-        Success:    success,
-        Msg:        getMsg,
-        Call:       "GetClaimReserve",
-        Data:       obj,
-    }
+	return utils.RequestResult{
+		Success: success,
+		Msg:     getMsg,
+		Call:    "GetClaimReserve",
+		Data:    obj,
+	}
 
 }
 
-//----------------------------------------------------------------------------
+// ----------------------------------------------------------------------------
 // GetAllClaimReserve - returns all
-//----------------------------------------------------------------------------
-func GetAllClaimReserve()(requestResult utils.RequestResult){
+// ----------------------------------------------------------------------------
+func GetAllClaimReserve() (requestResult utils.RequestResult) {
 	//----------------------------------------------------------------------------
 	// variable initialization
 	//----------------------------------------------------------------------------
@@ -100,26 +97,26 @@ func GetAllClaimReserve()(requestResult utils.RequestResult){
 	result := utils.GetDB().Find(&objs).Error // find all
 
 	if result == nil {
-	    getAllMsg = "Retrieved all ClaimReserve"
-	    success = true
+		getAllMsg = "Retrieved all ClaimReserve"
+		success = true
 	} else {
-		getAllMsg = fmt.Sprintf( "Failed trying to retrieve all ClaimReserve. Result: %s", result )
+		getAllMsg = fmt.Sprintf("Failed trying to retrieve all ClaimReserve. Result: %s", result)
 		success = false
 	}
 
-    return utils.RequestResult{
-        Success:    success,
-        Msg:        getAllMsg,
-        Call:       "GetAllClaimReserve",
-        Data:       objs,
-    }
+	return utils.RequestResult{
+		Success: success,
+		Msg:     getAllMsg,
+		Call:    "GetAllClaimReserve",
+		Data:    objs,
+	}
 
 }
 
-//----------------------------------------------------------------------------
+// ----------------------------------------------------------------------------
 // UpdateClaimReserve - updates matching the provided identifier
-//----------------------------------------------------------------------------
-func UpdateClaimReserve(obj model.ClaimReserve)(requestResult utils.RequestResult){
+// ----------------------------------------------------------------------------
+func UpdateClaimReserve(obj model.ClaimReserve) (requestResult utils.RequestResult) {
 	//----------------------------------------------------------------------------
 	// variable initialization
 	//----------------------------------------------------------------------------
@@ -132,26 +129,26 @@ func UpdateClaimReserve(obj model.ClaimReserve)(requestResult utils.RequestResul
 	result := utils.GetDB().Save(&obj).Error
 
 	if result == nil {
-	    updateMsg = fmt.Sprintf( "Updated a ClaimReserve using ID=%v", obj.ID )
-	    success = true
+		updateMsg = fmt.Sprintf("Updated a ClaimReserve using ID=%v", obj.ID)
+		success = true
 	} else {
-		updateMsg = fmt.Sprintf( "Failed trying to update a ClaimReserve using ID=%v", obj.ID )
+		updateMsg = fmt.Sprintf("Failed trying to update a ClaimReserve using ID=%v", obj.ID)
 		success = false
 	}
 
 	return utils.RequestResult{
-        Success:    success,
-        Msg:        updateMsg,
-        Call:       "UpdateClaimReserve",
-        Data:       obj,
-    }
+		Success: success,
+		Msg:     updateMsg,
+		Call:    "UpdateClaimReserve",
+		Data:    obj,
+	}
 
 }
 
-//----------------------------------------------------------------------------
+// ----------------------------------------------------------------------------
 // DeleteClaimReserve - deletes matching the provided identifier
-//----------------------------------------------------------------------------
-func DeleteClaimReserve(id uuid.UUID)(requestResult utils.RequestResult){
+// ----------------------------------------------------------------------------
+func DeleteClaimReserve(id uuid.UUID) (requestResult utils.RequestResult) {
 	//----------------------------------------------------------------------------
 	// variable initialization
 	//----------------------------------------------------------------------------
@@ -168,7 +165,7 @@ func DeleteClaimReserve(id uuid.UUID)(requestResult utils.RequestResult){
 		// Need to cast the interface to a model.ClaimReserve so the ORM can figure
 		// out which table to deal with
 		//----------------------------------------------------------------------------
-		obj,_ := requestResult.Data.(model.ClaimReserve)
+		obj, _ := requestResult.Data.(model.ClaimReserve)
 
 		//----------------------------------------------------------------------------
 		// Make call to the ORM to delete
@@ -176,30 +173,29 @@ func DeleteClaimReserve(id uuid.UUID)(requestResult utils.RequestResult){
 		result := utils.GetDB().Delete(&obj).Error // pass pointer of data to Delete
 
 		if result == nil {
-		    deleteMsg = fmt.Sprintf( "Deleted a ClaimReserve using ID=%v", id )
-		    success = true
+			deleteMsg = fmt.Sprintf("Deleted a ClaimReserve using ID=%v", id)
+			success = true
 		} else {
-			deleteMsg = fmt.Sprintf( "Failed trying to delete a ClaimReserve using ID=%v", id )
+			deleteMsg = fmt.Sprintf("Failed trying to delete a ClaimReserve using ID=%v", id)
 			success = false
 		}
 
-        requestResult = utils.RequestResult{
-            Success:    success,
-            Msg:        deleteMsg,
-            Call:       "DeleteClaimReserve",
-            Data:       requestResult.Data,
-        }
+		requestResult = utils.RequestResult{
+			Success: success,
+			Msg:     deleteMsg,
+			Call:    "DeleteClaimReserve",
+			Data:    requestResult.Data,
+		}
 
 	}
 
 	return requestResult
 }
 
-
-//----------------------------------------------------------------------------
+// ----------------------------------------------------------------------------
 // assigns a Claim on a ClaimReserve
-//----------------------------------------------------------------------------
-func AssignClaimToClaimReserve( claimReserveId uuid.UUID, claimId uuid.UUID )(utils.RequestResult){
+// ----------------------------------------------------------------------------
+func AssignClaimToClaimReserve(claimReserveId uuid.UUID, claimId uuid.UUID) utils.RequestResult {
 
 	//----------------------------------------------------------------------------
 	// Obtain the ClaimReserve with the matching identifier
@@ -211,7 +207,7 @@ func AssignClaimToClaimReserve( claimReserveId uuid.UUID, claimId uuid.UUID )(ut
 		// Need to cast the interface to a model.ClaimReserve so the ORM can figure
 		// out which table to deal with
 		//----------------------------------------------------------------------------
-		parentObj,_ := parentRequestResult.Data. (model.ClaimReserve)
+		parentObj, _ := parentRequestResult.Data.(model.ClaimReserve)
 
 		//----------------------------------------------------------------------------
 		// Pass the reference to the ORM to get
@@ -235,24 +231,24 @@ func AssignClaimToClaimReserve( claimReserveId uuid.UUID, claimId uuid.UUID )(ut
 			//----------------------------------------------------------------------------
 			return UpdateClaimReserve(parentObj)
 		} else {
-			msg := fmt.Sprintf( "Failed trying to read %s using ID=%v", "Claim", claimId )
+			msg := fmt.Sprintf("Failed trying to read %s using ID=%v", "Claim", claimId)
 
-            return utils.RequestResult{
-                        Success:    false,
-                        Msg:        msg,
-                        Call:       "assignClaim",
-                        Data:       childObj,
-            }
+			return utils.RequestResult{
+				Success: false,
+				Msg:     msg,
+				Call:    "assignClaim",
+				Data:    childObj,
+			}
 		}
 	} else {
 		return parentRequestResult
 	}
 }
 
-//----------------------------------------------------------------------------
+// ----------------------------------------------------------------------------
 // unassigns a Claim on a ClaimReserve
-//----------------------------------------------------------------------------
-func UnassignClaimFromClaimReserve(claimReserveId uuid.UUID)(utils.RequestResult) {
+// ----------------------------------------------------------------------------
+func UnassignClaimFromClaimReserve(claimReserveId uuid.UUID) utils.RequestResult {
 
 	//----------------------------------------------------------------------------
 	// Obtain the ClaimReserve with the matching identifier
@@ -264,17 +260,17 @@ func UnassignClaimFromClaimReserve(claimReserveId uuid.UUID)(utils.RequestResult
 		// Need to cast the interface to a model.ClaimReserve so the ORM can figure
 		// out which table to deal with
 		//----------------------------------------------------------------------------
-		parentObj,_ := parentRequestResult.Data. (model.ClaimReserve)
+		parentObj, _ := parentRequestResult.Data.(model.ClaimReserve)
 
 		//----------------------------------------------------------------------------
 		// assign an empty Claim to the Claim
 		//----------------------------------------------------------------------------
-		parentObj.Claim = nil;
+		parentObj.Claim = nil
 
 		//----------------------------------------------------------------------------
 		// assign  nil to the Claim
 		//----------------------------------------------------------------------------
-		parentObj.ClaimId = nil;
+		parentObj.ClaimId = nil
 
 		//----------------------------------------------------------------------------
 		// save the ClaimReserve
@@ -287,10 +283,10 @@ func UnassignClaimFromClaimReserve(claimReserveId uuid.UUID)(utils.RequestResult
 
 }
 
-//----------------------------------------------------------------------------
+// ----------------------------------------------------------------------------
 // assigns a Exposure on a ClaimReserve
-//----------------------------------------------------------------------------
-func AssignExposureToClaimReserve( claimReserveId uuid.UUID, exposureId uuid.UUID )(utils.RequestResult){
+// ----------------------------------------------------------------------------
+func AssignExposureToClaimReserve(claimReserveId uuid.UUID, exposureId uuid.UUID) utils.RequestResult {
 
 	//----------------------------------------------------------------------------
 	// Obtain the ClaimReserve with the matching identifier
@@ -302,7 +298,7 @@ func AssignExposureToClaimReserve( claimReserveId uuid.UUID, exposureId uuid.UUI
 		// Need to cast the interface to a model.ClaimReserve so the ORM can figure
 		// out which table to deal with
 		//----------------------------------------------------------------------------
-		parentObj,_ := parentRequestResult.Data. (model.ClaimReserve)
+		parentObj, _ := parentRequestResult.Data.(model.ClaimReserve)
 
 		//----------------------------------------------------------------------------
 		// Pass the reference to the ORM to get
@@ -326,24 +322,24 @@ func AssignExposureToClaimReserve( claimReserveId uuid.UUID, exposureId uuid.UUI
 			//----------------------------------------------------------------------------
 			return UpdateClaimReserve(parentObj)
 		} else {
-			msg := fmt.Sprintf( "Failed trying to read %s using ID=%v", "Exposure", exposureId )
+			msg := fmt.Sprintf("Failed trying to read %s using ID=%v", "Exposure", exposureId)
 
-            return utils.RequestResult{
-                        Success:    false,
-                        Msg:        msg,
-                        Call:       "assignExposure",
-                        Data:       childObj,
-            }
+			return utils.RequestResult{
+				Success: false,
+				Msg:     msg,
+				Call:    "assignExposure",
+				Data:    childObj,
+			}
 		}
 	} else {
 		return parentRequestResult
 	}
 }
 
-//----------------------------------------------------------------------------
+// ----------------------------------------------------------------------------
 // unassigns a Exposure on a ClaimReserve
-//----------------------------------------------------------------------------
-func UnassignExposureFromClaimReserve(claimReserveId uuid.UUID)(utils.RequestResult) {
+// ----------------------------------------------------------------------------
+func UnassignExposureFromClaimReserve(claimReserveId uuid.UUID) utils.RequestResult {
 
 	//----------------------------------------------------------------------------
 	// Obtain the ClaimReserve with the matching identifier
@@ -355,17 +351,17 @@ func UnassignExposureFromClaimReserve(claimReserveId uuid.UUID)(utils.RequestRes
 		// Need to cast the interface to a model.ClaimReserve so the ORM can figure
 		// out which table to deal with
 		//----------------------------------------------------------------------------
-		parentObj,_ := parentRequestResult.Data. (model.ClaimReserve)
+		parentObj, _ := parentRequestResult.Data.(model.ClaimReserve)
 
 		//----------------------------------------------------------------------------
 		// assign an empty Exposure to the Exposure
 		//----------------------------------------------------------------------------
-		parentObj.Exposure = nil;
+		parentObj.Exposure = nil
 
 		//----------------------------------------------------------------------------
 		// assign  nil to the Exposure
 		//----------------------------------------------------------------------------
-		parentObj.ExposureId = nil;
+		parentObj.ExposureId = nil
 
 		//----------------------------------------------------------------------------
 		// save the ClaimReserve
@@ -377,5 +373,3 @@ func UnassignExposureFromClaimReserve(claimReserveId uuid.UUID)(utils.RequestRes
 	}
 
 }
-
-

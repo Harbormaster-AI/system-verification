@@ -1,23 +1,21 @@
-
 package dao
 
 import (
-    "insuranceongolang/internal/model"
-    "insuranceongolang/internal/utils"
-    "fmt"
-    "strings"
-    "github.com/google/uuid"
+	"fmt"
+	"github.com/google/uuid"
+	"insuranceongolang/internal/model"
+	"insuranceongolang/internal/utils"
+	"strings"
 )
 
-
 func init() {
-	fmt.Println( strings.ToTitle( "Initializing ExposureDAO..." ) )
+	fmt.Println(strings.ToTitle("Initializing ExposureDAO..."))
 }
 
-//----------------------------------------------------------------------------
+// ----------------------------------------------------------------------------
 // CreateExposure - creates a new db entry
-//----------------------------------------------------------------------------
-func CreateExposure(obj model.Exposure)(utils.RequestResult){
+// ----------------------------------------------------------------------------
+func CreateExposure(obj model.Exposure) utils.RequestResult {
 	//----------------------------------------------------------------------------
 	// variable initialization
 	//----------------------------------------------------------------------------
@@ -30,26 +28,25 @@ func CreateExposure(obj model.Exposure)(utils.RequestResult){
 	result := utils.GetDB().Create(&obj).Error
 
 	if result == nil {
-	    createMsg = fmt.Sprintf( "Created a Exposure with ID=%v", obj.ID )
-	    success = true
+		createMsg = fmt.Sprintf("Created a Exposure with ID=%v", obj.ID)
+		success = true
 	} else {
-		createMsg = fmt.Sprintf( "Failed trying to create a Exposure. Result: %s", result )
+		createMsg = fmt.Sprintf("Failed trying to create a Exposure. Result: %s", result)
 		success = false
 	}
 
-    return utils.RequestResult{
-        Success:    success,
-        Msg:        createMsg,
-        Call:       "CreateExposure",
-        Data:       obj,
-    }
+	return utils.RequestResult{
+		Success: success,
+		Msg:     createMsg,
+		Call:    "CreateExposure",
+		Data:    obj,
+	}
 }
 
-
-//----------------------------------------------------------------------------
+// ----------------------------------------------------------------------------
 // GetExposure - returns the matching the provided identifier
-//----------------------------------------------------------------------------
-func GetExposure(id uuid.UUID)(utils.RequestResult){
+// ----------------------------------------------------------------------------
+func GetExposure(id uuid.UUID) utils.RequestResult {
 	//----------------------------------------------------------------------------
 	// variable initialization
 	//----------------------------------------------------------------------------
@@ -67,26 +64,26 @@ func GetExposure(id uuid.UUID)(utils.RequestResult){
 	result := utils.GetDB().First(&obj, id).Error // find first using identifier
 
 	if result == nil {
-	    getMsg = fmt.Sprintf( "Retrieved a Exposure using ID=%v", id )
-	    success = true
+		getMsg = fmt.Sprintf("Retrieved a Exposure using ID=%v", id)
+		success = true
 	} else {
-		getMsg = fmt.Sprintf( "Failed trying to retrieve a Exposure using ID=%v", id )
+		getMsg = fmt.Sprintf("Failed trying to retrieve a Exposure using ID=%v", id)
 		success = false
 	}
 
-    return utils.RequestResult{
-        Success:    success,
-        Msg:        getMsg,
-        Call:       "GetExposure",
-        Data:       obj,
-    }
+	return utils.RequestResult{
+		Success: success,
+		Msg:     getMsg,
+		Call:    "GetExposure",
+		Data:    obj,
+	}
 
 }
 
-//----------------------------------------------------------------------------
+// ----------------------------------------------------------------------------
 // GetAllExposure - returns all
-//----------------------------------------------------------------------------
-func GetAllExposure()(requestResult utils.RequestResult){
+// ----------------------------------------------------------------------------
+func GetAllExposure() (requestResult utils.RequestResult) {
 	//----------------------------------------------------------------------------
 	// variable initialization
 	//----------------------------------------------------------------------------
@@ -100,26 +97,26 @@ func GetAllExposure()(requestResult utils.RequestResult){
 	result := utils.GetDB().Find(&objs).Error // find all
 
 	if result == nil {
-	    getAllMsg = "Retrieved all Exposure"
-	    success = true
+		getAllMsg = "Retrieved all Exposure"
+		success = true
 	} else {
-		getAllMsg = fmt.Sprintf( "Failed trying to retrieve all Exposure. Result: %s", result )
+		getAllMsg = fmt.Sprintf("Failed trying to retrieve all Exposure. Result: %s", result)
 		success = false
 	}
 
-    return utils.RequestResult{
-        Success:    success,
-        Msg:        getAllMsg,
-        Call:       "GetAllExposure",
-        Data:       objs,
-    }
+	return utils.RequestResult{
+		Success: success,
+		Msg:     getAllMsg,
+		Call:    "GetAllExposure",
+		Data:    objs,
+	}
 
 }
 
-//----------------------------------------------------------------------------
+// ----------------------------------------------------------------------------
 // UpdateExposure - updates matching the provided identifier
-//----------------------------------------------------------------------------
-func UpdateExposure(obj model.Exposure)(requestResult utils.RequestResult){
+// ----------------------------------------------------------------------------
+func UpdateExposure(obj model.Exposure) (requestResult utils.RequestResult) {
 	//----------------------------------------------------------------------------
 	// variable initialization
 	//----------------------------------------------------------------------------
@@ -132,26 +129,26 @@ func UpdateExposure(obj model.Exposure)(requestResult utils.RequestResult){
 	result := utils.GetDB().Save(&obj).Error
 
 	if result == nil {
-	    updateMsg = fmt.Sprintf( "Updated a Exposure using ID=%v", obj.ID )
-	    success = true
+		updateMsg = fmt.Sprintf("Updated a Exposure using ID=%v", obj.ID)
+		success = true
 	} else {
-		updateMsg = fmt.Sprintf( "Failed trying to update a Exposure using ID=%v", obj.ID )
+		updateMsg = fmt.Sprintf("Failed trying to update a Exposure using ID=%v", obj.ID)
 		success = false
 	}
 
 	return utils.RequestResult{
-        Success:    success,
-        Msg:        updateMsg,
-        Call:       "UpdateExposure",
-        Data:       obj,
-    }
+		Success: success,
+		Msg:     updateMsg,
+		Call:    "UpdateExposure",
+		Data:    obj,
+	}
 
 }
 
-//----------------------------------------------------------------------------
+// ----------------------------------------------------------------------------
 // DeleteExposure - deletes matching the provided identifier
-//----------------------------------------------------------------------------
-func DeleteExposure(id uuid.UUID)(requestResult utils.RequestResult){
+// ----------------------------------------------------------------------------
+func DeleteExposure(id uuid.UUID) (requestResult utils.RequestResult) {
 	//----------------------------------------------------------------------------
 	// variable initialization
 	//----------------------------------------------------------------------------
@@ -168,7 +165,7 @@ func DeleteExposure(id uuid.UUID)(requestResult utils.RequestResult){
 		// Need to cast the interface to a model.Exposure so the ORM can figure
 		// out which table to deal with
 		//----------------------------------------------------------------------------
-		obj,_ := requestResult.Data.(model.Exposure)
+		obj, _ := requestResult.Data.(model.Exposure)
 
 		//----------------------------------------------------------------------------
 		// Make call to the ORM to delete
@@ -176,30 +173,29 @@ func DeleteExposure(id uuid.UUID)(requestResult utils.RequestResult){
 		result := utils.GetDB().Delete(&obj).Error // pass pointer of data to Delete
 
 		if result == nil {
-		    deleteMsg = fmt.Sprintf( "Deleted a Exposure using ID=%v", id )
-		    success = true
+			deleteMsg = fmt.Sprintf("Deleted a Exposure using ID=%v", id)
+			success = true
 		} else {
-			deleteMsg = fmt.Sprintf( "Failed trying to delete a Exposure using ID=%v", id )
+			deleteMsg = fmt.Sprintf("Failed trying to delete a Exposure using ID=%v", id)
 			success = false
 		}
 
-        requestResult = utils.RequestResult{
-            Success:    success,
-            Msg:        deleteMsg,
-            Call:       "DeleteExposure",
-            Data:       requestResult.Data,
-        }
+		requestResult = utils.RequestResult{
+			Success: success,
+			Msg:     deleteMsg,
+			Call:    "DeleteExposure",
+			Data:    requestResult.Data,
+		}
 
 	}
 
 	return requestResult
 }
 
-
-//----------------------------------------------------------------------------
+// ----------------------------------------------------------------------------
 // assigns a Claim on a Exposure
-//----------------------------------------------------------------------------
-func AssignClaimToExposure( exposureId uuid.UUID, claimId uuid.UUID )(utils.RequestResult){
+// ----------------------------------------------------------------------------
+func AssignClaimToExposure(exposureId uuid.UUID, claimId uuid.UUID) utils.RequestResult {
 
 	//----------------------------------------------------------------------------
 	// Obtain the Exposure with the matching identifier
@@ -211,7 +207,7 @@ func AssignClaimToExposure( exposureId uuid.UUID, claimId uuid.UUID )(utils.Requ
 		// Need to cast the interface to a model.Exposure so the ORM can figure
 		// out which table to deal with
 		//----------------------------------------------------------------------------
-		parentObj,_ := parentRequestResult.Data. (model.Exposure)
+		parentObj, _ := parentRequestResult.Data.(model.Exposure)
 
 		//----------------------------------------------------------------------------
 		// Pass the reference to the ORM to get
@@ -235,24 +231,24 @@ func AssignClaimToExposure( exposureId uuid.UUID, claimId uuid.UUID )(utils.Requ
 			//----------------------------------------------------------------------------
 			return UpdateExposure(parentObj)
 		} else {
-			msg := fmt.Sprintf( "Failed trying to read %s using ID=%v", "Claim", claimId )
+			msg := fmt.Sprintf("Failed trying to read %s using ID=%v", "Claim", claimId)
 
-            return utils.RequestResult{
-                        Success:    false,
-                        Msg:        msg,
-                        Call:       "assignClaim",
-                        Data:       childObj,
-            }
+			return utils.RequestResult{
+				Success: false,
+				Msg:     msg,
+				Call:    "assignClaim",
+				Data:    childObj,
+			}
 		}
 	} else {
 		return parentRequestResult
 	}
 }
 
-//----------------------------------------------------------------------------
+// ----------------------------------------------------------------------------
 // unassigns a Claim on a Exposure
-//----------------------------------------------------------------------------
-func UnassignClaimFromExposure(exposureId uuid.UUID)(utils.RequestResult) {
+// ----------------------------------------------------------------------------
+func UnassignClaimFromExposure(exposureId uuid.UUID) utils.RequestResult {
 
 	//----------------------------------------------------------------------------
 	// Obtain the Exposure with the matching identifier
@@ -264,17 +260,17 @@ func UnassignClaimFromExposure(exposureId uuid.UUID)(utils.RequestResult) {
 		// Need to cast the interface to a model.Exposure so the ORM can figure
 		// out which table to deal with
 		//----------------------------------------------------------------------------
-		parentObj,_ := parentRequestResult.Data. (model.Exposure)
+		parentObj, _ := parentRequestResult.Data.(model.Exposure)
 
 		//----------------------------------------------------------------------------
 		// assign an empty Claim to the Claim
 		//----------------------------------------------------------------------------
-		parentObj.Claim = nil;
+		parentObj.Claim = nil
 
 		//----------------------------------------------------------------------------
 		// assign  nil to the Claim
 		//----------------------------------------------------------------------------
-		parentObj.ClaimId = nil;
+		parentObj.ClaimId = nil
 
 		//----------------------------------------------------------------------------
 		// save the Exposure
@@ -287,10 +283,10 @@ func UnassignClaimFromExposure(exposureId uuid.UUID)(utils.RequestResult) {
 
 }
 
-//----------------------------------------------------------------------------
+// ----------------------------------------------------------------------------
 // assigns a PolicyCoverage on a Exposure
-//----------------------------------------------------------------------------
-func AssignPolicyCoverageToExposure( exposureId uuid.UUID, policyCoverageId uuid.UUID )(utils.RequestResult){
+// ----------------------------------------------------------------------------
+func AssignPolicyCoverageToExposure(exposureId uuid.UUID, policyCoverageId uuid.UUID) utils.RequestResult {
 
 	//----------------------------------------------------------------------------
 	// Obtain the Exposure with the matching identifier
@@ -302,7 +298,7 @@ func AssignPolicyCoverageToExposure( exposureId uuid.UUID, policyCoverageId uuid
 		// Need to cast the interface to a model.Exposure so the ORM can figure
 		// out which table to deal with
 		//----------------------------------------------------------------------------
-		parentObj,_ := parentRequestResult.Data. (model.Exposure)
+		parentObj, _ := parentRequestResult.Data.(model.Exposure)
 
 		//----------------------------------------------------------------------------
 		// Pass the reference to the ORM to get
@@ -326,24 +322,24 @@ func AssignPolicyCoverageToExposure( exposureId uuid.UUID, policyCoverageId uuid
 			//----------------------------------------------------------------------------
 			return UpdateExposure(parentObj)
 		} else {
-			msg := fmt.Sprintf( "Failed trying to read %s using ID=%v", "PolicyCoverage", policyCoverageId )
+			msg := fmt.Sprintf("Failed trying to read %s using ID=%v", "PolicyCoverage", policyCoverageId)
 
-            return utils.RequestResult{
-                        Success:    false,
-                        Msg:        msg,
-                        Call:       "assignPolicyCoverage",
-                        Data:       childObj,
-            }
+			return utils.RequestResult{
+				Success: false,
+				Msg:     msg,
+				Call:    "assignPolicyCoverage",
+				Data:    childObj,
+			}
 		}
 	} else {
 		return parentRequestResult
 	}
 }
 
-//----------------------------------------------------------------------------
+// ----------------------------------------------------------------------------
 // unassigns a PolicyCoverage on a Exposure
-//----------------------------------------------------------------------------
-func UnassignPolicyCoverageFromExposure(exposureId uuid.UUID)(utils.RequestResult) {
+// ----------------------------------------------------------------------------
+func UnassignPolicyCoverageFromExposure(exposureId uuid.UUID) utils.RequestResult {
 
 	//----------------------------------------------------------------------------
 	// Obtain the Exposure with the matching identifier
@@ -355,17 +351,17 @@ func UnassignPolicyCoverageFromExposure(exposureId uuid.UUID)(utils.RequestResul
 		// Need to cast the interface to a model.Exposure so the ORM can figure
 		// out which table to deal with
 		//----------------------------------------------------------------------------
-		parentObj,_ := parentRequestResult.Data. (model.Exposure)
+		parentObj, _ := parentRequestResult.Data.(model.Exposure)
 
 		//----------------------------------------------------------------------------
 		// assign an empty PolicyCoverage to the PolicyCoverage
 		//----------------------------------------------------------------------------
-		parentObj.PolicyCoverage = nil;
+		parentObj.PolicyCoverage = nil
 
 		//----------------------------------------------------------------------------
 		// assign  nil to the PolicyCoverage
 		//----------------------------------------------------------------------------
-		parentObj.PolicyCoverageId = nil;
+		parentObj.PolicyCoverageId = nil
 
 		//----------------------------------------------------------------------------
 		// save the Exposure
@@ -378,10 +374,10 @@ func UnassignPolicyCoverageFromExposure(exposureId uuid.UUID)(utils.RequestResul
 
 }
 
-//----------------------------------------------------------------------------
+// ----------------------------------------------------------------------------
 // assigns a InsuredObject on a Exposure
-//----------------------------------------------------------------------------
-func AssignInsuredObjectToExposure( exposureId uuid.UUID, insuredObjectId uuid.UUID )(utils.RequestResult){
+// ----------------------------------------------------------------------------
+func AssignInsuredObjectToExposure(exposureId uuid.UUID, insuredObjectId uuid.UUID) utils.RequestResult {
 
 	//----------------------------------------------------------------------------
 	// Obtain the Exposure with the matching identifier
@@ -393,7 +389,7 @@ func AssignInsuredObjectToExposure( exposureId uuid.UUID, insuredObjectId uuid.U
 		// Need to cast the interface to a model.Exposure so the ORM can figure
 		// out which table to deal with
 		//----------------------------------------------------------------------------
-		parentObj,_ := parentRequestResult.Data. (model.Exposure)
+		parentObj, _ := parentRequestResult.Data.(model.Exposure)
 
 		//----------------------------------------------------------------------------
 		// Pass the reference to the ORM to get
@@ -417,24 +413,24 @@ func AssignInsuredObjectToExposure( exposureId uuid.UUID, insuredObjectId uuid.U
 			//----------------------------------------------------------------------------
 			return UpdateExposure(parentObj)
 		} else {
-			msg := fmt.Sprintf( "Failed trying to read %s using ID=%v", "InsuredObject", insuredObjectId )
+			msg := fmt.Sprintf("Failed trying to read %s using ID=%v", "InsuredObject", insuredObjectId)
 
-            return utils.RequestResult{
-                        Success:    false,
-                        Msg:        msg,
-                        Call:       "assignInsuredObject",
-                        Data:       childObj,
-            }
+			return utils.RequestResult{
+				Success: false,
+				Msg:     msg,
+				Call:    "assignInsuredObject",
+				Data:    childObj,
+			}
 		}
 	} else {
 		return parentRequestResult
 	}
 }
 
-//----------------------------------------------------------------------------
+// ----------------------------------------------------------------------------
 // unassigns a InsuredObject on a Exposure
-//----------------------------------------------------------------------------
-func UnassignInsuredObjectFromExposure(exposureId uuid.UUID)(utils.RequestResult) {
+// ----------------------------------------------------------------------------
+func UnassignInsuredObjectFromExposure(exposureId uuid.UUID) utils.RequestResult {
 
 	//----------------------------------------------------------------------------
 	// Obtain the Exposure with the matching identifier
@@ -446,17 +442,17 @@ func UnassignInsuredObjectFromExposure(exposureId uuid.UUID)(utils.RequestResult
 		// Need to cast the interface to a model.Exposure so the ORM can figure
 		// out which table to deal with
 		//----------------------------------------------------------------------------
-		parentObj,_ := parentRequestResult.Data. (model.Exposure)
+		parentObj, _ := parentRequestResult.Data.(model.Exposure)
 
 		//----------------------------------------------------------------------------
 		// assign an empty InsuredObject to the InsuredObject
 		//----------------------------------------------------------------------------
-		parentObj.InsuredObject = nil;
+		parentObj.InsuredObject = nil
 
 		//----------------------------------------------------------------------------
 		// assign  nil to the InsuredObject
 		//----------------------------------------------------------------------------
-		parentObj.InsuredObjectId = nil;
+		parentObj.InsuredObjectId = nil
 
 		//----------------------------------------------------------------------------
 		// save the Exposure
@@ -469,11 +465,10 @@ func UnassignInsuredObjectFromExposure(exposureId uuid.UUID)(utils.RequestResult
 
 }
 
-
-//----------------------------------------------------------------------------
+// ----------------------------------------------------------------------------
 // adds one or more reservesIds as a Reserves to a Exposure
-//----------------------------------------------------------------------------
-func AddReservesToExposure ( exposureId uuid.UUID, reservesIds []uuid.UUID )(utils.RequestResult) {
+// ----------------------------------------------------------------------------
+func AddReservesToExposure(exposureId uuid.UUID, reservesIds []uuid.UUID) utils.RequestResult {
 
 	//----------------------------------------------------------------------------
 	// Obtain the Exposure with the matching identifier
@@ -485,9 +480,9 @@ func AddReservesToExposure ( exposureId uuid.UUID, reservesIds []uuid.UUID )(uti
 		// Need to cast the interface to a model.Exposure so the ORM can figure
 		// out which table to deal with
 		//----------------------------------------------------------------------------
-		parentObj,_ := parentRequestResult.Data. (model.Exposure)
+		parentObj, _ := parentRequestResult.Data.(model.Exposure)
 
-		for _, reservesId:= range reservesIds {
+		for _, reservesId := range reservesIds {
 			//----------------------------------------------------------------------------
 			// Pass the reference to the ORM to get
 			//----------------------------------------------------------------------------
@@ -497,29 +492,29 @@ func AddReservesToExposure ( exposureId uuid.UUID, reservesIds []uuid.UUID )(uti
 			// Retrieve the 1st occurrence from the ORM of a ClaimReserve
 			// with a matching reservesId
 			//----------------------------------------------------------------------------
-			childRequestResult := utils.GetDB().First(&childObj , reservesId).Error // find first using identifier
+			childRequestResult := utils.GetDB().First(&childObj, reservesId).Error // find first using identifier
 
 			if childRequestResult == nil {
 				//----------------------------------------------------------------------------
 				// append to the Reserves using the gorm mechanism
 				//----------------------------------------------------------------------------
-                if err := utils.GetDB().Model(&parentObj).Association("Reserves").Append(&childObj); err != nil {
-                    return utils.RequestResult {
-                        Success: false,
-                        Msg:     err.Error(),
-                        Call:    "addReservesToExposure",
-                        Data:    nil,
-                    }
-                }
+				if err := utils.GetDB().Model(&parentObj).Association("Reserves").Append(&childObj); err != nil {
+					return utils.RequestResult{
+						Success: false,
+						Msg:     err.Error(),
+						Call:    "addReservesToExposure",
+						Data:    nil,
+					}
+				}
 			} else {
-				msg := fmt.Sprintf( "Failed trying to read %s using ID=%v", "Reserves", reservesId )
+				msg := fmt.Sprintf("Failed trying to read %s using ID=%v", "Reserves", reservesId)
 
-                return utils.RequestResult{
-                    Success:    false,
-                    Msg:        msg,
-                    Call:       "addReservesToExposure",
-                    Data:       childObj,
-                }
+				return utils.RequestResult{
+					Success: false,
+					Msg:     msg,
+					Call:    "addReservesToExposure",
+					Data:    childObj,
+				}
 			}
 		}
 
@@ -533,10 +528,10 @@ func AddReservesToExposure ( exposureId uuid.UUID, reservesIds []uuid.UUID )(uti
 	}
 }
 
-//----------------------------------------------------------------------------
+// ----------------------------------------------------------------------------
 // removes one or more reservesIds as a Reserves from a Exposure
-//----------------------------------------------------------------------------
-func RemoveReservesFromExposure( exposureId uuid.UUID, reservesIds []uuid.UUID )(utils.RequestResult) {
+// ----------------------------------------------------------------------------
+func RemoveReservesFromExposure(exposureId uuid.UUID, reservesIds []uuid.UUID) utils.RequestResult {
 	//----------------------------------------------------------------------------
 	// Obtain the Exposure with the matching identifier
 	//----------------------------------------------------------------------------
@@ -547,9 +542,9 @@ func RemoveReservesFromExposure( exposureId uuid.UUID, reservesIds []uuid.UUID )
 		// Need to cast the interface to a model.Exposure so the ORM can figure
 		// out which table to deal with
 		//----------------------------------------------------------------------------
-		parentObj,_ := parentRequestResult.Data. (model.Exposure)
+		parentObj, _ := parentRequestResult.Data.(model.Exposure)
 
-		for _, reservesId:= range reservesIds {
+		for _, reservesId := range reservesIds {
 			//----------------------------------------------------------------------------
 			// Pass the reference to the ORM to get
 			//----------------------------------------------------------------------------
@@ -559,29 +554,29 @@ func RemoveReservesFromExposure( exposureId uuid.UUID, reservesIds []uuid.UUID )
 			// Retrieve the 1st occurrence from the ORM of a ClaimReserve
 			// with a matching reservesId
 			//----------------------------------------------------------------------------
-			childRequestResult := utils.GetDB().First(&childObj , reservesId).Error // find first using identifier
+			childRequestResult := utils.GetDB().First(&childObj, reservesId).Error // find first using identifier
 
 			if childRequestResult == nil {
 				//----------------------------------------------------------------------------
 				// remove ClaimReserveObj from the Reserves array, but wont delete it from db
 				//----------------------------------------------------------------------------
 				if err := utils.GetDB().Model(&parentObj).Association("Reserves").Delete(&childObj); err != nil {
-                    return utils.RequestResult {
-                        Success: false,
-                        Msg:     err.Error(),
-                        Call:    "removeReservesFromExposure",
-                        Data:    nil,
-                    }
-                }
+					return utils.RequestResult{
+						Success: false,
+						Msg:     err.Error(),
+						Call:    "removeReservesFromExposure",
+						Data:    nil,
+					}
+				}
 			} else {
-				msg := fmt.Sprintf( "Failed trying to read %s using ID=%v", "Reserves", reservesId )
+				msg := fmt.Sprintf("Failed trying to read %s using ID=%v", "Reserves", reservesId)
 
-                return utils.RequestResult{
-                    Success:    false,
-                    Msg:        msg,
-                    Call:       "removeReservesFromExposure",
-                    Data:       childObj,
-                }
+				return utils.RequestResult{
+					Success: false,
+					Msg:     msg,
+					Call:    "removeReservesFromExposure",
+					Data:    childObj,
+				}
 			}
 		}
 
@@ -595,10 +590,10 @@ func RemoveReservesFromExposure( exposureId uuid.UUID, reservesIds []uuid.UUID )
 	}
 }
 
-//----------------------------------------------------------------------------
+// ----------------------------------------------------------------------------
 // adds one or more paymentsIds as a Payments to a Exposure
-//----------------------------------------------------------------------------
-func AddPaymentsToExposure ( exposureId uuid.UUID, paymentsIds []uuid.UUID )(utils.RequestResult) {
+// ----------------------------------------------------------------------------
+func AddPaymentsToExposure(exposureId uuid.UUID, paymentsIds []uuid.UUID) utils.RequestResult {
 
 	//----------------------------------------------------------------------------
 	// Obtain the Exposure with the matching identifier
@@ -610,9 +605,9 @@ func AddPaymentsToExposure ( exposureId uuid.UUID, paymentsIds []uuid.UUID )(uti
 		// Need to cast the interface to a model.Exposure so the ORM can figure
 		// out which table to deal with
 		//----------------------------------------------------------------------------
-		parentObj,_ := parentRequestResult.Data. (model.Exposure)
+		parentObj, _ := parentRequestResult.Data.(model.Exposure)
 
-		for _, paymentsId:= range paymentsIds {
+		for _, paymentsId := range paymentsIds {
 			//----------------------------------------------------------------------------
 			// Pass the reference to the ORM to get
 			//----------------------------------------------------------------------------
@@ -622,29 +617,29 @@ func AddPaymentsToExposure ( exposureId uuid.UUID, paymentsIds []uuid.UUID )(uti
 			// Retrieve the 1st occurrence from the ORM of a ClaimPayment
 			// with a matching paymentsId
 			//----------------------------------------------------------------------------
-			childRequestResult := utils.GetDB().First(&childObj , paymentsId).Error // find first using identifier
+			childRequestResult := utils.GetDB().First(&childObj, paymentsId).Error // find first using identifier
 
 			if childRequestResult == nil {
 				//----------------------------------------------------------------------------
 				// append to the Payments using the gorm mechanism
 				//----------------------------------------------------------------------------
-                if err := utils.GetDB().Model(&parentObj).Association("Payments").Append(&childObj); err != nil {
-                    return utils.RequestResult {
-                        Success: false,
-                        Msg:     err.Error(),
-                        Call:    "addPaymentsToExposure",
-                        Data:    nil,
-                    }
-                }
+				if err := utils.GetDB().Model(&parentObj).Association("Payments").Append(&childObj); err != nil {
+					return utils.RequestResult{
+						Success: false,
+						Msg:     err.Error(),
+						Call:    "addPaymentsToExposure",
+						Data:    nil,
+					}
+				}
 			} else {
-				msg := fmt.Sprintf( "Failed trying to read %s using ID=%v", "Payments", paymentsId )
+				msg := fmt.Sprintf("Failed trying to read %s using ID=%v", "Payments", paymentsId)
 
-                return utils.RequestResult{
-                    Success:    false,
-                    Msg:        msg,
-                    Call:       "addPaymentsToExposure",
-                    Data:       childObj,
-                }
+				return utils.RequestResult{
+					Success: false,
+					Msg:     msg,
+					Call:    "addPaymentsToExposure",
+					Data:    childObj,
+				}
 			}
 		}
 
@@ -658,10 +653,10 @@ func AddPaymentsToExposure ( exposureId uuid.UUID, paymentsIds []uuid.UUID )(uti
 	}
 }
 
-//----------------------------------------------------------------------------
+// ----------------------------------------------------------------------------
 // removes one or more paymentsIds as a Payments from a Exposure
-//----------------------------------------------------------------------------
-func RemovePaymentsFromExposure( exposureId uuid.UUID, paymentsIds []uuid.UUID )(utils.RequestResult) {
+// ----------------------------------------------------------------------------
+func RemovePaymentsFromExposure(exposureId uuid.UUID, paymentsIds []uuid.UUID) utils.RequestResult {
 	//----------------------------------------------------------------------------
 	// Obtain the Exposure with the matching identifier
 	//----------------------------------------------------------------------------
@@ -672,9 +667,9 @@ func RemovePaymentsFromExposure( exposureId uuid.UUID, paymentsIds []uuid.UUID )
 		// Need to cast the interface to a model.Exposure so the ORM can figure
 		// out which table to deal with
 		//----------------------------------------------------------------------------
-		parentObj,_ := parentRequestResult.Data. (model.Exposure)
+		parentObj, _ := parentRequestResult.Data.(model.Exposure)
 
-		for _, paymentsId:= range paymentsIds {
+		for _, paymentsId := range paymentsIds {
 			//----------------------------------------------------------------------------
 			// Pass the reference to the ORM to get
 			//----------------------------------------------------------------------------
@@ -684,29 +679,29 @@ func RemovePaymentsFromExposure( exposureId uuid.UUID, paymentsIds []uuid.UUID )
 			// Retrieve the 1st occurrence from the ORM of a ClaimPayment
 			// with a matching paymentsId
 			//----------------------------------------------------------------------------
-			childRequestResult := utils.GetDB().First(&childObj , paymentsId).Error // find first using identifier
+			childRequestResult := utils.GetDB().First(&childObj, paymentsId).Error // find first using identifier
 
 			if childRequestResult == nil {
 				//----------------------------------------------------------------------------
 				// remove ClaimPaymentObj from the Payments array, but wont delete it from db
 				//----------------------------------------------------------------------------
 				if err := utils.GetDB().Model(&parentObj).Association("Payments").Delete(&childObj); err != nil {
-                    return utils.RequestResult {
-                        Success: false,
-                        Msg:     err.Error(),
-                        Call:    "removePaymentsFromExposure",
-                        Data:    nil,
-                    }
-                }
+					return utils.RequestResult{
+						Success: false,
+						Msg:     err.Error(),
+						Call:    "removePaymentsFromExposure",
+						Data:    nil,
+					}
+				}
 			} else {
-				msg := fmt.Sprintf( "Failed trying to read %s using ID=%v", "Payments", paymentsId )
+				msg := fmt.Sprintf("Failed trying to read %s using ID=%v", "Payments", paymentsId)
 
-                return utils.RequestResult{
-                    Success:    false,
-                    Msg:        msg,
-                    Call:       "removePaymentsFromExposure",
-                    Data:       childObj,
-                }
+				return utils.RequestResult{
+					Success: false,
+					Msg:     msg,
+					Call:    "removePaymentsFromExposure",
+					Data:    childObj,
+				}
 			}
 		}
 
@@ -719,4 +714,3 @@ func RemovePaymentsFromExposure( exposureId uuid.UUID, paymentsIds []uuid.UUID )
 		return parentRequestResult
 	}
 }
-

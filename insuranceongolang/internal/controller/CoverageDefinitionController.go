@@ -1,13 +1,12 @@
-
 package controller
 
 import (
-    CoverageDefinitionDAO "insuranceongolang/internal/dao"
-    "insuranceongolang/internal/model"
-    "insuranceongolang/internal/utils"
-    "net/http"
-    "encoding/json"
-    "log"
+	"encoding/json"
+	CoverageDefinitionDAO "insuranceongolang/internal/dao"
+	"insuranceongolang/internal/model"
+	"insuranceongolang/internal/utils"
+	"log"
+	"net/http"
 )
 
 // ----------------------------------------------------------------------------
@@ -18,7 +17,7 @@ func CreateCoverageDefinition(w http.ResponseWriter, r *http.Request) {
 	// Initialize an empty CoverageDefinition model
 	// ----------------------------------------------------------------------------
 	data := model.CoverageDefinition{}
-	
+
 	// ----------------------------------------------------------------------------
 	// Parse the body into a CoverageDefinition model structure
 	// ----------------------------------------------------------------------------
@@ -27,17 +26,17 @@ func CreateCoverageDefinition(w http.ResponseWriter, r *http.Request) {
 	// ----------------------------------------------------------------------------
 	// Delegate to the CoverageDefinition data access object to create
 	// ----------------------------------------------------------------------------
-	requestResult := CoverageDefinitionDAO.CreateCoverageDefinition( data )
-	
+	requestResult := CoverageDefinitionDAO.CreateCoverageDefinition(data)
+
 	// ----------------------------------------------------------------------------
 	// Marshal the model into a JSON object
 	// ----------------------------------------------------------------------------
-	res,_ := json.Marshal(requestResult)
+	res, _ := json.Marshal(requestResult)
 
 	w.WriteHeader(http.StatusOK)
 	if _, err := w.Write(res); err != nil {
-        log.Printf("Failed to write response: %v", err)
-    }
+		log.Printf("Failed to write response: %v", err)
+	}
 }
 
 // ----------------------------------------------------------------------------
@@ -60,18 +59,17 @@ func GetCoverageDefinition(w http.ResponseWriter, r *http.Request) {
 	// find the one with the matching identifier
 	// ----------------------------------------------------------------------------
 	requestResult := CoverageDefinitionDAO.GetCoverageDefinition(data.Id)
-	
+
 	// ----------------------------------------------------------------------------
 	// Marshal the model into a JSON object
 	// ----------------------------------------------------------------------------
-	res,_ := json.Marshal(requestResult)
+	res, _ := json.Marshal(requestResult)
 
 	w.WriteHeader(http.StatusOK)
 	if _, err := w.Write(res); err != nil {
-        log.Printf("Failed to write response: %v", err)
-    }
+		log.Printf("Failed to write response: %v", err)
+	}
 }
-
 
 // ----------------------------------------------------------------------------
 // GetAll controller, delegates to CoverageDefinitionDAO for database read of all CoverageDefinitions
@@ -81,16 +79,16 @@ func GetAllCoverageDefinition(w http.ResponseWriter, r *http.Request) {
 	// Delegate to the CoverageDefinition data access object to get all
 	// ----------------------------------------------------------------------------
 	requestResult := CoverageDefinitionDAO.GetAllCoverageDefinition()
-	
+
 	// ----------------------------------------------------------------------------
 	// Marshal the model into a JSON object
 	// ----------------------------------------------------------------------------
-	res,_ := json.Marshal(requestResult)
+	res, _ := json.Marshal(requestResult)
 
 	w.WriteHeader(http.StatusOK)
 	if _, err := w.Write(res); err != nil {
-        log.Printf("Failed to write response: %v", err)
-    }
+		log.Printf("Failed to write response: %v", err)
+	}
 }
 
 // ----------------------------------------------------------------------------
@@ -101,7 +99,7 @@ func UpdateCoverageDefinition(w http.ResponseWriter, r *http.Request) {
 	// Initialize an empty CoverageDefinition model
 	// ----------------------------------------------------------------------------
 	var data = model.CoverageDefinition{}
-	
+
 	// ----------------------------------------------------------------------------
 	// Parse the body into a CoverageDefinition model structure
 	// ----------------------------------------------------------------------------
@@ -119,8 +117,8 @@ func UpdateCoverageDefinition(w http.ResponseWriter, r *http.Request) {
 	res, _ := json.Marshal(requestResult)
 	w.WriteHeader(http.StatusOK)
 	if _, err := w.Write(res); err != nil {
-        log.Printf("Failed to write response: %v", err)
-    }
+		log.Printf("Failed to write response: %v", err)
+	}
 }
 
 // ----------------------------------------------------------------------------
@@ -140,24 +138,24 @@ func DeleteCoverageDefinition(w http.ResponseWriter, r *http.Request) {
 	// ----------------------------------------------------------------------------
 	// Delegate to the CoverageDefinition data access object
 	// delete the one with the matching identifier
-	// ----------------------------------------------------------------------------	
+	// ----------------------------------------------------------------------------
 	requestResult := CoverageDefinitionDAO.DeleteCoverageDefinition(data.Id)
 
 	// ----------------------------------------------------------------------------
 	// Marshal the model into a JSON object
 	// ----------------------------------------------------------------------------
 	res, _ := json.Marshal(requestResult)
-	
+
 	w.WriteHeader(http.StatusOK)
 	if _, err := w.Write(res); err != nil {
-        log.Printf("Failed to write response: %v", err)
-    }
+		log.Printf("Failed to write response: %v", err)
+	}
 }
 
-	// ----------------------------------------------------------------------------
-	// assigns a Product on a CoverageDefinition
-	// delegates to an ORM handler
-	// ----------------------------------------------------------------------------
+// ----------------------------------------------------------------------------
+// assigns a Product on a CoverageDefinition
+// delegates to an ORM handler
+// ----------------------------------------------------------------------------
 func AssignProductToCoverageDefinition(w http.ResponseWriter, r *http.Request) {
 
 	// ----------------------------------------------------------------------------
@@ -181,15 +179,15 @@ func AssignProductToCoverageDefinition(w http.ResponseWriter, r *http.Request) {
 	res, _ := json.Marshal(requestResult)
 	w.WriteHeader(http.StatusOK)
 	if _, err := w.Write(res); err != nil {
-        log.Printf("Failed to write response: %v", err)
-    }
+		log.Printf("Failed to write response: %v", err)
+	}
 }
 
-	// ----------------------------------------------------------------------------
-	// unassigns a Product on a CoverageDefinition
-	// delegates to the ORM handler
-	// ----------------------------------------------------------------------------
-func UnassignProductFromCoverageDefinition( w http.ResponseWriter, r *http.Request ) {
+// ----------------------------------------------------------------------------
+// unassigns a Product on a CoverageDefinition
+// delegates to the ORM handler
+// ----------------------------------------------------------------------------
+func UnassignProductFromCoverageDefinition(w http.ResponseWriter, r *http.Request) {
 
 	// ----------------------------------------------------------------------------
 	// Initialize an empty UnassignRequest model
@@ -212,8 +210,6 @@ func UnassignProductFromCoverageDefinition( w http.ResponseWriter, r *http.Reque
 	res, _ := json.Marshal(requestResult)
 	w.WriteHeader(http.StatusOK)
 	if _, err := w.Write(res); err != nil {
-        log.Printf("Failed to write response: %v", err)
-    }
+		log.Printf("Failed to write response: %v", err)
+	}
 }
-
-

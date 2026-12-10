@@ -1,13 +1,12 @@
-
 package controller
 
 import (
-    InsurerDAO "insuranceongolang/internal/dao"
-    "insuranceongolang/internal/model"
-    "insuranceongolang/internal/utils"
-    "net/http"
-    "encoding/json"
-    "log"
+	"encoding/json"
+	InsurerDAO "insuranceongolang/internal/dao"
+	"insuranceongolang/internal/model"
+	"insuranceongolang/internal/utils"
+	"log"
+	"net/http"
 )
 
 // ----------------------------------------------------------------------------
@@ -18,7 +17,7 @@ func CreateInsurer(w http.ResponseWriter, r *http.Request) {
 	// Initialize an empty Insurer model
 	// ----------------------------------------------------------------------------
 	data := model.Insurer{}
-	
+
 	// ----------------------------------------------------------------------------
 	// Parse the body into a Insurer model structure
 	// ----------------------------------------------------------------------------
@@ -27,17 +26,17 @@ func CreateInsurer(w http.ResponseWriter, r *http.Request) {
 	// ----------------------------------------------------------------------------
 	// Delegate to the Insurer data access object to create
 	// ----------------------------------------------------------------------------
-	requestResult := InsurerDAO.CreateInsurer( data )
-	
+	requestResult := InsurerDAO.CreateInsurer(data)
+
 	// ----------------------------------------------------------------------------
 	// Marshal the model into a JSON object
 	// ----------------------------------------------------------------------------
-	res,_ := json.Marshal(requestResult)
+	res, _ := json.Marshal(requestResult)
 
 	w.WriteHeader(http.StatusOK)
 	if _, err := w.Write(res); err != nil {
-        log.Printf("Failed to write response: %v", err)
-    }
+		log.Printf("Failed to write response: %v", err)
+	}
 }
 
 // ----------------------------------------------------------------------------
@@ -60,18 +59,17 @@ func GetInsurer(w http.ResponseWriter, r *http.Request) {
 	// find the one with the matching identifier
 	// ----------------------------------------------------------------------------
 	requestResult := InsurerDAO.GetInsurer(data.Id)
-	
+
 	// ----------------------------------------------------------------------------
 	// Marshal the model into a JSON object
 	// ----------------------------------------------------------------------------
-	res,_ := json.Marshal(requestResult)
+	res, _ := json.Marshal(requestResult)
 
 	w.WriteHeader(http.StatusOK)
 	if _, err := w.Write(res); err != nil {
-        log.Printf("Failed to write response: %v", err)
-    }
+		log.Printf("Failed to write response: %v", err)
+	}
 }
-
 
 // ----------------------------------------------------------------------------
 // GetAll controller, delegates to InsurerDAO for database read of all Insurers
@@ -81,16 +79,16 @@ func GetAllInsurer(w http.ResponseWriter, r *http.Request) {
 	// Delegate to the Insurer data access object to get all
 	// ----------------------------------------------------------------------------
 	requestResult := InsurerDAO.GetAllInsurer()
-	
+
 	// ----------------------------------------------------------------------------
 	// Marshal the model into a JSON object
 	// ----------------------------------------------------------------------------
-	res,_ := json.Marshal(requestResult)
+	res, _ := json.Marshal(requestResult)
 
 	w.WriteHeader(http.StatusOK)
 	if _, err := w.Write(res); err != nil {
-        log.Printf("Failed to write response: %v", err)
-    }
+		log.Printf("Failed to write response: %v", err)
+	}
 }
 
 // ----------------------------------------------------------------------------
@@ -101,7 +99,7 @@ func UpdateInsurer(w http.ResponseWriter, r *http.Request) {
 	// Initialize an empty Insurer model
 	// ----------------------------------------------------------------------------
 	var data = model.Insurer{}
-	
+
 	// ----------------------------------------------------------------------------
 	// Parse the body into a Insurer model structure
 	// ----------------------------------------------------------------------------
@@ -119,8 +117,8 @@ func UpdateInsurer(w http.ResponseWriter, r *http.Request) {
 	res, _ := json.Marshal(requestResult)
 	w.WriteHeader(http.StatusOK)
 	if _, err := w.Write(res); err != nil {
-        log.Printf("Failed to write response: %v", err)
-    }
+		log.Printf("Failed to write response: %v", err)
+	}
 }
 
 // ----------------------------------------------------------------------------
@@ -140,25 +138,24 @@ func DeleteInsurer(w http.ResponseWriter, r *http.Request) {
 	// ----------------------------------------------------------------------------
 	// Delegate to the Insurer data access object
 	// delete the one with the matching identifier
-	// ----------------------------------------------------------------------------	
+	// ----------------------------------------------------------------------------
 	requestResult := InsurerDAO.DeleteInsurer(data.Id)
 
 	// ----------------------------------------------------------------------------
 	// Marshal the model into a JSON object
 	// ----------------------------------------------------------------------------
 	res, _ := json.Marshal(requestResult)
-	
+
 	w.WriteHeader(http.StatusOK)
 	if _, err := w.Write(res); err != nil {
-        log.Printf("Failed to write response: %v", err)
-    }
+		log.Printf("Failed to write response: %v", err)
+	}
 }
 
-
-	// ----------------------------------------------------------------------------
-	// adds one or more productsIds as a Products to a Insurer
-	// ----------------------------------------------------------------------------
-func AddProductsToInsurer(w http.ResponseWriter, r *http.Request)  {
+// ----------------------------------------------------------------------------
+// adds one or more productsIds as a Products to a Insurer
+// ----------------------------------------------------------------------------
+func AddProductsToInsurer(w http.ResponseWriter, r *http.Request) {
 
 	// ----------------------------------------------------------------------------
 	// Initialize an empty AddToRequest model
@@ -181,15 +178,15 @@ func AddProductsToInsurer(w http.ResponseWriter, r *http.Request)  {
 	res, _ := json.Marshal(requestResult)
 	w.WriteHeader(http.StatusOK)
 	if _, err := w.Write(res); err != nil {
-        log.Printf("Failed to write response: %v", err)
-    }
+		log.Printf("Failed to write response: %v", err)
+	}
 }
 
-	// ----------------------------------------------------------------------------
-	// removes one or more productsIds as a Products from a Insurer
-	// delegates via URI to an ORM handler
-	// ----------------------------------------------------------------------------
-func RemoveProductsFromInsurer(w http.ResponseWriter, r *http.Request)  {
+// ----------------------------------------------------------------------------
+// removes one or more productsIds as a Products from a Insurer
+// delegates via URI to an ORM handler
+// ----------------------------------------------------------------------------
+func RemoveProductsFromInsurer(w http.ResponseWriter, r *http.Request) {
 
 	// ----------------------------------------------------------------------------
 	// Initialize an empty RemoveFromRequest model
@@ -212,14 +209,14 @@ func RemoveProductsFromInsurer(w http.ResponseWriter, r *http.Request)  {
 	res, _ := json.Marshal(requestResult)
 	w.WriteHeader(http.StatusOK)
 	if _, err := w.Write(res); err != nil {
-        log.Printf("Failed to write response: %v", err)
-    }
+		log.Printf("Failed to write response: %v", err)
+	}
 }
-		
-	// ----------------------------------------------------------------------------
-	// adds one or more distributionPartnersIds as a DistributionPartners to a Insurer
-	// ----------------------------------------------------------------------------
-func AddDistributionPartnersToInsurer(w http.ResponseWriter, r *http.Request)  {
+
+// ----------------------------------------------------------------------------
+// adds one or more distributionPartnersIds as a DistributionPartners to a Insurer
+// ----------------------------------------------------------------------------
+func AddDistributionPartnersToInsurer(w http.ResponseWriter, r *http.Request) {
 
 	// ----------------------------------------------------------------------------
 	// Initialize an empty AddToRequest model
@@ -242,15 +239,15 @@ func AddDistributionPartnersToInsurer(w http.ResponseWriter, r *http.Request)  {
 	res, _ := json.Marshal(requestResult)
 	w.WriteHeader(http.StatusOK)
 	if _, err := w.Write(res); err != nil {
-        log.Printf("Failed to write response: %v", err)
-    }
+		log.Printf("Failed to write response: %v", err)
+	}
 }
 
-	// ----------------------------------------------------------------------------
-	// removes one or more distributionPartnersIds as a DistributionPartners from a Insurer
-	// delegates via URI to an ORM handler
-	// ----------------------------------------------------------------------------
-func RemoveDistributionPartnersFromInsurer(w http.ResponseWriter, r *http.Request)  {
+// ----------------------------------------------------------------------------
+// removes one or more distributionPartnersIds as a DistributionPartners from a Insurer
+// delegates via URI to an ORM handler
+// ----------------------------------------------------------------------------
+func RemoveDistributionPartnersFromInsurer(w http.ResponseWriter, r *http.Request) {
 
 	// ----------------------------------------------------------------------------
 	// Initialize an empty RemoveFromRequest model
@@ -273,14 +270,14 @@ func RemoveDistributionPartnersFromInsurer(w http.ResponseWriter, r *http.Reques
 	res, _ := json.Marshal(requestResult)
 	w.WriteHeader(http.StatusOK)
 	if _, err := w.Write(res); err != nil {
-        log.Printf("Failed to write response: %v", err)
-    }
+		log.Printf("Failed to write response: %v", err)
+	}
 }
-		
-	// ----------------------------------------------------------------------------
-	// adds one or more policiesIds as a Policies to a Insurer
-	// ----------------------------------------------------------------------------
-func AddPoliciesToInsurer(w http.ResponseWriter, r *http.Request)  {
+
+// ----------------------------------------------------------------------------
+// adds one or more policiesIds as a Policies to a Insurer
+// ----------------------------------------------------------------------------
+func AddPoliciesToInsurer(w http.ResponseWriter, r *http.Request) {
 
 	// ----------------------------------------------------------------------------
 	// Initialize an empty AddToRequest model
@@ -303,15 +300,15 @@ func AddPoliciesToInsurer(w http.ResponseWriter, r *http.Request)  {
 	res, _ := json.Marshal(requestResult)
 	w.WriteHeader(http.StatusOK)
 	if _, err := w.Write(res); err != nil {
-        log.Printf("Failed to write response: %v", err)
-    }
+		log.Printf("Failed to write response: %v", err)
+	}
 }
 
-	// ----------------------------------------------------------------------------
-	// removes one or more policiesIds as a Policies from a Insurer
-	// delegates via URI to an ORM handler
-	// ----------------------------------------------------------------------------
-func RemovePoliciesFromInsurer(w http.ResponseWriter, r *http.Request)  {
+// ----------------------------------------------------------------------------
+// removes one or more policiesIds as a Policies from a Insurer
+// delegates via URI to an ORM handler
+// ----------------------------------------------------------------------------
+func RemovePoliciesFromInsurer(w http.ResponseWriter, r *http.Request) {
 
 	// ----------------------------------------------------------------------------
 	// Initialize an empty RemoveFromRequest model
@@ -334,14 +331,14 @@ func RemovePoliciesFromInsurer(w http.ResponseWriter, r *http.Request)  {
 	res, _ := json.Marshal(requestResult)
 	w.WriteHeader(http.StatusOK)
 	if _, err := w.Write(res); err != nil {
-        log.Printf("Failed to write response: %v", err)
-    }
+		log.Printf("Failed to write response: %v", err)
+	}
 }
-		
-	// ----------------------------------------------------------------------------
-	// adds one or more claimsIds as a Claims to a Insurer
-	// ----------------------------------------------------------------------------
-func AddClaimsToInsurer(w http.ResponseWriter, r *http.Request)  {
+
+// ----------------------------------------------------------------------------
+// adds one or more claimsIds as a Claims to a Insurer
+// ----------------------------------------------------------------------------
+func AddClaimsToInsurer(w http.ResponseWriter, r *http.Request) {
 
 	// ----------------------------------------------------------------------------
 	// Initialize an empty AddToRequest model
@@ -364,15 +361,15 @@ func AddClaimsToInsurer(w http.ResponseWriter, r *http.Request)  {
 	res, _ := json.Marshal(requestResult)
 	w.WriteHeader(http.StatusOK)
 	if _, err := w.Write(res); err != nil {
-        log.Printf("Failed to write response: %v", err)
-    }
+		log.Printf("Failed to write response: %v", err)
+	}
 }
 
-	// ----------------------------------------------------------------------------
-	// removes one or more claimsIds as a Claims from a Insurer
-	// delegates via URI to an ORM handler
-	// ----------------------------------------------------------------------------
-func RemoveClaimsFromInsurer(w http.ResponseWriter, r *http.Request)  {
+// ----------------------------------------------------------------------------
+// removes one or more claimsIds as a Claims from a Insurer
+// delegates via URI to an ORM handler
+// ----------------------------------------------------------------------------
+func RemoveClaimsFromInsurer(w http.ResponseWriter, r *http.Request) {
 
 	// ----------------------------------------------------------------------------
 	// Initialize an empty RemoveFromRequest model
@@ -395,14 +392,14 @@ func RemoveClaimsFromInsurer(w http.ResponseWriter, r *http.Request)  {
 	res, _ := json.Marshal(requestResult)
 	w.WriteHeader(http.StatusOK)
 	if _, err := w.Write(res); err != nil {
-        log.Printf("Failed to write response: %v", err)
-    }
+		log.Printf("Failed to write response: %v", err)
+	}
 }
-		
-	// ----------------------------------------------------------------------------
-	// adds one or more reinsuranceAgreementsIds as a ReinsuranceAgreements to a Insurer
-	// ----------------------------------------------------------------------------
-func AddReinsuranceAgreementsToInsurer(w http.ResponseWriter, r *http.Request)  {
+
+// ----------------------------------------------------------------------------
+// adds one or more reinsuranceAgreementsIds as a ReinsuranceAgreements to a Insurer
+// ----------------------------------------------------------------------------
+func AddReinsuranceAgreementsToInsurer(w http.ResponseWriter, r *http.Request) {
 
 	// ----------------------------------------------------------------------------
 	// Initialize an empty AddToRequest model
@@ -425,15 +422,15 @@ func AddReinsuranceAgreementsToInsurer(w http.ResponseWriter, r *http.Request)  
 	res, _ := json.Marshal(requestResult)
 	w.WriteHeader(http.StatusOK)
 	if _, err := w.Write(res); err != nil {
-        log.Printf("Failed to write response: %v", err)
-    }
+		log.Printf("Failed to write response: %v", err)
+	}
 }
 
-	// ----------------------------------------------------------------------------
-	// removes one or more reinsuranceAgreementsIds as a ReinsuranceAgreements from a Insurer
-	// delegates via URI to an ORM handler
-	// ----------------------------------------------------------------------------
-func RemoveReinsuranceAgreementsFromInsurer(w http.ResponseWriter, r *http.Request)  {
+// ----------------------------------------------------------------------------
+// removes one or more reinsuranceAgreementsIds as a ReinsuranceAgreements from a Insurer
+// delegates via URI to an ORM handler
+// ----------------------------------------------------------------------------
+func RemoveReinsuranceAgreementsFromInsurer(w http.ResponseWriter, r *http.Request) {
 
 	// ----------------------------------------------------------------------------
 	// Initialize an empty RemoveFromRequest model
@@ -456,7 +453,6 @@ func RemoveReinsuranceAgreementsFromInsurer(w http.ResponseWriter, r *http.Reque
 	res, _ := json.Marshal(requestResult)
 	w.WriteHeader(http.StatusOK)
 	if _, err := w.Write(res); err != nil {
-        log.Printf("Failed to write response: %v", err)
-    }
+		log.Printf("Failed to write response: %v", err)
+	}
 }
-		

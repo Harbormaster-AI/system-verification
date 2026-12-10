@@ -1,13 +1,12 @@
-
 package controller
 
 import (
-    CustomerDAO "insuranceongolang/internal/dao"
-    "insuranceongolang/internal/model"
-    "insuranceongolang/internal/utils"
-    "net/http"
-    "encoding/json"
-    "log"
+	"encoding/json"
+	CustomerDAO "insuranceongolang/internal/dao"
+	"insuranceongolang/internal/model"
+	"insuranceongolang/internal/utils"
+	"log"
+	"net/http"
 )
 
 // ----------------------------------------------------------------------------
@@ -18,7 +17,7 @@ func CreateCustomer(w http.ResponseWriter, r *http.Request) {
 	// Initialize an empty Customer model
 	// ----------------------------------------------------------------------------
 	data := model.Customer{}
-	
+
 	// ----------------------------------------------------------------------------
 	// Parse the body into a Customer model structure
 	// ----------------------------------------------------------------------------
@@ -27,17 +26,17 @@ func CreateCustomer(w http.ResponseWriter, r *http.Request) {
 	// ----------------------------------------------------------------------------
 	// Delegate to the Customer data access object to create
 	// ----------------------------------------------------------------------------
-	requestResult := CustomerDAO.CreateCustomer( data )
-	
+	requestResult := CustomerDAO.CreateCustomer(data)
+
 	// ----------------------------------------------------------------------------
 	// Marshal the model into a JSON object
 	// ----------------------------------------------------------------------------
-	res,_ := json.Marshal(requestResult)
+	res, _ := json.Marshal(requestResult)
 
 	w.WriteHeader(http.StatusOK)
 	if _, err := w.Write(res); err != nil {
-        log.Printf("Failed to write response: %v", err)
-    }
+		log.Printf("Failed to write response: %v", err)
+	}
 }
 
 // ----------------------------------------------------------------------------
@@ -60,18 +59,17 @@ func GetCustomer(w http.ResponseWriter, r *http.Request) {
 	// find the one with the matching identifier
 	// ----------------------------------------------------------------------------
 	requestResult := CustomerDAO.GetCustomer(data.Id)
-	
+
 	// ----------------------------------------------------------------------------
 	// Marshal the model into a JSON object
 	// ----------------------------------------------------------------------------
-	res,_ := json.Marshal(requestResult)
+	res, _ := json.Marshal(requestResult)
 
 	w.WriteHeader(http.StatusOK)
 	if _, err := w.Write(res); err != nil {
-        log.Printf("Failed to write response: %v", err)
-    }
+		log.Printf("Failed to write response: %v", err)
+	}
 }
-
 
 // ----------------------------------------------------------------------------
 // GetAll controller, delegates to CustomerDAO for database read of all Customers
@@ -81,16 +79,16 @@ func GetAllCustomer(w http.ResponseWriter, r *http.Request) {
 	// Delegate to the Customer data access object to get all
 	// ----------------------------------------------------------------------------
 	requestResult := CustomerDAO.GetAllCustomer()
-	
+
 	// ----------------------------------------------------------------------------
 	// Marshal the model into a JSON object
 	// ----------------------------------------------------------------------------
-	res,_ := json.Marshal(requestResult)
+	res, _ := json.Marshal(requestResult)
 
 	w.WriteHeader(http.StatusOK)
 	if _, err := w.Write(res); err != nil {
-        log.Printf("Failed to write response: %v", err)
-    }
+		log.Printf("Failed to write response: %v", err)
+	}
 }
 
 // ----------------------------------------------------------------------------
@@ -101,7 +99,7 @@ func UpdateCustomer(w http.ResponseWriter, r *http.Request) {
 	// Initialize an empty Customer model
 	// ----------------------------------------------------------------------------
 	var data = model.Customer{}
-	
+
 	// ----------------------------------------------------------------------------
 	// Parse the body into a Customer model structure
 	// ----------------------------------------------------------------------------
@@ -119,8 +117,8 @@ func UpdateCustomer(w http.ResponseWriter, r *http.Request) {
 	res, _ := json.Marshal(requestResult)
 	w.WriteHeader(http.StatusOK)
 	if _, err := w.Write(res); err != nil {
-        log.Printf("Failed to write response: %v", err)
-    }
+		log.Printf("Failed to write response: %v", err)
+	}
 }
 
 // ----------------------------------------------------------------------------
@@ -140,25 +138,24 @@ func DeleteCustomer(w http.ResponseWriter, r *http.Request) {
 	// ----------------------------------------------------------------------------
 	// Delegate to the Customer data access object
 	// delete the one with the matching identifier
-	// ----------------------------------------------------------------------------	
+	// ----------------------------------------------------------------------------
 	requestResult := CustomerDAO.DeleteCustomer(data.Id)
 
 	// ----------------------------------------------------------------------------
 	// Marshal the model into a JSON object
 	// ----------------------------------------------------------------------------
 	res, _ := json.Marshal(requestResult)
-	
+
 	w.WriteHeader(http.StatusOK)
 	if _, err := w.Write(res); err != nil {
-        log.Printf("Failed to write response: %v", err)
-    }
+		log.Printf("Failed to write response: %v", err)
+	}
 }
 
-
-	// ----------------------------------------------------------------------------
-	// adds one or more applicationsIds as a Applications to a Customer
-	// ----------------------------------------------------------------------------
-func AddApplicationsToCustomer(w http.ResponseWriter, r *http.Request)  {
+// ----------------------------------------------------------------------------
+// adds one or more applicationsIds as a Applications to a Customer
+// ----------------------------------------------------------------------------
+func AddApplicationsToCustomer(w http.ResponseWriter, r *http.Request) {
 
 	// ----------------------------------------------------------------------------
 	// Initialize an empty AddToRequest model
@@ -181,15 +178,15 @@ func AddApplicationsToCustomer(w http.ResponseWriter, r *http.Request)  {
 	res, _ := json.Marshal(requestResult)
 	w.WriteHeader(http.StatusOK)
 	if _, err := w.Write(res); err != nil {
-        log.Printf("Failed to write response: %v", err)
-    }
+		log.Printf("Failed to write response: %v", err)
+	}
 }
 
-	// ----------------------------------------------------------------------------
-	// removes one or more applicationsIds as a Applications from a Customer
-	// delegates via URI to an ORM handler
-	// ----------------------------------------------------------------------------
-func RemoveApplicationsFromCustomer(w http.ResponseWriter, r *http.Request)  {
+// ----------------------------------------------------------------------------
+// removes one or more applicationsIds as a Applications from a Customer
+// delegates via URI to an ORM handler
+// ----------------------------------------------------------------------------
+func RemoveApplicationsFromCustomer(w http.ResponseWriter, r *http.Request) {
 
 	// ----------------------------------------------------------------------------
 	// Initialize an empty RemoveFromRequest model
@@ -212,14 +209,14 @@ func RemoveApplicationsFromCustomer(w http.ResponseWriter, r *http.Request)  {
 	res, _ := json.Marshal(requestResult)
 	w.WriteHeader(http.StatusOK)
 	if _, err := w.Write(res); err != nil {
-        log.Printf("Failed to write response: %v", err)
-    }
+		log.Printf("Failed to write response: %v", err)
+	}
 }
-		
-	// ----------------------------------------------------------------------------
-	// adds one or more policiesIds as a Policies to a Customer
-	// ----------------------------------------------------------------------------
-func AddPoliciesToCustomer(w http.ResponseWriter, r *http.Request)  {
+
+// ----------------------------------------------------------------------------
+// adds one or more policiesIds as a Policies to a Customer
+// ----------------------------------------------------------------------------
+func AddPoliciesToCustomer(w http.ResponseWriter, r *http.Request) {
 
 	// ----------------------------------------------------------------------------
 	// Initialize an empty AddToRequest model
@@ -242,15 +239,15 @@ func AddPoliciesToCustomer(w http.ResponseWriter, r *http.Request)  {
 	res, _ := json.Marshal(requestResult)
 	w.WriteHeader(http.StatusOK)
 	if _, err := w.Write(res); err != nil {
-        log.Printf("Failed to write response: %v", err)
-    }
+		log.Printf("Failed to write response: %v", err)
+	}
 }
 
-	// ----------------------------------------------------------------------------
-	// removes one or more policiesIds as a Policies from a Customer
-	// delegates via URI to an ORM handler
-	// ----------------------------------------------------------------------------
-func RemovePoliciesFromCustomer(w http.ResponseWriter, r *http.Request)  {
+// ----------------------------------------------------------------------------
+// removes one or more policiesIds as a Policies from a Customer
+// delegates via URI to an ORM handler
+// ----------------------------------------------------------------------------
+func RemovePoliciesFromCustomer(w http.ResponseWriter, r *http.Request) {
 
 	// ----------------------------------------------------------------------------
 	// Initialize an empty RemoveFromRequest model
@@ -273,14 +270,14 @@ func RemovePoliciesFromCustomer(w http.ResponseWriter, r *http.Request)  {
 	res, _ := json.Marshal(requestResult)
 	w.WriteHeader(http.StatusOK)
 	if _, err := w.Write(res); err != nil {
-        log.Printf("Failed to write response: %v", err)
-    }
+		log.Printf("Failed to write response: %v", err)
+	}
 }
-		
-	// ----------------------------------------------------------------------------
-	// adds one or more claimsIds as a Claims to a Customer
-	// ----------------------------------------------------------------------------
-func AddClaimsToCustomer(w http.ResponseWriter, r *http.Request)  {
+
+// ----------------------------------------------------------------------------
+// adds one or more claimsIds as a Claims to a Customer
+// ----------------------------------------------------------------------------
+func AddClaimsToCustomer(w http.ResponseWriter, r *http.Request) {
 
 	// ----------------------------------------------------------------------------
 	// Initialize an empty AddToRequest model
@@ -303,15 +300,15 @@ func AddClaimsToCustomer(w http.ResponseWriter, r *http.Request)  {
 	res, _ := json.Marshal(requestResult)
 	w.WriteHeader(http.StatusOK)
 	if _, err := w.Write(res); err != nil {
-        log.Printf("Failed to write response: %v", err)
-    }
+		log.Printf("Failed to write response: %v", err)
+	}
 }
 
-	// ----------------------------------------------------------------------------
-	// removes one or more claimsIds as a Claims from a Customer
-	// delegates via URI to an ORM handler
-	// ----------------------------------------------------------------------------
-func RemoveClaimsFromCustomer(w http.ResponseWriter, r *http.Request)  {
+// ----------------------------------------------------------------------------
+// removes one or more claimsIds as a Claims from a Customer
+// delegates via URI to an ORM handler
+// ----------------------------------------------------------------------------
+func RemoveClaimsFromCustomer(w http.ResponseWriter, r *http.Request) {
 
 	// ----------------------------------------------------------------------------
 	// Initialize an empty RemoveFromRequest model
@@ -334,14 +331,14 @@ func RemoveClaimsFromCustomer(w http.ResponseWriter, r *http.Request)  {
 	res, _ := json.Marshal(requestResult)
 	w.WriteHeader(http.StatusOK)
 	if _, err := w.Write(res); err != nil {
-        log.Printf("Failed to write response: %v", err)
-    }
+		log.Printf("Failed to write response: %v", err)
+	}
 }
-		
-	// ----------------------------------------------------------------------------
-	// adds one or more agentsIds as a Agents to a Customer
-	// ----------------------------------------------------------------------------
-func AddAgentsToCustomer(w http.ResponseWriter, r *http.Request)  {
+
+// ----------------------------------------------------------------------------
+// adds one or more agentsIds as a Agents to a Customer
+// ----------------------------------------------------------------------------
+func AddAgentsToCustomer(w http.ResponseWriter, r *http.Request) {
 
 	// ----------------------------------------------------------------------------
 	// Initialize an empty AddToRequest model
@@ -364,15 +361,15 @@ func AddAgentsToCustomer(w http.ResponseWriter, r *http.Request)  {
 	res, _ := json.Marshal(requestResult)
 	w.WriteHeader(http.StatusOK)
 	if _, err := w.Write(res); err != nil {
-        log.Printf("Failed to write response: %v", err)
-    }
+		log.Printf("Failed to write response: %v", err)
+	}
 }
 
-	// ----------------------------------------------------------------------------
-	// removes one or more agentsIds as a Agents from a Customer
-	// delegates via URI to an ORM handler
-	// ----------------------------------------------------------------------------
-func RemoveAgentsFromCustomer(w http.ResponseWriter, r *http.Request)  {
+// ----------------------------------------------------------------------------
+// removes one or more agentsIds as a Agents from a Customer
+// delegates via URI to an ORM handler
+// ----------------------------------------------------------------------------
+func RemoveAgentsFromCustomer(w http.ResponseWriter, r *http.Request) {
 
 	// ----------------------------------------------------------------------------
 	// Initialize an empty RemoveFromRequest model
@@ -395,14 +392,14 @@ func RemoveAgentsFromCustomer(w http.ResponseWriter, r *http.Request)  {
 	res, _ := json.Marshal(requestResult)
 	w.WriteHeader(http.StatusOK)
 	if _, err := w.Write(res); err != nil {
-        log.Printf("Failed to write response: %v", err)
-    }
+		log.Printf("Failed to write response: %v", err)
+	}
 }
-		
-	// ----------------------------------------------------------------------------
-	// adds one or more beneficiariesIds as a Beneficiaries to a Customer
-	// ----------------------------------------------------------------------------
-func AddBeneficiariesToCustomer(w http.ResponseWriter, r *http.Request)  {
+
+// ----------------------------------------------------------------------------
+// adds one or more beneficiariesIds as a Beneficiaries to a Customer
+// ----------------------------------------------------------------------------
+func AddBeneficiariesToCustomer(w http.ResponseWriter, r *http.Request) {
 
 	// ----------------------------------------------------------------------------
 	// Initialize an empty AddToRequest model
@@ -425,15 +422,15 @@ func AddBeneficiariesToCustomer(w http.ResponseWriter, r *http.Request)  {
 	res, _ := json.Marshal(requestResult)
 	w.WriteHeader(http.StatusOK)
 	if _, err := w.Write(res); err != nil {
-        log.Printf("Failed to write response: %v", err)
-    }
+		log.Printf("Failed to write response: %v", err)
+	}
 }
 
-	// ----------------------------------------------------------------------------
-	// removes one or more beneficiariesIds as a Beneficiaries from a Customer
-	// delegates via URI to an ORM handler
-	// ----------------------------------------------------------------------------
-func RemoveBeneficiariesFromCustomer(w http.ResponseWriter, r *http.Request)  {
+// ----------------------------------------------------------------------------
+// removes one or more beneficiariesIds as a Beneficiaries from a Customer
+// delegates via URI to an ORM handler
+// ----------------------------------------------------------------------------
+func RemoveBeneficiariesFromCustomer(w http.ResponseWriter, r *http.Request) {
 
 	// ----------------------------------------------------------------------------
 	// Initialize an empty RemoveFromRequest model
@@ -456,7 +453,6 @@ func RemoveBeneficiariesFromCustomer(w http.ResponseWriter, r *http.Request)  {
 	res, _ := json.Marshal(requestResult)
 	w.WriteHeader(http.StatusOK)
 	if _, err := w.Write(res); err != nil {
-        log.Printf("Failed to write response: %v", err)
-    }
+		log.Printf("Failed to write response: %v", err)
+	}
 }
-		

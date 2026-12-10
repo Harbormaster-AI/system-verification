@@ -1,23 +1,21 @@
-
 package dao
 
 import (
-    "insuranceongolang/internal/model"
-    "insuranceongolang/internal/utils"
-    "fmt"
-    "strings"
-    "github.com/google/uuid"
+	"fmt"
+	"github.com/google/uuid"
+	"insuranceongolang/internal/model"
+	"insuranceongolang/internal/utils"
+	"strings"
 )
 
-
 func init() {
-	fmt.Println( strings.ToTitle( "Initializing DocumentDAO..." ) )
+	fmt.Println(strings.ToTitle("Initializing DocumentDAO..."))
 }
 
-//----------------------------------------------------------------------------
+// ----------------------------------------------------------------------------
 // CreateDocument - creates a new db entry
-//----------------------------------------------------------------------------
-func CreateDocument(obj model.Document)(utils.RequestResult){
+// ----------------------------------------------------------------------------
+func CreateDocument(obj model.Document) utils.RequestResult {
 	//----------------------------------------------------------------------------
 	// variable initialization
 	//----------------------------------------------------------------------------
@@ -30,26 +28,25 @@ func CreateDocument(obj model.Document)(utils.RequestResult){
 	result := utils.GetDB().Create(&obj).Error
 
 	if result == nil {
-	    createMsg = fmt.Sprintf( "Created a Document with ID=%v", obj.ID )
-	    success = true
+		createMsg = fmt.Sprintf("Created a Document with ID=%v", obj.ID)
+		success = true
 	} else {
-		createMsg = fmt.Sprintf( "Failed trying to create a Document. Result: %s", result )
+		createMsg = fmt.Sprintf("Failed trying to create a Document. Result: %s", result)
 		success = false
 	}
 
-    return utils.RequestResult{
-        Success:    success,
-        Msg:        createMsg,
-        Call:       "CreateDocument",
-        Data:       obj,
-    }
+	return utils.RequestResult{
+		Success: success,
+		Msg:     createMsg,
+		Call:    "CreateDocument",
+		Data:    obj,
+	}
 }
 
-
-//----------------------------------------------------------------------------
+// ----------------------------------------------------------------------------
 // GetDocument - returns the matching the provided identifier
-//----------------------------------------------------------------------------
-func GetDocument(id uuid.UUID)(utils.RequestResult){
+// ----------------------------------------------------------------------------
+func GetDocument(id uuid.UUID) utils.RequestResult {
 	//----------------------------------------------------------------------------
 	// variable initialization
 	//----------------------------------------------------------------------------
@@ -67,26 +64,26 @@ func GetDocument(id uuid.UUID)(utils.RequestResult){
 	result := utils.GetDB().First(&obj, id).Error // find first using identifier
 
 	if result == nil {
-	    getMsg = fmt.Sprintf( "Retrieved a Document using ID=%v", id )
-	    success = true
+		getMsg = fmt.Sprintf("Retrieved a Document using ID=%v", id)
+		success = true
 	} else {
-		getMsg = fmt.Sprintf( "Failed trying to retrieve a Document using ID=%v", id )
+		getMsg = fmt.Sprintf("Failed trying to retrieve a Document using ID=%v", id)
 		success = false
 	}
 
-    return utils.RequestResult{
-        Success:    success,
-        Msg:        getMsg,
-        Call:       "GetDocument",
-        Data:       obj,
-    }
+	return utils.RequestResult{
+		Success: success,
+		Msg:     getMsg,
+		Call:    "GetDocument",
+		Data:    obj,
+	}
 
 }
 
-//----------------------------------------------------------------------------
+// ----------------------------------------------------------------------------
 // GetAllDocument - returns all
-//----------------------------------------------------------------------------
-func GetAllDocument()(requestResult utils.RequestResult){
+// ----------------------------------------------------------------------------
+func GetAllDocument() (requestResult utils.RequestResult) {
 	//----------------------------------------------------------------------------
 	// variable initialization
 	//----------------------------------------------------------------------------
@@ -100,26 +97,26 @@ func GetAllDocument()(requestResult utils.RequestResult){
 	result := utils.GetDB().Find(&objs).Error // find all
 
 	if result == nil {
-	    getAllMsg = "Retrieved all Document"
-	    success = true
+		getAllMsg = "Retrieved all Document"
+		success = true
 	} else {
-		getAllMsg = fmt.Sprintf( "Failed trying to retrieve all Document. Result: %s", result )
+		getAllMsg = fmt.Sprintf("Failed trying to retrieve all Document. Result: %s", result)
 		success = false
 	}
 
-    return utils.RequestResult{
-        Success:    success,
-        Msg:        getAllMsg,
-        Call:       "GetAllDocument",
-        Data:       objs,
-    }
+	return utils.RequestResult{
+		Success: success,
+		Msg:     getAllMsg,
+		Call:    "GetAllDocument",
+		Data:    objs,
+	}
 
 }
 
-//----------------------------------------------------------------------------
+// ----------------------------------------------------------------------------
 // UpdateDocument - updates matching the provided identifier
-//----------------------------------------------------------------------------
-func UpdateDocument(obj model.Document)(requestResult utils.RequestResult){
+// ----------------------------------------------------------------------------
+func UpdateDocument(obj model.Document) (requestResult utils.RequestResult) {
 	//----------------------------------------------------------------------------
 	// variable initialization
 	//----------------------------------------------------------------------------
@@ -132,26 +129,26 @@ func UpdateDocument(obj model.Document)(requestResult utils.RequestResult){
 	result := utils.GetDB().Save(&obj).Error
 
 	if result == nil {
-	    updateMsg = fmt.Sprintf( "Updated a Document using ID=%v", obj.ID )
-	    success = true
+		updateMsg = fmt.Sprintf("Updated a Document using ID=%v", obj.ID)
+		success = true
 	} else {
-		updateMsg = fmt.Sprintf( "Failed trying to update a Document using ID=%v", obj.ID )
+		updateMsg = fmt.Sprintf("Failed trying to update a Document using ID=%v", obj.ID)
 		success = false
 	}
 
 	return utils.RequestResult{
-        Success:    success,
-        Msg:        updateMsg,
-        Call:       "UpdateDocument",
-        Data:       obj,
-    }
+		Success: success,
+		Msg:     updateMsg,
+		Call:    "UpdateDocument",
+		Data:    obj,
+	}
 
 }
 
-//----------------------------------------------------------------------------
+// ----------------------------------------------------------------------------
 // DeleteDocument - deletes matching the provided identifier
-//----------------------------------------------------------------------------
-func DeleteDocument(id uuid.UUID)(requestResult utils.RequestResult){
+// ----------------------------------------------------------------------------
+func DeleteDocument(id uuid.UUID) (requestResult utils.RequestResult) {
 	//----------------------------------------------------------------------------
 	// variable initialization
 	//----------------------------------------------------------------------------
@@ -168,7 +165,7 @@ func DeleteDocument(id uuid.UUID)(requestResult utils.RequestResult){
 		// Need to cast the interface to a model.Document so the ORM can figure
 		// out which table to deal with
 		//----------------------------------------------------------------------------
-		obj,_ := requestResult.Data.(model.Document)
+		obj, _ := requestResult.Data.(model.Document)
 
 		//----------------------------------------------------------------------------
 		// Make call to the ORM to delete
@@ -176,30 +173,29 @@ func DeleteDocument(id uuid.UUID)(requestResult utils.RequestResult){
 		result := utils.GetDB().Delete(&obj).Error // pass pointer of data to Delete
 
 		if result == nil {
-		    deleteMsg = fmt.Sprintf( "Deleted a Document using ID=%v", id )
-		    success = true
+			deleteMsg = fmt.Sprintf("Deleted a Document using ID=%v", id)
+			success = true
 		} else {
-			deleteMsg = fmt.Sprintf( "Failed trying to delete a Document using ID=%v", id )
+			deleteMsg = fmt.Sprintf("Failed trying to delete a Document using ID=%v", id)
 			success = false
 		}
 
-        requestResult = utils.RequestResult{
-            Success:    success,
-            Msg:        deleteMsg,
-            Call:       "DeleteDocument",
-            Data:       requestResult.Data,
-        }
+		requestResult = utils.RequestResult{
+			Success: success,
+			Msg:     deleteMsg,
+			Call:    "DeleteDocument",
+			Data:    requestResult.Data,
+		}
 
 	}
 
 	return requestResult
 }
 
-
-//----------------------------------------------------------------------------
+// ----------------------------------------------------------------------------
 // assigns a Policy on a Document
-//----------------------------------------------------------------------------
-func AssignPolicyToDocument( documentId uuid.UUID, policyId uuid.UUID )(utils.RequestResult){
+// ----------------------------------------------------------------------------
+func AssignPolicyToDocument(documentId uuid.UUID, policyId uuid.UUID) utils.RequestResult {
 
 	//----------------------------------------------------------------------------
 	// Obtain the Document with the matching identifier
@@ -211,7 +207,7 @@ func AssignPolicyToDocument( documentId uuid.UUID, policyId uuid.UUID )(utils.Re
 		// Need to cast the interface to a model.Document so the ORM can figure
 		// out which table to deal with
 		//----------------------------------------------------------------------------
-		parentObj,_ := parentRequestResult.Data. (model.Document)
+		parentObj, _ := parentRequestResult.Data.(model.Document)
 
 		//----------------------------------------------------------------------------
 		// Pass the reference to the ORM to get
@@ -235,24 +231,24 @@ func AssignPolicyToDocument( documentId uuid.UUID, policyId uuid.UUID )(utils.Re
 			//----------------------------------------------------------------------------
 			return UpdateDocument(parentObj)
 		} else {
-			msg := fmt.Sprintf( "Failed trying to read %s using ID=%v", "Policy", policyId )
+			msg := fmt.Sprintf("Failed trying to read %s using ID=%v", "Policy", policyId)
 
-            return utils.RequestResult{
-                        Success:    false,
-                        Msg:        msg,
-                        Call:       "assignPolicy",
-                        Data:       childObj,
-            }
+			return utils.RequestResult{
+				Success: false,
+				Msg:     msg,
+				Call:    "assignPolicy",
+				Data:    childObj,
+			}
 		}
 	} else {
 		return parentRequestResult
 	}
 }
 
-//----------------------------------------------------------------------------
+// ----------------------------------------------------------------------------
 // unassigns a Policy on a Document
-//----------------------------------------------------------------------------
-func UnassignPolicyFromDocument(documentId uuid.UUID)(utils.RequestResult) {
+// ----------------------------------------------------------------------------
+func UnassignPolicyFromDocument(documentId uuid.UUID) utils.RequestResult {
 
 	//----------------------------------------------------------------------------
 	// Obtain the Document with the matching identifier
@@ -264,17 +260,17 @@ func UnassignPolicyFromDocument(documentId uuid.UUID)(utils.RequestResult) {
 		// Need to cast the interface to a model.Document so the ORM can figure
 		// out which table to deal with
 		//----------------------------------------------------------------------------
-		parentObj,_ := parentRequestResult.Data. (model.Document)
+		parentObj, _ := parentRequestResult.Data.(model.Document)
 
 		//----------------------------------------------------------------------------
 		// assign an empty Policy to the Policy
 		//----------------------------------------------------------------------------
-		parentObj.Policy = nil;
+		parentObj.Policy = nil
 
 		//----------------------------------------------------------------------------
 		// assign  nil to the Policy
 		//----------------------------------------------------------------------------
-		parentObj.PolicyId = nil;
+		parentObj.PolicyId = nil
 
 		//----------------------------------------------------------------------------
 		// save the Document
@@ -287,10 +283,10 @@ func UnassignPolicyFromDocument(documentId uuid.UUID)(utils.RequestResult) {
 
 }
 
-//----------------------------------------------------------------------------
+// ----------------------------------------------------------------------------
 // assigns a Claim on a Document
-//----------------------------------------------------------------------------
-func AssignClaimToDocument( documentId uuid.UUID, claimId uuid.UUID )(utils.RequestResult){
+// ----------------------------------------------------------------------------
+func AssignClaimToDocument(documentId uuid.UUID, claimId uuid.UUID) utils.RequestResult {
 
 	//----------------------------------------------------------------------------
 	// Obtain the Document with the matching identifier
@@ -302,7 +298,7 @@ func AssignClaimToDocument( documentId uuid.UUID, claimId uuid.UUID )(utils.Requ
 		// Need to cast the interface to a model.Document so the ORM can figure
 		// out which table to deal with
 		//----------------------------------------------------------------------------
-		parentObj,_ := parentRequestResult.Data. (model.Document)
+		parentObj, _ := parentRequestResult.Data.(model.Document)
 
 		//----------------------------------------------------------------------------
 		// Pass the reference to the ORM to get
@@ -326,24 +322,24 @@ func AssignClaimToDocument( documentId uuid.UUID, claimId uuid.UUID )(utils.Requ
 			//----------------------------------------------------------------------------
 			return UpdateDocument(parentObj)
 		} else {
-			msg := fmt.Sprintf( "Failed trying to read %s using ID=%v", "Claim", claimId )
+			msg := fmt.Sprintf("Failed trying to read %s using ID=%v", "Claim", claimId)
 
-            return utils.RequestResult{
-                        Success:    false,
-                        Msg:        msg,
-                        Call:       "assignClaim",
-                        Data:       childObj,
-            }
+			return utils.RequestResult{
+				Success: false,
+				Msg:     msg,
+				Call:    "assignClaim",
+				Data:    childObj,
+			}
 		}
 	} else {
 		return parentRequestResult
 	}
 }
 
-//----------------------------------------------------------------------------
+// ----------------------------------------------------------------------------
 // unassigns a Claim on a Document
-//----------------------------------------------------------------------------
-func UnassignClaimFromDocument(documentId uuid.UUID)(utils.RequestResult) {
+// ----------------------------------------------------------------------------
+func UnassignClaimFromDocument(documentId uuid.UUID) utils.RequestResult {
 
 	//----------------------------------------------------------------------------
 	// Obtain the Document with the matching identifier
@@ -355,17 +351,17 @@ func UnassignClaimFromDocument(documentId uuid.UUID)(utils.RequestResult) {
 		// Need to cast the interface to a model.Document so the ORM can figure
 		// out which table to deal with
 		//----------------------------------------------------------------------------
-		parentObj,_ := parentRequestResult.Data. (model.Document)
+		parentObj, _ := parentRequestResult.Data.(model.Document)
 
 		//----------------------------------------------------------------------------
 		// assign an empty Claim to the Claim
 		//----------------------------------------------------------------------------
-		parentObj.Claim = nil;
+		parentObj.Claim = nil
 
 		//----------------------------------------------------------------------------
 		// assign  nil to the Claim
 		//----------------------------------------------------------------------------
-		parentObj.ClaimId = nil;
+		parentObj.ClaimId = nil
 
 		//----------------------------------------------------------------------------
 		// save the Document
@@ -378,10 +374,10 @@ func UnassignClaimFromDocument(documentId uuid.UUID)(utils.RequestResult) {
 
 }
 
-//----------------------------------------------------------------------------
+// ----------------------------------------------------------------------------
 // assigns a Application on a Document
-//----------------------------------------------------------------------------
-func AssignApplicationToDocument( documentId uuid.UUID, applicationId uuid.UUID )(utils.RequestResult){
+// ----------------------------------------------------------------------------
+func AssignApplicationToDocument(documentId uuid.UUID, applicationId uuid.UUID) utils.RequestResult {
 
 	//----------------------------------------------------------------------------
 	// Obtain the Document with the matching identifier
@@ -393,7 +389,7 @@ func AssignApplicationToDocument( documentId uuid.UUID, applicationId uuid.UUID 
 		// Need to cast the interface to a model.Document so the ORM can figure
 		// out which table to deal with
 		//----------------------------------------------------------------------------
-		parentObj,_ := parentRequestResult.Data. (model.Document)
+		parentObj, _ := parentRequestResult.Data.(model.Document)
 
 		//----------------------------------------------------------------------------
 		// Pass the reference to the ORM to get
@@ -417,24 +413,24 @@ func AssignApplicationToDocument( documentId uuid.UUID, applicationId uuid.UUID 
 			//----------------------------------------------------------------------------
 			return UpdateDocument(parentObj)
 		} else {
-			msg := fmt.Sprintf( "Failed trying to read %s using ID=%v", "Application", applicationId )
+			msg := fmt.Sprintf("Failed trying to read %s using ID=%v", "Application", applicationId)
 
-            return utils.RequestResult{
-                        Success:    false,
-                        Msg:        msg,
-                        Call:       "assignApplication",
-                        Data:       childObj,
-            }
+			return utils.RequestResult{
+				Success: false,
+				Msg:     msg,
+				Call:    "assignApplication",
+				Data:    childObj,
+			}
 		}
 	} else {
 		return parentRequestResult
 	}
 }
 
-//----------------------------------------------------------------------------
+// ----------------------------------------------------------------------------
 // unassigns a Application on a Document
-//----------------------------------------------------------------------------
-func UnassignApplicationFromDocument(documentId uuid.UUID)(utils.RequestResult) {
+// ----------------------------------------------------------------------------
+func UnassignApplicationFromDocument(documentId uuid.UUID) utils.RequestResult {
 
 	//----------------------------------------------------------------------------
 	// Obtain the Document with the matching identifier
@@ -446,17 +442,17 @@ func UnassignApplicationFromDocument(documentId uuid.UUID)(utils.RequestResult) 
 		// Need to cast the interface to a model.Document so the ORM can figure
 		// out which table to deal with
 		//----------------------------------------------------------------------------
-		parentObj,_ := parentRequestResult.Data. (model.Document)
+		parentObj, _ := parentRequestResult.Data.(model.Document)
 
 		//----------------------------------------------------------------------------
 		// assign an empty Application to the Application
 		//----------------------------------------------------------------------------
-		parentObj.Application = nil;
+		parentObj.Application = nil
 
 		//----------------------------------------------------------------------------
 		// assign  nil to the Application
 		//----------------------------------------------------------------------------
-		parentObj.ApplicationId = nil;
+		parentObj.ApplicationId = nil
 
 		//----------------------------------------------------------------------------
 		// save the Document
@@ -469,10 +465,10 @@ func UnassignApplicationFromDocument(documentId uuid.UUID)(utils.RequestResult) 
 
 }
 
-//----------------------------------------------------------------------------
+// ----------------------------------------------------------------------------
 // assigns a Customer on a Document
-//----------------------------------------------------------------------------
-func AssignCustomerToDocument( documentId uuid.UUID, customerId uuid.UUID )(utils.RequestResult){
+// ----------------------------------------------------------------------------
+func AssignCustomerToDocument(documentId uuid.UUID, customerId uuid.UUID) utils.RequestResult {
 
 	//----------------------------------------------------------------------------
 	// Obtain the Document with the matching identifier
@@ -484,7 +480,7 @@ func AssignCustomerToDocument( documentId uuid.UUID, customerId uuid.UUID )(util
 		// Need to cast the interface to a model.Document so the ORM can figure
 		// out which table to deal with
 		//----------------------------------------------------------------------------
-		parentObj,_ := parentRequestResult.Data. (model.Document)
+		parentObj, _ := parentRequestResult.Data.(model.Document)
 
 		//----------------------------------------------------------------------------
 		// Pass the reference to the ORM to get
@@ -508,24 +504,24 @@ func AssignCustomerToDocument( documentId uuid.UUID, customerId uuid.UUID )(util
 			//----------------------------------------------------------------------------
 			return UpdateDocument(parentObj)
 		} else {
-			msg := fmt.Sprintf( "Failed trying to read %s using ID=%v", "Customer", customerId )
+			msg := fmt.Sprintf("Failed trying to read %s using ID=%v", "Customer", customerId)
 
-            return utils.RequestResult{
-                        Success:    false,
-                        Msg:        msg,
-                        Call:       "assignCustomer",
-                        Data:       childObj,
-            }
+			return utils.RequestResult{
+				Success: false,
+				Msg:     msg,
+				Call:    "assignCustomer",
+				Data:    childObj,
+			}
 		}
 	} else {
 		return parentRequestResult
 	}
 }
 
-//----------------------------------------------------------------------------
+// ----------------------------------------------------------------------------
 // unassigns a Customer on a Document
-//----------------------------------------------------------------------------
-func UnassignCustomerFromDocument(documentId uuid.UUID)(utils.RequestResult) {
+// ----------------------------------------------------------------------------
+func UnassignCustomerFromDocument(documentId uuid.UUID) utils.RequestResult {
 
 	//----------------------------------------------------------------------------
 	// Obtain the Document with the matching identifier
@@ -537,17 +533,17 @@ func UnassignCustomerFromDocument(documentId uuid.UUID)(utils.RequestResult) {
 		// Need to cast the interface to a model.Document so the ORM can figure
 		// out which table to deal with
 		//----------------------------------------------------------------------------
-		parentObj,_ := parentRequestResult.Data. (model.Document)
+		parentObj, _ := parentRequestResult.Data.(model.Document)
 
 		//----------------------------------------------------------------------------
 		// assign an empty Customer to the Customer
 		//----------------------------------------------------------------------------
-		parentObj.Customer = nil;
+		parentObj.Customer = nil
 
 		//----------------------------------------------------------------------------
 		// assign  nil to the Customer
 		//----------------------------------------------------------------------------
-		parentObj.CustomerId = nil;
+		parentObj.CustomerId = nil
 
 		//----------------------------------------------------------------------------
 		// save the Document
@@ -559,5 +555,3 @@ func UnassignCustomerFromDocument(documentId uuid.UUID)(utils.RequestResult) {
 	}
 
 }
-
-

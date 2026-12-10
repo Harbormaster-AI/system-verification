@@ -1,13 +1,12 @@
-
 package controller
 
 import (
-    ThirdPartyDAO "insuranceongolang/internal/dao"
-    "insuranceongolang/internal/model"
-    "insuranceongolang/internal/utils"
-    "net/http"
-    "encoding/json"
-    "log"
+	"encoding/json"
+	ThirdPartyDAO "insuranceongolang/internal/dao"
+	"insuranceongolang/internal/model"
+	"insuranceongolang/internal/utils"
+	"log"
+	"net/http"
 )
 
 // ----------------------------------------------------------------------------
@@ -18,7 +17,7 @@ func CreateThirdParty(w http.ResponseWriter, r *http.Request) {
 	// Initialize an empty ThirdParty model
 	// ----------------------------------------------------------------------------
 	data := model.ThirdParty{}
-	
+
 	// ----------------------------------------------------------------------------
 	// Parse the body into a ThirdParty model structure
 	// ----------------------------------------------------------------------------
@@ -27,17 +26,17 @@ func CreateThirdParty(w http.ResponseWriter, r *http.Request) {
 	// ----------------------------------------------------------------------------
 	// Delegate to the ThirdParty data access object to create
 	// ----------------------------------------------------------------------------
-	requestResult := ThirdPartyDAO.CreateThirdParty( data )
-	
+	requestResult := ThirdPartyDAO.CreateThirdParty(data)
+
 	// ----------------------------------------------------------------------------
 	// Marshal the model into a JSON object
 	// ----------------------------------------------------------------------------
-	res,_ := json.Marshal(requestResult)
+	res, _ := json.Marshal(requestResult)
 
 	w.WriteHeader(http.StatusOK)
 	if _, err := w.Write(res); err != nil {
-        log.Printf("Failed to write response: %v", err)
-    }
+		log.Printf("Failed to write response: %v", err)
+	}
 }
 
 // ----------------------------------------------------------------------------
@@ -60,18 +59,17 @@ func GetThirdParty(w http.ResponseWriter, r *http.Request) {
 	// find the one with the matching identifier
 	// ----------------------------------------------------------------------------
 	requestResult := ThirdPartyDAO.GetThirdParty(data.Id)
-	
+
 	// ----------------------------------------------------------------------------
 	// Marshal the model into a JSON object
 	// ----------------------------------------------------------------------------
-	res,_ := json.Marshal(requestResult)
+	res, _ := json.Marshal(requestResult)
 
 	w.WriteHeader(http.StatusOK)
 	if _, err := w.Write(res); err != nil {
-        log.Printf("Failed to write response: %v", err)
-    }
+		log.Printf("Failed to write response: %v", err)
+	}
 }
-
 
 // ----------------------------------------------------------------------------
 // GetAll controller, delegates to ThirdPartyDAO for database read of all ThirdPartys
@@ -81,16 +79,16 @@ func GetAllThirdParty(w http.ResponseWriter, r *http.Request) {
 	// Delegate to the ThirdParty data access object to get all
 	// ----------------------------------------------------------------------------
 	requestResult := ThirdPartyDAO.GetAllThirdParty()
-	
+
 	// ----------------------------------------------------------------------------
 	// Marshal the model into a JSON object
 	// ----------------------------------------------------------------------------
-	res,_ := json.Marshal(requestResult)
+	res, _ := json.Marshal(requestResult)
 
 	w.WriteHeader(http.StatusOK)
 	if _, err := w.Write(res); err != nil {
-        log.Printf("Failed to write response: %v", err)
-    }
+		log.Printf("Failed to write response: %v", err)
+	}
 }
 
 // ----------------------------------------------------------------------------
@@ -101,7 +99,7 @@ func UpdateThirdParty(w http.ResponseWriter, r *http.Request) {
 	// Initialize an empty ThirdParty model
 	// ----------------------------------------------------------------------------
 	var data = model.ThirdParty{}
-	
+
 	// ----------------------------------------------------------------------------
 	// Parse the body into a ThirdParty model structure
 	// ----------------------------------------------------------------------------
@@ -119,8 +117,8 @@ func UpdateThirdParty(w http.ResponseWriter, r *http.Request) {
 	res, _ := json.Marshal(requestResult)
 	w.WriteHeader(http.StatusOK)
 	if _, err := w.Write(res); err != nil {
-        log.Printf("Failed to write response: %v", err)
-    }
+		log.Printf("Failed to write response: %v", err)
+	}
 }
 
 // ----------------------------------------------------------------------------
@@ -140,25 +138,24 @@ func DeleteThirdParty(w http.ResponseWriter, r *http.Request) {
 	// ----------------------------------------------------------------------------
 	// Delegate to the ThirdParty data access object
 	// delete the one with the matching identifier
-	// ----------------------------------------------------------------------------	
+	// ----------------------------------------------------------------------------
 	requestResult := ThirdPartyDAO.DeleteThirdParty(data.Id)
 
 	// ----------------------------------------------------------------------------
 	// Marshal the model into a JSON object
 	// ----------------------------------------------------------------------------
 	res, _ := json.Marshal(requestResult)
-	
+
 	w.WriteHeader(http.StatusOK)
 	if _, err := w.Write(res); err != nil {
-        log.Printf("Failed to write response: %v", err)
-    }
+		log.Printf("Failed to write response: %v", err)
+	}
 }
 
-
-	// ----------------------------------------------------------------------------
-	// adds one or more subrogationsIds as a Subrogations to a ThirdParty
-	// ----------------------------------------------------------------------------
-func AddSubrogationsToThirdParty(w http.ResponseWriter, r *http.Request)  {
+// ----------------------------------------------------------------------------
+// adds one or more subrogationsIds as a Subrogations to a ThirdParty
+// ----------------------------------------------------------------------------
+func AddSubrogationsToThirdParty(w http.ResponseWriter, r *http.Request) {
 
 	// ----------------------------------------------------------------------------
 	// Initialize an empty AddToRequest model
@@ -181,15 +178,15 @@ func AddSubrogationsToThirdParty(w http.ResponseWriter, r *http.Request)  {
 	res, _ := json.Marshal(requestResult)
 	w.WriteHeader(http.StatusOK)
 	if _, err := w.Write(res); err != nil {
-        log.Printf("Failed to write response: %v", err)
-    }
+		log.Printf("Failed to write response: %v", err)
+	}
 }
 
-	// ----------------------------------------------------------------------------
-	// removes one or more subrogationsIds as a Subrogations from a ThirdParty
-	// delegates via URI to an ORM handler
-	// ----------------------------------------------------------------------------
-func RemoveSubrogationsFromThirdParty(w http.ResponseWriter, r *http.Request)  {
+// ----------------------------------------------------------------------------
+// removes one or more subrogationsIds as a Subrogations from a ThirdParty
+// delegates via URI to an ORM handler
+// ----------------------------------------------------------------------------
+func RemoveSubrogationsFromThirdParty(w http.ResponseWriter, r *http.Request) {
 
 	// ----------------------------------------------------------------------------
 	// Initialize an empty RemoveFromRequest model
@@ -212,7 +209,6 @@ func RemoveSubrogationsFromThirdParty(w http.ResponseWriter, r *http.Request)  {
 	res, _ := json.Marshal(requestResult)
 	w.WriteHeader(http.StatusOK)
 	if _, err := w.Write(res); err != nil {
-        log.Printf("Failed to write response: %v", err)
-    }
+		log.Printf("Failed to write response: %v", err)
+	}
 }
-		

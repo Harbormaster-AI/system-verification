@@ -1,23 +1,21 @@
-
 package dao
 
 import (
-    "insuranceongolang/internal/model"
-    "insuranceongolang/internal/utils"
-    "fmt"
-    "strings"
-    "github.com/google/uuid"
+	"fmt"
+	"github.com/google/uuid"
+	"insuranceongolang/internal/model"
+	"insuranceongolang/internal/utils"
+	"strings"
 )
 
-
 func init() {
-	fmt.Println( strings.ToTitle( "Initializing ClaimPaymentDAO..." ) )
+	fmt.Println(strings.ToTitle("Initializing ClaimPaymentDAO..."))
 }
 
-//----------------------------------------------------------------------------
+// ----------------------------------------------------------------------------
 // CreateClaimPayment - creates a new db entry
-//----------------------------------------------------------------------------
-func CreateClaimPayment(obj model.ClaimPayment)(utils.RequestResult){
+// ----------------------------------------------------------------------------
+func CreateClaimPayment(obj model.ClaimPayment) utils.RequestResult {
 	//----------------------------------------------------------------------------
 	// variable initialization
 	//----------------------------------------------------------------------------
@@ -30,26 +28,25 @@ func CreateClaimPayment(obj model.ClaimPayment)(utils.RequestResult){
 	result := utils.GetDB().Create(&obj).Error
 
 	if result == nil {
-	    createMsg = fmt.Sprintf( "Created a ClaimPayment with ID=%v", obj.ID )
-	    success = true
+		createMsg = fmt.Sprintf("Created a ClaimPayment with ID=%v", obj.ID)
+		success = true
 	} else {
-		createMsg = fmt.Sprintf( "Failed trying to create a ClaimPayment. Result: %s", result )
+		createMsg = fmt.Sprintf("Failed trying to create a ClaimPayment. Result: %s", result)
 		success = false
 	}
 
-    return utils.RequestResult{
-        Success:    success,
-        Msg:        createMsg,
-        Call:       "CreateClaimPayment",
-        Data:       obj,
-    }
+	return utils.RequestResult{
+		Success: success,
+		Msg:     createMsg,
+		Call:    "CreateClaimPayment",
+		Data:    obj,
+	}
 }
 
-
-//----------------------------------------------------------------------------
+// ----------------------------------------------------------------------------
 // GetClaimPayment - returns the matching the provided identifier
-//----------------------------------------------------------------------------
-func GetClaimPayment(id uuid.UUID)(utils.RequestResult){
+// ----------------------------------------------------------------------------
+func GetClaimPayment(id uuid.UUID) utils.RequestResult {
 	//----------------------------------------------------------------------------
 	// variable initialization
 	//----------------------------------------------------------------------------
@@ -67,26 +64,26 @@ func GetClaimPayment(id uuid.UUID)(utils.RequestResult){
 	result := utils.GetDB().First(&obj, id).Error // find first using identifier
 
 	if result == nil {
-	    getMsg = fmt.Sprintf( "Retrieved a ClaimPayment using ID=%v", id )
-	    success = true
+		getMsg = fmt.Sprintf("Retrieved a ClaimPayment using ID=%v", id)
+		success = true
 	} else {
-		getMsg = fmt.Sprintf( "Failed trying to retrieve a ClaimPayment using ID=%v", id )
+		getMsg = fmt.Sprintf("Failed trying to retrieve a ClaimPayment using ID=%v", id)
 		success = false
 	}
 
-    return utils.RequestResult{
-        Success:    success,
-        Msg:        getMsg,
-        Call:       "GetClaimPayment",
-        Data:       obj,
-    }
+	return utils.RequestResult{
+		Success: success,
+		Msg:     getMsg,
+		Call:    "GetClaimPayment",
+		Data:    obj,
+	}
 
 }
 
-//----------------------------------------------------------------------------
+// ----------------------------------------------------------------------------
 // GetAllClaimPayment - returns all
-//----------------------------------------------------------------------------
-func GetAllClaimPayment()(requestResult utils.RequestResult){
+// ----------------------------------------------------------------------------
+func GetAllClaimPayment() (requestResult utils.RequestResult) {
 	//----------------------------------------------------------------------------
 	// variable initialization
 	//----------------------------------------------------------------------------
@@ -100,26 +97,26 @@ func GetAllClaimPayment()(requestResult utils.RequestResult){
 	result := utils.GetDB().Find(&objs).Error // find all
 
 	if result == nil {
-	    getAllMsg = "Retrieved all ClaimPayment"
-	    success = true
+		getAllMsg = "Retrieved all ClaimPayment"
+		success = true
 	} else {
-		getAllMsg = fmt.Sprintf( "Failed trying to retrieve all ClaimPayment. Result: %s", result )
+		getAllMsg = fmt.Sprintf("Failed trying to retrieve all ClaimPayment. Result: %s", result)
 		success = false
 	}
 
-    return utils.RequestResult{
-        Success:    success,
-        Msg:        getAllMsg,
-        Call:       "GetAllClaimPayment",
-        Data:       objs,
-    }
+	return utils.RequestResult{
+		Success: success,
+		Msg:     getAllMsg,
+		Call:    "GetAllClaimPayment",
+		Data:    objs,
+	}
 
 }
 
-//----------------------------------------------------------------------------
+// ----------------------------------------------------------------------------
 // UpdateClaimPayment - updates matching the provided identifier
-//----------------------------------------------------------------------------
-func UpdateClaimPayment(obj model.ClaimPayment)(requestResult utils.RequestResult){
+// ----------------------------------------------------------------------------
+func UpdateClaimPayment(obj model.ClaimPayment) (requestResult utils.RequestResult) {
 	//----------------------------------------------------------------------------
 	// variable initialization
 	//----------------------------------------------------------------------------
@@ -132,26 +129,26 @@ func UpdateClaimPayment(obj model.ClaimPayment)(requestResult utils.RequestResul
 	result := utils.GetDB().Save(&obj).Error
 
 	if result == nil {
-	    updateMsg = fmt.Sprintf( "Updated a ClaimPayment using ID=%v", obj.ID )
-	    success = true
+		updateMsg = fmt.Sprintf("Updated a ClaimPayment using ID=%v", obj.ID)
+		success = true
 	} else {
-		updateMsg = fmt.Sprintf( "Failed trying to update a ClaimPayment using ID=%v", obj.ID )
+		updateMsg = fmt.Sprintf("Failed trying to update a ClaimPayment using ID=%v", obj.ID)
 		success = false
 	}
 
 	return utils.RequestResult{
-        Success:    success,
-        Msg:        updateMsg,
-        Call:       "UpdateClaimPayment",
-        Data:       obj,
-    }
+		Success: success,
+		Msg:     updateMsg,
+		Call:    "UpdateClaimPayment",
+		Data:    obj,
+	}
 
 }
 
-//----------------------------------------------------------------------------
+// ----------------------------------------------------------------------------
 // DeleteClaimPayment - deletes matching the provided identifier
-//----------------------------------------------------------------------------
-func DeleteClaimPayment(id uuid.UUID)(requestResult utils.RequestResult){
+// ----------------------------------------------------------------------------
+func DeleteClaimPayment(id uuid.UUID) (requestResult utils.RequestResult) {
 	//----------------------------------------------------------------------------
 	// variable initialization
 	//----------------------------------------------------------------------------
@@ -168,7 +165,7 @@ func DeleteClaimPayment(id uuid.UUID)(requestResult utils.RequestResult){
 		// Need to cast the interface to a model.ClaimPayment so the ORM can figure
 		// out which table to deal with
 		//----------------------------------------------------------------------------
-		obj,_ := requestResult.Data.(model.ClaimPayment)
+		obj, _ := requestResult.Data.(model.ClaimPayment)
 
 		//----------------------------------------------------------------------------
 		// Make call to the ORM to delete
@@ -176,30 +173,29 @@ func DeleteClaimPayment(id uuid.UUID)(requestResult utils.RequestResult){
 		result := utils.GetDB().Delete(&obj).Error // pass pointer of data to Delete
 
 		if result == nil {
-		    deleteMsg = fmt.Sprintf( "Deleted a ClaimPayment using ID=%v", id )
-		    success = true
+			deleteMsg = fmt.Sprintf("Deleted a ClaimPayment using ID=%v", id)
+			success = true
 		} else {
-			deleteMsg = fmt.Sprintf( "Failed trying to delete a ClaimPayment using ID=%v", id )
+			deleteMsg = fmt.Sprintf("Failed trying to delete a ClaimPayment using ID=%v", id)
 			success = false
 		}
 
-        requestResult = utils.RequestResult{
-            Success:    success,
-            Msg:        deleteMsg,
-            Call:       "DeleteClaimPayment",
-            Data:       requestResult.Data,
-        }
+		requestResult = utils.RequestResult{
+			Success: success,
+			Msg:     deleteMsg,
+			Call:    "DeleteClaimPayment",
+			Data:    requestResult.Data,
+		}
 
 	}
 
 	return requestResult
 }
 
-
-//----------------------------------------------------------------------------
+// ----------------------------------------------------------------------------
 // assigns a Claim on a ClaimPayment
-//----------------------------------------------------------------------------
-func AssignClaimToClaimPayment( claimPaymentId uuid.UUID, claimId uuid.UUID )(utils.RequestResult){
+// ----------------------------------------------------------------------------
+func AssignClaimToClaimPayment(claimPaymentId uuid.UUID, claimId uuid.UUID) utils.RequestResult {
 
 	//----------------------------------------------------------------------------
 	// Obtain the ClaimPayment with the matching identifier
@@ -211,7 +207,7 @@ func AssignClaimToClaimPayment( claimPaymentId uuid.UUID, claimId uuid.UUID )(ut
 		// Need to cast the interface to a model.ClaimPayment so the ORM can figure
 		// out which table to deal with
 		//----------------------------------------------------------------------------
-		parentObj,_ := parentRequestResult.Data. (model.ClaimPayment)
+		parentObj, _ := parentRequestResult.Data.(model.ClaimPayment)
 
 		//----------------------------------------------------------------------------
 		// Pass the reference to the ORM to get
@@ -235,24 +231,24 @@ func AssignClaimToClaimPayment( claimPaymentId uuid.UUID, claimId uuid.UUID )(ut
 			//----------------------------------------------------------------------------
 			return UpdateClaimPayment(parentObj)
 		} else {
-			msg := fmt.Sprintf( "Failed trying to read %s using ID=%v", "Claim", claimId )
+			msg := fmt.Sprintf("Failed trying to read %s using ID=%v", "Claim", claimId)
 
-            return utils.RequestResult{
-                        Success:    false,
-                        Msg:        msg,
-                        Call:       "assignClaim",
-                        Data:       childObj,
-            }
+			return utils.RequestResult{
+				Success: false,
+				Msg:     msg,
+				Call:    "assignClaim",
+				Data:    childObj,
+			}
 		}
 	} else {
 		return parentRequestResult
 	}
 }
 
-//----------------------------------------------------------------------------
+// ----------------------------------------------------------------------------
 // unassigns a Claim on a ClaimPayment
-//----------------------------------------------------------------------------
-func UnassignClaimFromClaimPayment(claimPaymentId uuid.UUID)(utils.RequestResult) {
+// ----------------------------------------------------------------------------
+func UnassignClaimFromClaimPayment(claimPaymentId uuid.UUID) utils.RequestResult {
 
 	//----------------------------------------------------------------------------
 	// Obtain the ClaimPayment with the matching identifier
@@ -264,17 +260,17 @@ func UnassignClaimFromClaimPayment(claimPaymentId uuid.UUID)(utils.RequestResult
 		// Need to cast the interface to a model.ClaimPayment so the ORM can figure
 		// out which table to deal with
 		//----------------------------------------------------------------------------
-		parentObj,_ := parentRequestResult.Data. (model.ClaimPayment)
+		parentObj, _ := parentRequestResult.Data.(model.ClaimPayment)
 
 		//----------------------------------------------------------------------------
 		// assign an empty Claim to the Claim
 		//----------------------------------------------------------------------------
-		parentObj.Claim = nil;
+		parentObj.Claim = nil
 
 		//----------------------------------------------------------------------------
 		// assign  nil to the Claim
 		//----------------------------------------------------------------------------
-		parentObj.ClaimId = nil;
+		parentObj.ClaimId = nil
 
 		//----------------------------------------------------------------------------
 		// save the ClaimPayment
@@ -287,10 +283,10 @@ func UnassignClaimFromClaimPayment(claimPaymentId uuid.UUID)(utils.RequestResult
 
 }
 
-//----------------------------------------------------------------------------
+// ----------------------------------------------------------------------------
 // assigns a Exposure on a ClaimPayment
-//----------------------------------------------------------------------------
-func AssignExposureToClaimPayment( claimPaymentId uuid.UUID, exposureId uuid.UUID )(utils.RequestResult){
+// ----------------------------------------------------------------------------
+func AssignExposureToClaimPayment(claimPaymentId uuid.UUID, exposureId uuid.UUID) utils.RequestResult {
 
 	//----------------------------------------------------------------------------
 	// Obtain the ClaimPayment with the matching identifier
@@ -302,7 +298,7 @@ func AssignExposureToClaimPayment( claimPaymentId uuid.UUID, exposureId uuid.UUI
 		// Need to cast the interface to a model.ClaimPayment so the ORM can figure
 		// out which table to deal with
 		//----------------------------------------------------------------------------
-		parentObj,_ := parentRequestResult.Data. (model.ClaimPayment)
+		parentObj, _ := parentRequestResult.Data.(model.ClaimPayment)
 
 		//----------------------------------------------------------------------------
 		// Pass the reference to the ORM to get
@@ -326,24 +322,24 @@ func AssignExposureToClaimPayment( claimPaymentId uuid.UUID, exposureId uuid.UUI
 			//----------------------------------------------------------------------------
 			return UpdateClaimPayment(parentObj)
 		} else {
-			msg := fmt.Sprintf( "Failed trying to read %s using ID=%v", "Exposure", exposureId )
+			msg := fmt.Sprintf("Failed trying to read %s using ID=%v", "Exposure", exposureId)
 
-            return utils.RequestResult{
-                        Success:    false,
-                        Msg:        msg,
-                        Call:       "assignExposure",
-                        Data:       childObj,
-            }
+			return utils.RequestResult{
+				Success: false,
+				Msg:     msg,
+				Call:    "assignExposure",
+				Data:    childObj,
+			}
 		}
 	} else {
 		return parentRequestResult
 	}
 }
 
-//----------------------------------------------------------------------------
+// ----------------------------------------------------------------------------
 // unassigns a Exposure on a ClaimPayment
-//----------------------------------------------------------------------------
-func UnassignExposureFromClaimPayment(claimPaymentId uuid.UUID)(utils.RequestResult) {
+// ----------------------------------------------------------------------------
+func UnassignExposureFromClaimPayment(claimPaymentId uuid.UUID) utils.RequestResult {
 
 	//----------------------------------------------------------------------------
 	// Obtain the ClaimPayment with the matching identifier
@@ -355,17 +351,17 @@ func UnassignExposureFromClaimPayment(claimPaymentId uuid.UUID)(utils.RequestRes
 		// Need to cast the interface to a model.ClaimPayment so the ORM can figure
 		// out which table to deal with
 		//----------------------------------------------------------------------------
-		parentObj,_ := parentRequestResult.Data. (model.ClaimPayment)
+		parentObj, _ := parentRequestResult.Data.(model.ClaimPayment)
 
 		//----------------------------------------------------------------------------
 		// assign an empty Exposure to the Exposure
 		//----------------------------------------------------------------------------
-		parentObj.Exposure = nil;
+		parentObj.Exposure = nil
 
 		//----------------------------------------------------------------------------
 		// assign  nil to the Exposure
 		//----------------------------------------------------------------------------
-		parentObj.ExposureId = nil;
+		parentObj.ExposureId = nil
 
 		//----------------------------------------------------------------------------
 		// save the ClaimPayment
@@ -378,10 +374,10 @@ func UnassignExposureFromClaimPayment(claimPaymentId uuid.UUID)(utils.RequestRes
 
 }
 
-//----------------------------------------------------------------------------
+// ----------------------------------------------------------------------------
 // assigns a Beneficiary on a ClaimPayment
-//----------------------------------------------------------------------------
-func AssignBeneficiaryToClaimPayment( claimPaymentId uuid.UUID, beneficiaryId uuid.UUID )(utils.RequestResult){
+// ----------------------------------------------------------------------------
+func AssignBeneficiaryToClaimPayment(claimPaymentId uuid.UUID, beneficiaryId uuid.UUID) utils.RequestResult {
 
 	//----------------------------------------------------------------------------
 	// Obtain the ClaimPayment with the matching identifier
@@ -393,7 +389,7 @@ func AssignBeneficiaryToClaimPayment( claimPaymentId uuid.UUID, beneficiaryId uu
 		// Need to cast the interface to a model.ClaimPayment so the ORM can figure
 		// out which table to deal with
 		//----------------------------------------------------------------------------
-		parentObj,_ := parentRequestResult.Data. (model.ClaimPayment)
+		parentObj, _ := parentRequestResult.Data.(model.ClaimPayment)
 
 		//----------------------------------------------------------------------------
 		// Pass the reference to the ORM to get
@@ -417,24 +413,24 @@ func AssignBeneficiaryToClaimPayment( claimPaymentId uuid.UUID, beneficiaryId uu
 			//----------------------------------------------------------------------------
 			return UpdateClaimPayment(parentObj)
 		} else {
-			msg := fmt.Sprintf( "Failed trying to read %s using ID=%v", "Beneficiary", beneficiaryId )
+			msg := fmt.Sprintf("Failed trying to read %s using ID=%v", "Beneficiary", beneficiaryId)
 
-            return utils.RequestResult{
-                        Success:    false,
-                        Msg:        msg,
-                        Call:       "assignBeneficiary",
-                        Data:       childObj,
-            }
+			return utils.RequestResult{
+				Success: false,
+				Msg:     msg,
+				Call:    "assignBeneficiary",
+				Data:    childObj,
+			}
 		}
 	} else {
 		return parentRequestResult
 	}
 }
 
-//----------------------------------------------------------------------------
+// ----------------------------------------------------------------------------
 // unassigns a Beneficiary on a ClaimPayment
-//----------------------------------------------------------------------------
-func UnassignBeneficiaryFromClaimPayment(claimPaymentId uuid.UUID)(utils.RequestResult) {
+// ----------------------------------------------------------------------------
+func UnassignBeneficiaryFromClaimPayment(claimPaymentId uuid.UUID) utils.RequestResult {
 
 	//----------------------------------------------------------------------------
 	// Obtain the ClaimPayment with the matching identifier
@@ -446,17 +442,17 @@ func UnassignBeneficiaryFromClaimPayment(claimPaymentId uuid.UUID)(utils.Request
 		// Need to cast the interface to a model.ClaimPayment so the ORM can figure
 		// out which table to deal with
 		//----------------------------------------------------------------------------
-		parentObj,_ := parentRequestResult.Data. (model.ClaimPayment)
+		parentObj, _ := parentRequestResult.Data.(model.ClaimPayment)
 
 		//----------------------------------------------------------------------------
 		// assign an empty Beneficiary to the Beneficiary
 		//----------------------------------------------------------------------------
-		parentObj.Beneficiary = nil;
+		parentObj.Beneficiary = nil
 
 		//----------------------------------------------------------------------------
 		// assign  nil to the Beneficiary
 		//----------------------------------------------------------------------------
-		parentObj.BeneficiaryId = nil;
+		parentObj.BeneficiaryId = nil
 
 		//----------------------------------------------------------------------------
 		// save the ClaimPayment
@@ -469,10 +465,10 @@ func UnassignBeneficiaryFromClaimPayment(claimPaymentId uuid.UUID)(utils.Request
 
 }
 
-//----------------------------------------------------------------------------
+// ----------------------------------------------------------------------------
 // assigns a ServiceProvisioner on a ClaimPayment
-//----------------------------------------------------------------------------
-func AssignServiceProvisionerToClaimPayment( claimPaymentId uuid.UUID, serviceProvisionerId uuid.UUID )(utils.RequestResult){
+// ----------------------------------------------------------------------------
+func AssignServiceProvisionerToClaimPayment(claimPaymentId uuid.UUID, serviceProvisionerId uuid.UUID) utils.RequestResult {
 
 	//----------------------------------------------------------------------------
 	// Obtain the ClaimPayment with the matching identifier
@@ -484,7 +480,7 @@ func AssignServiceProvisionerToClaimPayment( claimPaymentId uuid.UUID, servicePr
 		// Need to cast the interface to a model.ClaimPayment so the ORM can figure
 		// out which table to deal with
 		//----------------------------------------------------------------------------
-		parentObj,_ := parentRequestResult.Data. (model.ClaimPayment)
+		parentObj, _ := parentRequestResult.Data.(model.ClaimPayment)
 
 		//----------------------------------------------------------------------------
 		// Pass the reference to the ORM to get
@@ -508,24 +504,24 @@ func AssignServiceProvisionerToClaimPayment( claimPaymentId uuid.UUID, servicePr
 			//----------------------------------------------------------------------------
 			return UpdateClaimPayment(parentObj)
 		} else {
-			msg := fmt.Sprintf( "Failed trying to read %s using ID=%v", "ServiceProvisioner", serviceProvisionerId )
+			msg := fmt.Sprintf("Failed trying to read %s using ID=%v", "ServiceProvisioner", serviceProvisionerId)
 
-            return utils.RequestResult{
-                        Success:    false,
-                        Msg:        msg,
-                        Call:       "assignServiceProvisioner",
-                        Data:       childObj,
-            }
+			return utils.RequestResult{
+				Success: false,
+				Msg:     msg,
+				Call:    "assignServiceProvisioner",
+				Data:    childObj,
+			}
 		}
 	} else {
 		return parentRequestResult
 	}
 }
 
-//----------------------------------------------------------------------------
+// ----------------------------------------------------------------------------
 // unassigns a ServiceProvisioner on a ClaimPayment
-//----------------------------------------------------------------------------
-func UnassignServiceProvisionerFromClaimPayment(claimPaymentId uuid.UUID)(utils.RequestResult) {
+// ----------------------------------------------------------------------------
+func UnassignServiceProvisionerFromClaimPayment(claimPaymentId uuid.UUID) utils.RequestResult {
 
 	//----------------------------------------------------------------------------
 	// Obtain the ClaimPayment with the matching identifier
@@ -537,17 +533,17 @@ func UnassignServiceProvisionerFromClaimPayment(claimPaymentId uuid.UUID)(utils.
 		// Need to cast the interface to a model.ClaimPayment so the ORM can figure
 		// out which table to deal with
 		//----------------------------------------------------------------------------
-		parentObj,_ := parentRequestResult.Data. (model.ClaimPayment)
+		parentObj, _ := parentRequestResult.Data.(model.ClaimPayment)
 
 		//----------------------------------------------------------------------------
 		// assign an empty ServiceProvisioner to the ServiceProvisioner
 		//----------------------------------------------------------------------------
-		parentObj.ServiceProvisioner = nil;
+		parentObj.ServiceProvisioner = nil
 
 		//----------------------------------------------------------------------------
 		// assign  nil to the ServiceProvisioner
 		//----------------------------------------------------------------------------
-		parentObj.ServiceProvisionerId = nil;
+		parentObj.ServiceProvisionerId = nil
 
 		//----------------------------------------------------------------------------
 		// save the ClaimPayment
@@ -560,10 +556,10 @@ func UnassignServiceProvisionerFromClaimPayment(claimPaymentId uuid.UUID)(utils.
 
 }
 
-//----------------------------------------------------------------------------
+// ----------------------------------------------------------------------------
 // assigns a Customer on a ClaimPayment
-//----------------------------------------------------------------------------
-func AssignCustomerToClaimPayment( claimPaymentId uuid.UUID, customerId uuid.UUID )(utils.RequestResult){
+// ----------------------------------------------------------------------------
+func AssignCustomerToClaimPayment(claimPaymentId uuid.UUID, customerId uuid.UUID) utils.RequestResult {
 
 	//----------------------------------------------------------------------------
 	// Obtain the ClaimPayment with the matching identifier
@@ -575,7 +571,7 @@ func AssignCustomerToClaimPayment( claimPaymentId uuid.UUID, customerId uuid.UUI
 		// Need to cast the interface to a model.ClaimPayment so the ORM can figure
 		// out which table to deal with
 		//----------------------------------------------------------------------------
-		parentObj,_ := parentRequestResult.Data. (model.ClaimPayment)
+		parentObj, _ := parentRequestResult.Data.(model.ClaimPayment)
 
 		//----------------------------------------------------------------------------
 		// Pass the reference to the ORM to get
@@ -599,24 +595,24 @@ func AssignCustomerToClaimPayment( claimPaymentId uuid.UUID, customerId uuid.UUI
 			//----------------------------------------------------------------------------
 			return UpdateClaimPayment(parentObj)
 		} else {
-			msg := fmt.Sprintf( "Failed trying to read %s using ID=%v", "Customer", customerId )
+			msg := fmt.Sprintf("Failed trying to read %s using ID=%v", "Customer", customerId)
 
-            return utils.RequestResult{
-                        Success:    false,
-                        Msg:        msg,
-                        Call:       "assignCustomer",
-                        Data:       childObj,
-            }
+			return utils.RequestResult{
+				Success: false,
+				Msg:     msg,
+				Call:    "assignCustomer",
+				Data:    childObj,
+			}
 		}
 	} else {
 		return parentRequestResult
 	}
 }
 
-//----------------------------------------------------------------------------
+// ----------------------------------------------------------------------------
 // unassigns a Customer on a ClaimPayment
-//----------------------------------------------------------------------------
-func UnassignCustomerFromClaimPayment(claimPaymentId uuid.UUID)(utils.RequestResult) {
+// ----------------------------------------------------------------------------
+func UnassignCustomerFromClaimPayment(claimPaymentId uuid.UUID) utils.RequestResult {
 
 	//----------------------------------------------------------------------------
 	// Obtain the ClaimPayment with the matching identifier
@@ -628,17 +624,17 @@ func UnassignCustomerFromClaimPayment(claimPaymentId uuid.UUID)(utils.RequestRes
 		// Need to cast the interface to a model.ClaimPayment so the ORM can figure
 		// out which table to deal with
 		//----------------------------------------------------------------------------
-		parentObj,_ := parentRequestResult.Data. (model.ClaimPayment)
+		parentObj, _ := parentRequestResult.Data.(model.ClaimPayment)
 
 		//----------------------------------------------------------------------------
 		// assign an empty Customer to the Customer
 		//----------------------------------------------------------------------------
-		parentObj.Customer = nil;
+		parentObj.Customer = nil
 
 		//----------------------------------------------------------------------------
 		// assign  nil to the Customer
 		//----------------------------------------------------------------------------
-		parentObj.CustomerId = nil;
+		parentObj.CustomerId = nil
 
 		//----------------------------------------------------------------------------
 		// save the ClaimPayment
@@ -650,5 +646,3 @@ func UnassignCustomerFromClaimPayment(claimPaymentId uuid.UUID)(utils.RequestRes
 	}
 
 }
-
-

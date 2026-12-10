@@ -1,13 +1,12 @@
-
 package controller
 
 import (
-    BillingAccountDAO "insuranceongolang/internal/dao"
-    "insuranceongolang/internal/model"
-    "insuranceongolang/internal/utils"
-    "net/http"
-    "encoding/json"
-    "log"
+	"encoding/json"
+	BillingAccountDAO "insuranceongolang/internal/dao"
+	"insuranceongolang/internal/model"
+	"insuranceongolang/internal/utils"
+	"log"
+	"net/http"
 )
 
 // ----------------------------------------------------------------------------
@@ -18,7 +17,7 @@ func CreateBillingAccount(w http.ResponseWriter, r *http.Request) {
 	// Initialize an empty BillingAccount model
 	// ----------------------------------------------------------------------------
 	data := model.BillingAccount{}
-	
+
 	// ----------------------------------------------------------------------------
 	// Parse the body into a BillingAccount model structure
 	// ----------------------------------------------------------------------------
@@ -27,17 +26,17 @@ func CreateBillingAccount(w http.ResponseWriter, r *http.Request) {
 	// ----------------------------------------------------------------------------
 	// Delegate to the BillingAccount data access object to create
 	// ----------------------------------------------------------------------------
-	requestResult := BillingAccountDAO.CreateBillingAccount( data )
-	
+	requestResult := BillingAccountDAO.CreateBillingAccount(data)
+
 	// ----------------------------------------------------------------------------
 	// Marshal the model into a JSON object
 	// ----------------------------------------------------------------------------
-	res,_ := json.Marshal(requestResult)
+	res, _ := json.Marshal(requestResult)
 
 	w.WriteHeader(http.StatusOK)
 	if _, err := w.Write(res); err != nil {
-        log.Printf("Failed to write response: %v", err)
-    }
+		log.Printf("Failed to write response: %v", err)
+	}
 }
 
 // ----------------------------------------------------------------------------
@@ -60,18 +59,17 @@ func GetBillingAccount(w http.ResponseWriter, r *http.Request) {
 	// find the one with the matching identifier
 	// ----------------------------------------------------------------------------
 	requestResult := BillingAccountDAO.GetBillingAccount(data.Id)
-	
+
 	// ----------------------------------------------------------------------------
 	// Marshal the model into a JSON object
 	// ----------------------------------------------------------------------------
-	res,_ := json.Marshal(requestResult)
+	res, _ := json.Marshal(requestResult)
 
 	w.WriteHeader(http.StatusOK)
 	if _, err := w.Write(res); err != nil {
-        log.Printf("Failed to write response: %v", err)
-    }
+		log.Printf("Failed to write response: %v", err)
+	}
 }
-
 
 // ----------------------------------------------------------------------------
 // GetAll controller, delegates to BillingAccountDAO for database read of all BillingAccounts
@@ -81,16 +79,16 @@ func GetAllBillingAccount(w http.ResponseWriter, r *http.Request) {
 	// Delegate to the BillingAccount data access object to get all
 	// ----------------------------------------------------------------------------
 	requestResult := BillingAccountDAO.GetAllBillingAccount()
-	
+
 	// ----------------------------------------------------------------------------
 	// Marshal the model into a JSON object
 	// ----------------------------------------------------------------------------
-	res,_ := json.Marshal(requestResult)
+	res, _ := json.Marshal(requestResult)
 
 	w.WriteHeader(http.StatusOK)
 	if _, err := w.Write(res); err != nil {
-        log.Printf("Failed to write response: %v", err)
-    }
+		log.Printf("Failed to write response: %v", err)
+	}
 }
 
 // ----------------------------------------------------------------------------
@@ -101,7 +99,7 @@ func UpdateBillingAccount(w http.ResponseWriter, r *http.Request) {
 	// Initialize an empty BillingAccount model
 	// ----------------------------------------------------------------------------
 	var data = model.BillingAccount{}
-	
+
 	// ----------------------------------------------------------------------------
 	// Parse the body into a BillingAccount model structure
 	// ----------------------------------------------------------------------------
@@ -119,8 +117,8 @@ func UpdateBillingAccount(w http.ResponseWriter, r *http.Request) {
 	res, _ := json.Marshal(requestResult)
 	w.WriteHeader(http.StatusOK)
 	if _, err := w.Write(res); err != nil {
-        log.Printf("Failed to write response: %v", err)
-    }
+		log.Printf("Failed to write response: %v", err)
+	}
 }
 
 // ----------------------------------------------------------------------------
@@ -140,24 +138,24 @@ func DeleteBillingAccount(w http.ResponseWriter, r *http.Request) {
 	// ----------------------------------------------------------------------------
 	// Delegate to the BillingAccount data access object
 	// delete the one with the matching identifier
-	// ----------------------------------------------------------------------------	
+	// ----------------------------------------------------------------------------
 	requestResult := BillingAccountDAO.DeleteBillingAccount(data.Id)
 
 	// ----------------------------------------------------------------------------
 	// Marshal the model into a JSON object
 	// ----------------------------------------------------------------------------
 	res, _ := json.Marshal(requestResult)
-	
+
 	w.WriteHeader(http.StatusOK)
 	if _, err := w.Write(res); err != nil {
-        log.Printf("Failed to write response: %v", err)
-    }
+		log.Printf("Failed to write response: %v", err)
+	}
 }
 
-	// ----------------------------------------------------------------------------
-	// assigns a Customer on a BillingAccount
-	// delegates to an ORM handler
-	// ----------------------------------------------------------------------------
+// ----------------------------------------------------------------------------
+// assigns a Customer on a BillingAccount
+// delegates to an ORM handler
+// ----------------------------------------------------------------------------
 func AssignCustomerToBillingAccount(w http.ResponseWriter, r *http.Request) {
 
 	// ----------------------------------------------------------------------------
@@ -181,15 +179,15 @@ func AssignCustomerToBillingAccount(w http.ResponseWriter, r *http.Request) {
 	res, _ := json.Marshal(requestResult)
 	w.WriteHeader(http.StatusOK)
 	if _, err := w.Write(res); err != nil {
-        log.Printf("Failed to write response: %v", err)
-    }
+		log.Printf("Failed to write response: %v", err)
+	}
 }
 
-	// ----------------------------------------------------------------------------
-	// unassigns a Customer on a BillingAccount
-	// delegates to the ORM handler
-	// ----------------------------------------------------------------------------
-func UnassignCustomerFromBillingAccount( w http.ResponseWriter, r *http.Request ) {
+// ----------------------------------------------------------------------------
+// unassigns a Customer on a BillingAccount
+// delegates to the ORM handler
+// ----------------------------------------------------------------------------
+func UnassignCustomerFromBillingAccount(w http.ResponseWriter, r *http.Request) {
 
 	// ----------------------------------------------------------------------------
 	// Initialize an empty UnassignRequest model
@@ -212,15 +210,14 @@ func UnassignCustomerFromBillingAccount( w http.ResponseWriter, r *http.Request 
 	res, _ := json.Marshal(requestResult)
 	w.WriteHeader(http.StatusOK)
 	if _, err := w.Write(res); err != nil {
-        log.Printf("Failed to write response: %v", err)
-    }
+		log.Printf("Failed to write response: %v", err)
+	}
 }
 
-
-	// ----------------------------------------------------------------------------
-	// adds one or more policiesIds as a Policies to a BillingAccount
-	// ----------------------------------------------------------------------------
-func AddPoliciesToBillingAccount(w http.ResponseWriter, r *http.Request)  {
+// ----------------------------------------------------------------------------
+// adds one or more policiesIds as a Policies to a BillingAccount
+// ----------------------------------------------------------------------------
+func AddPoliciesToBillingAccount(w http.ResponseWriter, r *http.Request) {
 
 	// ----------------------------------------------------------------------------
 	// Initialize an empty AddToRequest model
@@ -243,15 +240,15 @@ func AddPoliciesToBillingAccount(w http.ResponseWriter, r *http.Request)  {
 	res, _ := json.Marshal(requestResult)
 	w.WriteHeader(http.StatusOK)
 	if _, err := w.Write(res); err != nil {
-        log.Printf("Failed to write response: %v", err)
-    }
+		log.Printf("Failed to write response: %v", err)
+	}
 }
 
-	// ----------------------------------------------------------------------------
-	// removes one or more policiesIds as a Policies from a BillingAccount
-	// delegates via URI to an ORM handler
-	// ----------------------------------------------------------------------------
-func RemovePoliciesFromBillingAccount(w http.ResponseWriter, r *http.Request)  {
+// ----------------------------------------------------------------------------
+// removes one or more policiesIds as a Policies from a BillingAccount
+// delegates via URI to an ORM handler
+// ----------------------------------------------------------------------------
+func RemovePoliciesFromBillingAccount(w http.ResponseWriter, r *http.Request) {
 
 	// ----------------------------------------------------------------------------
 	// Initialize an empty RemoveFromRequest model
@@ -274,14 +271,14 @@ func RemovePoliciesFromBillingAccount(w http.ResponseWriter, r *http.Request)  {
 	res, _ := json.Marshal(requestResult)
 	w.WriteHeader(http.StatusOK)
 	if _, err := w.Write(res); err != nil {
-        log.Printf("Failed to write response: %v", err)
-    }
+		log.Printf("Failed to write response: %v", err)
+	}
 }
-		
-	// ----------------------------------------------------------------------------
-	// adds one or more invoicesIds as a Invoices to a BillingAccount
-	// ----------------------------------------------------------------------------
-func AddInvoicesToBillingAccount(w http.ResponseWriter, r *http.Request)  {
+
+// ----------------------------------------------------------------------------
+// adds one or more invoicesIds as a Invoices to a BillingAccount
+// ----------------------------------------------------------------------------
+func AddInvoicesToBillingAccount(w http.ResponseWriter, r *http.Request) {
 
 	// ----------------------------------------------------------------------------
 	// Initialize an empty AddToRequest model
@@ -304,15 +301,15 @@ func AddInvoicesToBillingAccount(w http.ResponseWriter, r *http.Request)  {
 	res, _ := json.Marshal(requestResult)
 	w.WriteHeader(http.StatusOK)
 	if _, err := w.Write(res); err != nil {
-        log.Printf("Failed to write response: %v", err)
-    }
+		log.Printf("Failed to write response: %v", err)
+	}
 }
 
-	// ----------------------------------------------------------------------------
-	// removes one or more invoicesIds as a Invoices from a BillingAccount
-	// delegates via URI to an ORM handler
-	// ----------------------------------------------------------------------------
-func RemoveInvoicesFromBillingAccount(w http.ResponseWriter, r *http.Request)  {
+// ----------------------------------------------------------------------------
+// removes one or more invoicesIds as a Invoices from a BillingAccount
+// delegates via URI to an ORM handler
+// ----------------------------------------------------------------------------
+func RemoveInvoicesFromBillingAccount(w http.ResponseWriter, r *http.Request) {
 
 	// ----------------------------------------------------------------------------
 	// Initialize an empty RemoveFromRequest model
@@ -335,14 +332,14 @@ func RemoveInvoicesFromBillingAccount(w http.ResponseWriter, r *http.Request)  {
 	res, _ := json.Marshal(requestResult)
 	w.WriteHeader(http.StatusOK)
 	if _, err := w.Write(res); err != nil {
-        log.Printf("Failed to write response: %v", err)
-    }
+		log.Printf("Failed to write response: %v", err)
+	}
 }
-		
-	// ----------------------------------------------------------------------------
-	// adds one or more paymentsIds as a Payments to a BillingAccount
-	// ----------------------------------------------------------------------------
-func AddPaymentsToBillingAccount(w http.ResponseWriter, r *http.Request)  {
+
+// ----------------------------------------------------------------------------
+// adds one or more paymentsIds as a Payments to a BillingAccount
+// ----------------------------------------------------------------------------
+func AddPaymentsToBillingAccount(w http.ResponseWriter, r *http.Request) {
 
 	// ----------------------------------------------------------------------------
 	// Initialize an empty AddToRequest model
@@ -365,15 +362,15 @@ func AddPaymentsToBillingAccount(w http.ResponseWriter, r *http.Request)  {
 	res, _ := json.Marshal(requestResult)
 	w.WriteHeader(http.StatusOK)
 	if _, err := w.Write(res); err != nil {
-        log.Printf("Failed to write response: %v", err)
-    }
+		log.Printf("Failed to write response: %v", err)
+	}
 }
 
-	// ----------------------------------------------------------------------------
-	// removes one or more paymentsIds as a Payments from a BillingAccount
-	// delegates via URI to an ORM handler
-	// ----------------------------------------------------------------------------
-func RemovePaymentsFromBillingAccount(w http.ResponseWriter, r *http.Request)  {
+// ----------------------------------------------------------------------------
+// removes one or more paymentsIds as a Payments from a BillingAccount
+// delegates via URI to an ORM handler
+// ----------------------------------------------------------------------------
+func RemovePaymentsFromBillingAccount(w http.ResponseWriter, r *http.Request) {
 
 	// ----------------------------------------------------------------------------
 	// Initialize an empty RemoveFromRequest model
@@ -396,7 +393,6 @@ func RemovePaymentsFromBillingAccount(w http.ResponseWriter, r *http.Request)  {
 	res, _ := json.Marshal(requestResult)
 	w.WriteHeader(http.StatusOK)
 	if _, err := w.Write(res); err != nil {
-        log.Printf("Failed to write response: %v", err)
-    }
+		log.Printf("Failed to write response: %v", err)
+	}
 }
-		

@@ -1,13 +1,12 @@
-
 package controller
 
 import (
-    UnderwritingDecisionDAO "insuranceongolang/internal/dao"
-    "insuranceongolang/internal/model"
-    "insuranceongolang/internal/utils"
-    "net/http"
-    "encoding/json"
-    "log"
+	"encoding/json"
+	UnderwritingDecisionDAO "insuranceongolang/internal/dao"
+	"insuranceongolang/internal/model"
+	"insuranceongolang/internal/utils"
+	"log"
+	"net/http"
 )
 
 // ----------------------------------------------------------------------------
@@ -18,7 +17,7 @@ func CreateUnderwritingDecision(w http.ResponseWriter, r *http.Request) {
 	// Initialize an empty UnderwritingDecision model
 	// ----------------------------------------------------------------------------
 	data := model.UnderwritingDecision{}
-	
+
 	// ----------------------------------------------------------------------------
 	// Parse the body into a UnderwritingDecision model structure
 	// ----------------------------------------------------------------------------
@@ -27,17 +26,17 @@ func CreateUnderwritingDecision(w http.ResponseWriter, r *http.Request) {
 	// ----------------------------------------------------------------------------
 	// Delegate to the UnderwritingDecision data access object to create
 	// ----------------------------------------------------------------------------
-	requestResult := UnderwritingDecisionDAO.CreateUnderwritingDecision( data )
-	
+	requestResult := UnderwritingDecisionDAO.CreateUnderwritingDecision(data)
+
 	// ----------------------------------------------------------------------------
 	// Marshal the model into a JSON object
 	// ----------------------------------------------------------------------------
-	res,_ := json.Marshal(requestResult)
+	res, _ := json.Marshal(requestResult)
 
 	w.WriteHeader(http.StatusOK)
 	if _, err := w.Write(res); err != nil {
-        log.Printf("Failed to write response: %v", err)
-    }
+		log.Printf("Failed to write response: %v", err)
+	}
 }
 
 // ----------------------------------------------------------------------------
@@ -60,18 +59,17 @@ func GetUnderwritingDecision(w http.ResponseWriter, r *http.Request) {
 	// find the one with the matching identifier
 	// ----------------------------------------------------------------------------
 	requestResult := UnderwritingDecisionDAO.GetUnderwritingDecision(data.Id)
-	
+
 	// ----------------------------------------------------------------------------
 	// Marshal the model into a JSON object
 	// ----------------------------------------------------------------------------
-	res,_ := json.Marshal(requestResult)
+	res, _ := json.Marshal(requestResult)
 
 	w.WriteHeader(http.StatusOK)
 	if _, err := w.Write(res); err != nil {
-        log.Printf("Failed to write response: %v", err)
-    }
+		log.Printf("Failed to write response: %v", err)
+	}
 }
-
 
 // ----------------------------------------------------------------------------
 // GetAll controller, delegates to UnderwritingDecisionDAO for database read of all UnderwritingDecisions
@@ -81,16 +79,16 @@ func GetAllUnderwritingDecision(w http.ResponseWriter, r *http.Request) {
 	// Delegate to the UnderwritingDecision data access object to get all
 	// ----------------------------------------------------------------------------
 	requestResult := UnderwritingDecisionDAO.GetAllUnderwritingDecision()
-	
+
 	// ----------------------------------------------------------------------------
 	// Marshal the model into a JSON object
 	// ----------------------------------------------------------------------------
-	res,_ := json.Marshal(requestResult)
+	res, _ := json.Marshal(requestResult)
 
 	w.WriteHeader(http.StatusOK)
 	if _, err := w.Write(res); err != nil {
-        log.Printf("Failed to write response: %v", err)
-    }
+		log.Printf("Failed to write response: %v", err)
+	}
 }
 
 // ----------------------------------------------------------------------------
@@ -101,7 +99,7 @@ func UpdateUnderwritingDecision(w http.ResponseWriter, r *http.Request) {
 	// Initialize an empty UnderwritingDecision model
 	// ----------------------------------------------------------------------------
 	var data = model.UnderwritingDecision{}
-	
+
 	// ----------------------------------------------------------------------------
 	// Parse the body into a UnderwritingDecision model structure
 	// ----------------------------------------------------------------------------
@@ -119,8 +117,8 @@ func UpdateUnderwritingDecision(w http.ResponseWriter, r *http.Request) {
 	res, _ := json.Marshal(requestResult)
 	w.WriteHeader(http.StatusOK)
 	if _, err := w.Write(res); err != nil {
-        log.Printf("Failed to write response: %v", err)
-    }
+		log.Printf("Failed to write response: %v", err)
+	}
 }
 
 // ----------------------------------------------------------------------------
@@ -140,24 +138,24 @@ func DeleteUnderwritingDecision(w http.ResponseWriter, r *http.Request) {
 	// ----------------------------------------------------------------------------
 	// Delegate to the UnderwritingDecision data access object
 	// delete the one with the matching identifier
-	// ----------------------------------------------------------------------------	
+	// ----------------------------------------------------------------------------
 	requestResult := UnderwritingDecisionDAO.DeleteUnderwritingDecision(data.Id)
 
 	// ----------------------------------------------------------------------------
 	// Marshal the model into a JSON object
 	// ----------------------------------------------------------------------------
 	res, _ := json.Marshal(requestResult)
-	
+
 	w.WriteHeader(http.StatusOK)
 	if _, err := w.Write(res); err != nil {
-        log.Printf("Failed to write response: %v", err)
-    }
+		log.Printf("Failed to write response: %v", err)
+	}
 }
 
-	// ----------------------------------------------------------------------------
-	// assigns a Quote on a UnderwritingDecision
-	// delegates to an ORM handler
-	// ----------------------------------------------------------------------------
+// ----------------------------------------------------------------------------
+// assigns a Quote on a UnderwritingDecision
+// delegates to an ORM handler
+// ----------------------------------------------------------------------------
 func AssignQuoteToUnderwritingDecision(w http.ResponseWriter, r *http.Request) {
 
 	// ----------------------------------------------------------------------------
@@ -181,15 +179,15 @@ func AssignQuoteToUnderwritingDecision(w http.ResponseWriter, r *http.Request) {
 	res, _ := json.Marshal(requestResult)
 	w.WriteHeader(http.StatusOK)
 	if _, err := w.Write(res); err != nil {
-        log.Printf("Failed to write response: %v", err)
-    }
+		log.Printf("Failed to write response: %v", err)
+	}
 }
 
-	// ----------------------------------------------------------------------------
-	// unassigns a Quote on a UnderwritingDecision
-	// delegates to the ORM handler
-	// ----------------------------------------------------------------------------
-func UnassignQuoteFromUnderwritingDecision( w http.ResponseWriter, r *http.Request ) {
+// ----------------------------------------------------------------------------
+// unassigns a Quote on a UnderwritingDecision
+// delegates to the ORM handler
+// ----------------------------------------------------------------------------
+func UnassignQuoteFromUnderwritingDecision(w http.ResponseWriter, r *http.Request) {
 
 	// ----------------------------------------------------------------------------
 	// Initialize an empty UnassignRequest model
@@ -212,14 +210,14 @@ func UnassignQuoteFromUnderwritingDecision( w http.ResponseWriter, r *http.Reque
 	res, _ := json.Marshal(requestResult)
 	w.WriteHeader(http.StatusOK)
 	if _, err := w.Write(res); err != nil {
-        log.Printf("Failed to write response: %v", err)
-    }
+		log.Printf("Failed to write response: %v", err)
+	}
 }
 
-	// ----------------------------------------------------------------------------
-	// assigns a Underwriter on a UnderwritingDecision
-	// delegates to an ORM handler
-	// ----------------------------------------------------------------------------
+// ----------------------------------------------------------------------------
+// assigns a Underwriter on a UnderwritingDecision
+// delegates to an ORM handler
+// ----------------------------------------------------------------------------
 func AssignUnderwriterToUnderwritingDecision(w http.ResponseWriter, r *http.Request) {
 
 	// ----------------------------------------------------------------------------
@@ -243,15 +241,15 @@ func AssignUnderwriterToUnderwritingDecision(w http.ResponseWriter, r *http.Requ
 	res, _ := json.Marshal(requestResult)
 	w.WriteHeader(http.StatusOK)
 	if _, err := w.Write(res); err != nil {
-        log.Printf("Failed to write response: %v", err)
-    }
+		log.Printf("Failed to write response: %v", err)
+	}
 }
 
-	// ----------------------------------------------------------------------------
-	// unassigns a Underwriter on a UnderwritingDecision
-	// delegates to the ORM handler
-	// ----------------------------------------------------------------------------
-func UnassignUnderwriterFromUnderwritingDecision( w http.ResponseWriter, r *http.Request ) {
+// ----------------------------------------------------------------------------
+// unassigns a Underwriter on a UnderwritingDecision
+// delegates to the ORM handler
+// ----------------------------------------------------------------------------
+func UnassignUnderwriterFromUnderwritingDecision(w http.ResponseWriter, r *http.Request) {
 
 	// ----------------------------------------------------------------------------
 	// Initialize an empty UnassignRequest model
@@ -274,8 +272,6 @@ func UnassignUnderwriterFromUnderwritingDecision( w http.ResponseWriter, r *http
 	res, _ := json.Marshal(requestResult)
 	w.WriteHeader(http.StatusOK)
 	if _, err := w.Write(res); err != nil {
-        log.Printf("Failed to write response: %v", err)
-    }
+		log.Printf("Failed to write response: %v", err)
+	}
 }
-
-
