@@ -1,0 +1,32 @@
+{
+
+    "name": "common",
+    "shortName": "common",
+    "description": "Common files likely used by most to all blueprints",
+    "iconUrl": "",
+    "infoPageUrl": "http://www.harbormaster.net/common.blueprint",
+    "version": "1.0",
+    "appType": "webapp",
+    "derivedFrom": "common-git",
+    "releaseStatus": "production",
+    "techSourceType": "commercial",
+    "published": "false",
+    "type": "Foundational",
+    "languages": {
+      "language": [
+        {
+        "name": "nodejs"
+        }
+      ]
+    },
+    "techStack": {
+      "techStackComponents": [
+        {
+        "name": "build",
+        "description": "ant, maven, ci/cd, header/footer, and others",
+        "appLayerType": "build"
+        }
+      ]
+    }
+
+}
