@@ -9,25 +9,27 @@ public class IdentityDocument : IValidatableObject
 {
     public Guid Id { get; set; } = Guid.NewGuid();
 
- [Required]
-[Length(0, int.MaxValue)]
-public required virtual long IdentitydocumentId { get; set; } 
- [Required]
-[Length(0, int.MaxValue)]
-public required virtual string DocumentNumber { get; set; } 
- [Required]
-[Length(0, int.MaxValue)]
-public required virtual string IssuingCountry { get; set; } 
- [Required]
-[Length(0, int.MaxValue)]
-public required virtual DateOnly ExpirationDate { get; set; } 
-[Length(0, int.MaxValue)]
-public virtual KycProfile? KycProfile { get; set; } 
- [Length(0, int.MaxValue)]
-public virtual IdentityDocumentType? DocumentType { get; set; } 
+    [Required]
+    [Length(0, int.MaxValue)]
+    public required virtual long IdentitydocumentId { get; set; }
+    [Required]
+    [Length(0, int.MaxValue)]
+    public required virtual string DocumentNumber { get; set; }
+    [Required]
+    [Length(0, int.MaxValue)]
+    public required virtual string IssuingCountry { get; set; }
+    [Required]
+    [Length(0, int.MaxValue)]
+    public required virtual DateOnly ExpirationDate { get; set; }
+    [Length(0, int.MaxValue)]
+    public virtual KycProfile? KycProfile { get; set; }
+    [Length(0, int.MaxValue)]
+    public virtual IdentityDocumentType? DocumentType { get; set; }
 
-    public static IdentityDocument FromRequest(IdentityDocumentRequest request) {
-        return new IdentityDocument {
+    public static IdentityDocument FromRequest(IdentityDocumentRequest request)
+    {
+        return new IdentityDocument
+        {
             Id = request.Id,
             DocumentNumber = request.DocumentNumber,
             IssuingCountry = request.IssuingCountry,
