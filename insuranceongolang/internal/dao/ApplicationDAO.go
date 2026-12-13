@@ -1,23 +1,21 @@
-
 package dao
 
 import (
-    "insuranceongolang/internal/model"
-    "insuranceongolang/internal/utils"
-    "fmt"
-    "strings"
-    "github.com/google/uuid"
+	"fmt"
+	"github.com/google/uuid"
+	"insuranceongolang/internal/model"
+	"insuranceongolang/internal/utils"
+	"strings"
 )
 
-
 func init() {
-	fmt.Println( strings.ToTitle( "Initializing ApplicationDAO..." ) )
+	fmt.Println(strings.ToTitle("Initializing ApplicationDAO..."))
 }
 
-//----------------------------------------------------------------------------
+// ----------------------------------------------------------------------------
 // CreateApplication - creates a new db entry
-//----------------------------------------------------------------------------
-func CreateApplication(obj model.Application)(utils.RequestResult){
+// ----------------------------------------------------------------------------
+func CreateApplication(obj model.Application) utils.RequestResult {
 	//----------------------------------------------------------------------------
 	// variable initialization
 	//----------------------------------------------------------------------------
@@ -30,26 +28,25 @@ func CreateApplication(obj model.Application)(utils.RequestResult){
 	result := utils.GetDB().Create(&obj).Error
 
 	if result == nil {
-	    createMsg = fmt.Sprintf( "Created a Application with ID=%v", obj.ID )
-	    success = true
+		createMsg = fmt.Sprintf("Created a Application with ID=%v", obj.ID)
+		success = true
 	} else {
-		createMsg = fmt.Sprintf( "Failed trying to create a Application. Result: %s", result )
+		createMsg = fmt.Sprintf("Failed trying to create a Application. Result: %s", result)
 		success = false
 	}
 
-    return utils.RequestResult{
-        Success:    success,
-        Msg:        createMsg,
-        Call:       "CreateApplication",
-        Data:       obj,
-    }
+	return utils.RequestResult{
+		Success: success,
+		Msg:     createMsg,
+		Call:    "CreateApplication",
+		Data:    obj,
+	}
 }
 
-
-//----------------------------------------------------------------------------
+// ----------------------------------------------------------------------------
 // GetApplication - returns the matching the provided identifier
-//----------------------------------------------------------------------------
-func GetApplication(id uuid.UUID)(utils.RequestResult){
+// ----------------------------------------------------------------------------
+func GetApplication(id uuid.UUID) utils.RequestResult {
 	//----------------------------------------------------------------------------
 	// variable initialization
 	//----------------------------------------------------------------------------
@@ -67,26 +64,26 @@ func GetApplication(id uuid.UUID)(utils.RequestResult){
 	result := utils.GetDB().First(&obj, id).Error // find first using identifier
 
 	if result == nil {
-	    getMsg = fmt.Sprintf( "Retrieved a Application using ID=%v", id )
-	    success = true
+		getMsg = fmt.Sprintf("Retrieved a Application using ID=%v", id)
+		success = true
 	} else {
-		getMsg = fmt.Sprintf( "Failed trying to retrieve a Application using ID=%v", id )
+		getMsg = fmt.Sprintf("Failed trying to retrieve a Application using ID=%v", id)
 		success = false
 	}
 
-    return utils.RequestResult{
-        Success:    success,
-        Msg:        getMsg,
-        Call:       "GetApplication",
-        Data:       obj,
-    }
+	return utils.RequestResult{
+		Success: success,
+		Msg:     getMsg,
+		Call:    "GetApplication",
+		Data:    obj,
+	}
 
 }
 
-//----------------------------------------------------------------------------
+// ----------------------------------------------------------------------------
 // GetAllApplication - returns all
-//----------------------------------------------------------------------------
-func GetAllApplication()(requestResult utils.RequestResult){
+// ----------------------------------------------------------------------------
+func GetAllApplication() (requestResult utils.RequestResult) {
 	//----------------------------------------------------------------------------
 	// variable initialization
 	//----------------------------------------------------------------------------
@@ -100,26 +97,26 @@ func GetAllApplication()(requestResult utils.RequestResult){
 	result := utils.GetDB().Find(&objs).Error // find all
 
 	if result == nil {
-	    getAllMsg = "Retrieved all Application"
-	    success = true
+		getAllMsg = "Retrieved all Application"
+		success = true
 	} else {
-		getAllMsg = fmt.Sprintf( "Failed trying to retrieve all Application. Result: %s", result )
+		getAllMsg = fmt.Sprintf("Failed trying to retrieve all Application. Result: %s", result)
 		success = false
 	}
 
-    return utils.RequestResult{
-        Success:    success,
-        Msg:        getAllMsg,
-        Call:       "GetAllApplication",
-        Data:       objs,
-    }
+	return utils.RequestResult{
+		Success: success,
+		Msg:     getAllMsg,
+		Call:    "GetAllApplication",
+		Data:    objs,
+	}
 
 }
 
-//----------------------------------------------------------------------------
+// ----------------------------------------------------------------------------
 // UpdateApplication - updates matching the provided identifier
-//----------------------------------------------------------------------------
-func UpdateApplication(obj model.Application)(requestResult utils.RequestResult){
+// ----------------------------------------------------------------------------
+func UpdateApplication(obj model.Application) (requestResult utils.RequestResult) {
 	//----------------------------------------------------------------------------
 	// variable initialization
 	//----------------------------------------------------------------------------
@@ -132,26 +129,26 @@ func UpdateApplication(obj model.Application)(requestResult utils.RequestResult)
 	result := utils.GetDB().Save(&obj).Error
 
 	if result == nil {
-	    updateMsg = fmt.Sprintf( "Updated a Application using ID=%v", obj.ID )
-	    success = true
+		updateMsg = fmt.Sprintf("Updated a Application using ID=%v", obj.ID)
+		success = true
 	} else {
-		updateMsg = fmt.Sprintf( "Failed trying to update a Application using ID=%v", obj.ID )
+		updateMsg = fmt.Sprintf("Failed trying to update a Application using ID=%v", obj.ID)
 		success = false
 	}
 
 	return utils.RequestResult{
-        Success:    success,
-        Msg:        updateMsg,
-        Call:       "UpdateApplication",
-        Data:       obj,
-    }
+		Success: success,
+		Msg:     updateMsg,
+		Call:    "UpdateApplication",
+		Data:    obj,
+	}
 
 }
 
-//----------------------------------------------------------------------------
+// ----------------------------------------------------------------------------
 // DeleteApplication - deletes matching the provided identifier
-//----------------------------------------------------------------------------
-func DeleteApplication(id uuid.UUID)(requestResult utils.RequestResult){
+// ----------------------------------------------------------------------------
+func DeleteApplication(id uuid.UUID) (requestResult utils.RequestResult) {
 	//----------------------------------------------------------------------------
 	// variable initialization
 	//----------------------------------------------------------------------------
@@ -168,7 +165,7 @@ func DeleteApplication(id uuid.UUID)(requestResult utils.RequestResult){
 		// Need to cast the interface to a model.Application so the ORM can figure
 		// out which table to deal with
 		//----------------------------------------------------------------------------
-		obj,_ := requestResult.Data.(model.Application)
+		obj, _ := requestResult.Data.(model.Application)
 
 		//----------------------------------------------------------------------------
 		// Make call to the ORM to delete
@@ -176,30 +173,29 @@ func DeleteApplication(id uuid.UUID)(requestResult utils.RequestResult){
 		result := utils.GetDB().Delete(&obj).Error // pass pointer of data to Delete
 
 		if result == nil {
-		    deleteMsg = fmt.Sprintf( "Deleted a Application using ID=%v", id )
-		    success = true
+			deleteMsg = fmt.Sprintf("Deleted a Application using ID=%v", id)
+			success = true
 		} else {
-			deleteMsg = fmt.Sprintf( "Failed trying to delete a Application using ID=%v", id )
+			deleteMsg = fmt.Sprintf("Failed trying to delete a Application using ID=%v", id)
 			success = false
 		}
 
-        requestResult = utils.RequestResult{
-            Success:    success,
-            Msg:        deleteMsg,
-            Call:       "DeleteApplication",
-            Data:       requestResult.Data,
-        }
+		requestResult = utils.RequestResult{
+			Success: success,
+			Msg:     deleteMsg,
+			Call:    "DeleteApplication",
+			Data:    requestResult.Data,
+		}
 
 	}
 
 	return requestResult
 }
 
-
-//----------------------------------------------------------------------------
+// ----------------------------------------------------------------------------
 // assigns a Customer on a Application
-//----------------------------------------------------------------------------
-func AssignCustomerToApplication( applicationId uuid.UUID, customerId uuid.UUID )(utils.RequestResult){
+// ----------------------------------------------------------------------------
+func AssignCustomerToApplication(applicationId uuid.UUID, customerId uuid.UUID) utils.RequestResult {
 
 	//----------------------------------------------------------------------------
 	// Obtain the Application with the matching identifier
@@ -211,7 +207,7 @@ func AssignCustomerToApplication( applicationId uuid.UUID, customerId uuid.UUID 
 		// Need to cast the interface to a model.Application so the ORM can figure
 		// out which table to deal with
 		//----------------------------------------------------------------------------
-		parentObj,_ := parentRequestResult.Data. (model.Application)
+		parentObj, _ := parentRequestResult.Data.(model.Application)
 
 		//----------------------------------------------------------------------------
 		// Pass the reference to the ORM to get
@@ -235,24 +231,24 @@ func AssignCustomerToApplication( applicationId uuid.UUID, customerId uuid.UUID 
 			//----------------------------------------------------------------------------
 			return UpdateApplication(parentObj)
 		} else {
-			msg := fmt.Sprintf( "Failed trying to read %s using ID=%v", "Customer", customerId )
+			msg := fmt.Sprintf("Failed trying to read %s using ID=%v", "Customer", customerId)
 
-            return utils.RequestResult{
-                        Success:    false,
-                        Msg:        msg,
-                        Call:       "assignCustomer",
-                        Data:       childObj,
-            }
+			return utils.RequestResult{
+				Success: false,
+				Msg:     msg,
+				Call:    "assignCustomer",
+				Data:    childObj,
+			}
 		}
 	} else {
 		return parentRequestResult
 	}
 }
 
-//----------------------------------------------------------------------------
+// ----------------------------------------------------------------------------
 // unassigns a Customer on a Application
-//----------------------------------------------------------------------------
-func UnassignCustomerFromApplication(applicationId uuid.UUID)(utils.RequestResult) {
+// ----------------------------------------------------------------------------
+func UnassignCustomerFromApplication(applicationId uuid.UUID) utils.RequestResult {
 
 	//----------------------------------------------------------------------------
 	// Obtain the Application with the matching identifier
@@ -264,17 +260,17 @@ func UnassignCustomerFromApplication(applicationId uuid.UUID)(utils.RequestResul
 		// Need to cast the interface to a model.Application so the ORM can figure
 		// out which table to deal with
 		//----------------------------------------------------------------------------
-		parentObj,_ := parentRequestResult.Data. (model.Application)
+		parentObj, _ := parentRequestResult.Data.(model.Application)
 
 		//----------------------------------------------------------------------------
 		// assign an empty Customer to the Customer
 		//----------------------------------------------------------------------------
-		parentObj.Customer = nil;
+		parentObj.Customer = nil
 
 		//----------------------------------------------------------------------------
 		// assign  nil to the Customer
 		//----------------------------------------------------------------------------
-		parentObj.CustomerId = nil;
+		parentObj.CustomerId = nil
 
 		//----------------------------------------------------------------------------
 		// save the Application
@@ -287,10 +283,10 @@ func UnassignCustomerFromApplication(applicationId uuid.UUID)(utils.RequestResul
 
 }
 
-//----------------------------------------------------------------------------
+// ----------------------------------------------------------------------------
 // assigns a Product on a Application
-//----------------------------------------------------------------------------
-func AssignProductToApplication( applicationId uuid.UUID, productId uuid.UUID )(utils.RequestResult){
+// ----------------------------------------------------------------------------
+func AssignProductToApplication(applicationId uuid.UUID, productId uuid.UUID) utils.RequestResult {
 
 	//----------------------------------------------------------------------------
 	// Obtain the Application with the matching identifier
@@ -302,7 +298,7 @@ func AssignProductToApplication( applicationId uuid.UUID, productId uuid.UUID )(
 		// Need to cast the interface to a model.Application so the ORM can figure
 		// out which table to deal with
 		//----------------------------------------------------------------------------
-		parentObj,_ := parentRequestResult.Data. (model.Application)
+		parentObj, _ := parentRequestResult.Data.(model.Application)
 
 		//----------------------------------------------------------------------------
 		// Pass the reference to the ORM to get
@@ -326,24 +322,24 @@ func AssignProductToApplication( applicationId uuid.UUID, productId uuid.UUID )(
 			//----------------------------------------------------------------------------
 			return UpdateApplication(parentObj)
 		} else {
-			msg := fmt.Sprintf( "Failed trying to read %s using ID=%v", "Product", productId )
+			msg := fmt.Sprintf("Failed trying to read %s using ID=%v", "Product", productId)
 
-            return utils.RequestResult{
-                        Success:    false,
-                        Msg:        msg,
-                        Call:       "assignProduct",
-                        Data:       childObj,
-            }
+			return utils.RequestResult{
+				Success: false,
+				Msg:     msg,
+				Call:    "assignProduct",
+				Data:    childObj,
+			}
 		}
 	} else {
 		return parentRequestResult
 	}
 }
 
-//----------------------------------------------------------------------------
+// ----------------------------------------------------------------------------
 // unassigns a Product on a Application
-//----------------------------------------------------------------------------
-func UnassignProductFromApplication(applicationId uuid.UUID)(utils.RequestResult) {
+// ----------------------------------------------------------------------------
+func UnassignProductFromApplication(applicationId uuid.UUID) utils.RequestResult {
 
 	//----------------------------------------------------------------------------
 	// Obtain the Application with the matching identifier
@@ -355,17 +351,17 @@ func UnassignProductFromApplication(applicationId uuid.UUID)(utils.RequestResult
 		// Need to cast the interface to a model.Application so the ORM can figure
 		// out which table to deal with
 		//----------------------------------------------------------------------------
-		parentObj,_ := parentRequestResult.Data. (model.Application)
+		parentObj, _ := parentRequestResult.Data.(model.Application)
 
 		//----------------------------------------------------------------------------
 		// assign an empty InsuranceProduct to the Product
 		//----------------------------------------------------------------------------
-		parentObj.Product = nil;
+		parentObj.Product = nil
 
 		//----------------------------------------------------------------------------
 		// assign  nil to the Product
 		//----------------------------------------------------------------------------
-		parentObj.ProductId = nil;
+		parentObj.ProductId = nil
 
 		//----------------------------------------------------------------------------
 		// save the Application
@@ -378,10 +374,10 @@ func UnassignProductFromApplication(applicationId uuid.UUID)(utils.RequestResult
 
 }
 
-//----------------------------------------------------------------------------
+// ----------------------------------------------------------------------------
 // assigns a Distributor on a Application
-//----------------------------------------------------------------------------
-func AssignDistributorToApplication( applicationId uuid.UUID, distributorId uuid.UUID )(utils.RequestResult){
+// ----------------------------------------------------------------------------
+func AssignDistributorToApplication(applicationId uuid.UUID, distributorId uuid.UUID) utils.RequestResult {
 
 	//----------------------------------------------------------------------------
 	// Obtain the Application with the matching identifier
@@ -393,7 +389,7 @@ func AssignDistributorToApplication( applicationId uuid.UUID, distributorId uuid
 		// Need to cast the interface to a model.Application so the ORM can figure
 		// out which table to deal with
 		//----------------------------------------------------------------------------
-		parentObj,_ := parentRequestResult.Data. (model.Application)
+		parentObj, _ := parentRequestResult.Data.(model.Application)
 
 		//----------------------------------------------------------------------------
 		// Pass the reference to the ORM to get
@@ -417,24 +413,24 @@ func AssignDistributorToApplication( applicationId uuid.UUID, distributorId uuid
 			//----------------------------------------------------------------------------
 			return UpdateApplication(parentObj)
 		} else {
-			msg := fmt.Sprintf( "Failed trying to read %s using ID=%v", "Distributor", distributorId )
+			msg := fmt.Sprintf("Failed trying to read %s using ID=%v", "Distributor", distributorId)
 
-            return utils.RequestResult{
-                        Success:    false,
-                        Msg:        msg,
-                        Call:       "assignDistributor",
-                        Data:       childObj,
-            }
+			return utils.RequestResult{
+				Success: false,
+				Msg:     msg,
+				Call:    "assignDistributor",
+				Data:    childObj,
+			}
 		}
 	} else {
 		return parentRequestResult
 	}
 }
 
-//----------------------------------------------------------------------------
+// ----------------------------------------------------------------------------
 // unassigns a Distributor on a Application
-//----------------------------------------------------------------------------
-func UnassignDistributorFromApplication(applicationId uuid.UUID)(utils.RequestResult) {
+// ----------------------------------------------------------------------------
+func UnassignDistributorFromApplication(applicationId uuid.UUID) utils.RequestResult {
 
 	//----------------------------------------------------------------------------
 	// Obtain the Application with the matching identifier
@@ -446,17 +442,17 @@ func UnassignDistributorFromApplication(applicationId uuid.UUID)(utils.RequestRe
 		// Need to cast the interface to a model.Application so the ORM can figure
 		// out which table to deal with
 		//----------------------------------------------------------------------------
-		parentObj,_ := parentRequestResult.Data. (model.Application)
+		parentObj, _ := parentRequestResult.Data.(model.Application)
 
 		//----------------------------------------------------------------------------
 		// assign an empty Distributor to the Distributor
 		//----------------------------------------------------------------------------
-		parentObj.Distributor = nil;
+		parentObj.Distributor = nil
 
 		//----------------------------------------------------------------------------
 		// assign  nil to the Distributor
 		//----------------------------------------------------------------------------
-		parentObj.DistributorId = nil;
+		parentObj.DistributorId = nil
 
 		//----------------------------------------------------------------------------
 		// save the Application
@@ -469,10 +465,10 @@ func UnassignDistributorFromApplication(applicationId uuid.UUID)(utils.RequestRe
 
 }
 
-//----------------------------------------------------------------------------
+// ----------------------------------------------------------------------------
 // assigns a SelectedQuote on a Application
-//----------------------------------------------------------------------------
-func AssignSelectedQuoteToApplication( applicationId uuid.UUID, selectedQuoteId uuid.UUID )(utils.RequestResult){
+// ----------------------------------------------------------------------------
+func AssignSelectedQuoteToApplication(applicationId uuid.UUID, selectedQuoteId uuid.UUID) utils.RequestResult {
 
 	//----------------------------------------------------------------------------
 	// Obtain the Application with the matching identifier
@@ -484,7 +480,7 @@ func AssignSelectedQuoteToApplication( applicationId uuid.UUID, selectedQuoteId 
 		// Need to cast the interface to a model.Application so the ORM can figure
 		// out which table to deal with
 		//----------------------------------------------------------------------------
-		parentObj,_ := parentRequestResult.Data. (model.Application)
+		parentObj, _ := parentRequestResult.Data.(model.Application)
 
 		//----------------------------------------------------------------------------
 		// Pass the reference to the ORM to get
@@ -508,24 +504,24 @@ func AssignSelectedQuoteToApplication( applicationId uuid.UUID, selectedQuoteId 
 			//----------------------------------------------------------------------------
 			return UpdateApplication(parentObj)
 		} else {
-			msg := fmt.Sprintf( "Failed trying to read %s using ID=%v", "SelectedQuote", selectedQuoteId )
+			msg := fmt.Sprintf("Failed trying to read %s using ID=%v", "SelectedQuote", selectedQuoteId)
 
-            return utils.RequestResult{
-                        Success:    false,
-                        Msg:        msg,
-                        Call:       "assignSelectedQuote",
-                        Data:       childObj,
-            }
+			return utils.RequestResult{
+				Success: false,
+				Msg:     msg,
+				Call:    "assignSelectedQuote",
+				Data:    childObj,
+			}
 		}
 	} else {
 		return parentRequestResult
 	}
 }
 
-//----------------------------------------------------------------------------
+// ----------------------------------------------------------------------------
 // unassigns a SelectedQuote on a Application
-//----------------------------------------------------------------------------
-func UnassignSelectedQuoteFromApplication(applicationId uuid.UUID)(utils.RequestResult) {
+// ----------------------------------------------------------------------------
+func UnassignSelectedQuoteFromApplication(applicationId uuid.UUID) utils.RequestResult {
 
 	//----------------------------------------------------------------------------
 	// Obtain the Application with the matching identifier
@@ -537,17 +533,17 @@ func UnassignSelectedQuoteFromApplication(applicationId uuid.UUID)(utils.Request
 		// Need to cast the interface to a model.Application so the ORM can figure
 		// out which table to deal with
 		//----------------------------------------------------------------------------
-		parentObj,_ := parentRequestResult.Data. (model.Application)
+		parentObj, _ := parentRequestResult.Data.(model.Application)
 
 		//----------------------------------------------------------------------------
 		// assign an empty Quote to the SelectedQuote
 		//----------------------------------------------------------------------------
-		parentObj.SelectedQuote = nil;
+		parentObj.SelectedQuote = nil
 
 		//----------------------------------------------------------------------------
 		// assign  nil to the SelectedQuote
 		//----------------------------------------------------------------------------
-		parentObj.SelectedQuoteId = nil;
+		parentObj.SelectedQuoteId = nil
 
 		//----------------------------------------------------------------------------
 		// save the Application
@@ -560,11 +556,10 @@ func UnassignSelectedQuoteFromApplication(applicationId uuid.UUID)(utils.Request
 
 }
 
-
-//----------------------------------------------------------------------------
+// ----------------------------------------------------------------------------
 // adds one or more quotesIds as a Quotes to a Application
-//----------------------------------------------------------------------------
-func AddQuotesToApplication ( applicationId uuid.UUID, quotesIds []uuid.UUID )(utils.RequestResult) {
+// ----------------------------------------------------------------------------
+func AddQuotesToApplication(applicationId uuid.UUID, quotesIds []uuid.UUID) utils.RequestResult {
 
 	//----------------------------------------------------------------------------
 	// Obtain the Application with the matching identifier
@@ -576,9 +571,9 @@ func AddQuotesToApplication ( applicationId uuid.UUID, quotesIds []uuid.UUID )(u
 		// Need to cast the interface to a model.Application so the ORM can figure
 		// out which table to deal with
 		//----------------------------------------------------------------------------
-		parentObj,_ := parentRequestResult.Data. (model.Application)
+		parentObj, _ := parentRequestResult.Data.(model.Application)
 
-		for _, quotesId:= range quotesIds {
+		for _, quotesId := range quotesIds {
 			//----------------------------------------------------------------------------
 			// Pass the reference to the ORM to get
 			//----------------------------------------------------------------------------
@@ -588,29 +583,29 @@ func AddQuotesToApplication ( applicationId uuid.UUID, quotesIds []uuid.UUID )(u
 			// Retrieve the 1st occurrence from the ORM of a Quote
 			// with a matching quotesId
 			//----------------------------------------------------------------------------
-			childRequestResult := utils.GetDB().First(&childObj , quotesId).Error // find first using identifier
+			childRequestResult := utils.GetDB().First(&childObj, quotesId).Error // find first using identifier
 
 			if childRequestResult == nil {
 				//----------------------------------------------------------------------------
 				// append to the Quotes using the gorm mechanism
 				//----------------------------------------------------------------------------
-                if err := utils.GetDB().Model(&parentObj).Association("Quotes").Append(&childObj); err != nil {
-                    return utils.RequestResult {
-                        Success: false,
-                        Msg:     err.Error(),
-                        Call:    "addQuotesToApplication",
-                        Data:    nil,
-                    }
-                }
+				if err := utils.GetDB().Model(&parentObj).Association("Quotes").Append(&childObj); err != nil {
+					return utils.RequestResult{
+						Success: false,
+						Msg:     err.Error(),
+						Call:    "addQuotesToApplication",
+						Data:    nil,
+					}
+				}
 			} else {
-				msg := fmt.Sprintf( "Failed trying to read %s using ID=%v", "Quotes", quotesId )
+				msg := fmt.Sprintf("Failed trying to read %s using ID=%v", "Quotes", quotesId)
 
-                return utils.RequestResult{
-                    Success:    false,
-                    Msg:        msg,
-                    Call:       "addQuotesToApplication",
-                    Data:       childObj,
-                }
+				return utils.RequestResult{
+					Success: false,
+					Msg:     msg,
+					Call:    "addQuotesToApplication",
+					Data:    childObj,
+				}
 			}
 		}
 
@@ -624,10 +619,10 @@ func AddQuotesToApplication ( applicationId uuid.UUID, quotesIds []uuid.UUID )(u
 	}
 }
 
-//----------------------------------------------------------------------------
+// ----------------------------------------------------------------------------
 // removes one or more quotesIds as a Quotes from a Application
-//----------------------------------------------------------------------------
-func RemoveQuotesFromApplication( applicationId uuid.UUID, quotesIds []uuid.UUID )(utils.RequestResult) {
+// ----------------------------------------------------------------------------
+func RemoveQuotesFromApplication(applicationId uuid.UUID, quotesIds []uuid.UUID) utils.RequestResult {
 	//----------------------------------------------------------------------------
 	// Obtain the Application with the matching identifier
 	//----------------------------------------------------------------------------
@@ -638,9 +633,9 @@ func RemoveQuotesFromApplication( applicationId uuid.UUID, quotesIds []uuid.UUID
 		// Need to cast the interface to a model.Application so the ORM can figure
 		// out which table to deal with
 		//----------------------------------------------------------------------------
-		parentObj,_ := parentRequestResult.Data. (model.Application)
+		parentObj, _ := parentRequestResult.Data.(model.Application)
 
-		for _, quotesId:= range quotesIds {
+		for _, quotesId := range quotesIds {
 			//----------------------------------------------------------------------------
 			// Pass the reference to the ORM to get
 			//----------------------------------------------------------------------------
@@ -650,29 +645,29 @@ func RemoveQuotesFromApplication( applicationId uuid.UUID, quotesIds []uuid.UUID
 			// Retrieve the 1st occurrence from the ORM of a Quote
 			// with a matching quotesId
 			//----------------------------------------------------------------------------
-			childRequestResult := utils.GetDB().First(&childObj , quotesId).Error // find first using identifier
+			childRequestResult := utils.GetDB().First(&childObj, quotesId).Error // find first using identifier
 
 			if childRequestResult == nil {
 				//----------------------------------------------------------------------------
 				// remove QuoteObj from the Quotes array, but wont delete it from db
 				//----------------------------------------------------------------------------
 				if err := utils.GetDB().Model(&parentObj).Association("Quotes").Delete(&childObj); err != nil {
-                    return utils.RequestResult {
-                        Success: false,
-                        Msg:     err.Error(),
-                        Call:    "removeQuotesFromApplication",
-                        Data:    nil,
-                    }
-                }
+					return utils.RequestResult{
+						Success: false,
+						Msg:     err.Error(),
+						Call:    "removeQuotesFromApplication",
+						Data:    nil,
+					}
+				}
 			} else {
-				msg := fmt.Sprintf( "Failed trying to read %s using ID=%v", "Quotes", quotesId )
+				msg := fmt.Sprintf("Failed trying to read %s using ID=%v", "Quotes", quotesId)
 
-                return utils.RequestResult{
-                    Success:    false,
-                    Msg:        msg,
-                    Call:       "removeQuotesFromApplication",
-                    Data:       childObj,
-                }
+				return utils.RequestResult{
+					Success: false,
+					Msg:     msg,
+					Call:    "removeQuotesFromApplication",
+					Data:    childObj,
+				}
 			}
 		}
 
@@ -685,4 +680,3 @@ func RemoveQuotesFromApplication( applicationId uuid.UUID, quotesIds []uuid.UUID
 		return parentRequestResult
 	}
 }
-

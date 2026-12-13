@@ -1,23 +1,21 @@
-
 package dao
 
 import (
-    "insuranceongolang/internal/model"
-    "insuranceongolang/internal/utils"
-    "fmt"
-    "strings"
-    "github.com/google/uuid"
+	"fmt"
+	"github.com/google/uuid"
+	"insuranceongolang/internal/model"
+	"insuranceongolang/internal/utils"
+	"strings"
 )
 
-
 func init() {
-	fmt.Println( strings.ToTitle( "Initializing UnderwriterDAO..." ) )
+	fmt.Println(strings.ToTitle("Initializing UnderwriterDAO..."))
 }
 
-//----------------------------------------------------------------------------
+// ----------------------------------------------------------------------------
 // CreateUnderwriter - creates a new db entry
-//----------------------------------------------------------------------------
-func CreateUnderwriter(obj model.Underwriter)(utils.RequestResult){
+// ----------------------------------------------------------------------------
+func CreateUnderwriter(obj model.Underwriter) utils.RequestResult {
 	//----------------------------------------------------------------------------
 	// variable initialization
 	//----------------------------------------------------------------------------
@@ -30,26 +28,25 @@ func CreateUnderwriter(obj model.Underwriter)(utils.RequestResult){
 	result := utils.GetDB().Create(&obj).Error
 
 	if result == nil {
-	    createMsg = fmt.Sprintf( "Created a Underwriter with ID=%v", obj.ID )
-	    success = true
+		createMsg = fmt.Sprintf("Created a Underwriter with ID=%v", obj.ID)
+		success = true
 	} else {
-		createMsg = fmt.Sprintf( "Failed trying to create a Underwriter. Result: %s", result )
+		createMsg = fmt.Sprintf("Failed trying to create a Underwriter. Result: %s", result)
 		success = false
 	}
 
-    return utils.RequestResult{
-        Success:    success,
-        Msg:        createMsg,
-        Call:       "CreateUnderwriter",
-        Data:       obj,
-    }
+	return utils.RequestResult{
+		Success: success,
+		Msg:     createMsg,
+		Call:    "CreateUnderwriter",
+		Data:    obj,
+	}
 }
 
-
-//----------------------------------------------------------------------------
+// ----------------------------------------------------------------------------
 // GetUnderwriter - returns the matching the provided identifier
-//----------------------------------------------------------------------------
-func GetUnderwriter(id uuid.UUID)(utils.RequestResult){
+// ----------------------------------------------------------------------------
+func GetUnderwriter(id uuid.UUID) utils.RequestResult {
 	//----------------------------------------------------------------------------
 	// variable initialization
 	//----------------------------------------------------------------------------
@@ -67,26 +64,26 @@ func GetUnderwriter(id uuid.UUID)(utils.RequestResult){
 	result := utils.GetDB().First(&obj, id).Error // find first using identifier
 
 	if result == nil {
-	    getMsg = fmt.Sprintf( "Retrieved a Underwriter using ID=%v", id )
-	    success = true
+		getMsg = fmt.Sprintf("Retrieved a Underwriter using ID=%v", id)
+		success = true
 	} else {
-		getMsg = fmt.Sprintf( "Failed trying to retrieve a Underwriter using ID=%v", id )
+		getMsg = fmt.Sprintf("Failed trying to retrieve a Underwriter using ID=%v", id)
 		success = false
 	}
 
-    return utils.RequestResult{
-        Success:    success,
-        Msg:        getMsg,
-        Call:       "GetUnderwriter",
-        Data:       obj,
-    }
+	return utils.RequestResult{
+		Success: success,
+		Msg:     getMsg,
+		Call:    "GetUnderwriter",
+		Data:    obj,
+	}
 
 }
 
-//----------------------------------------------------------------------------
+// ----------------------------------------------------------------------------
 // GetAllUnderwriter - returns all
-//----------------------------------------------------------------------------
-func GetAllUnderwriter()(requestResult utils.RequestResult){
+// ----------------------------------------------------------------------------
+func GetAllUnderwriter() (requestResult utils.RequestResult) {
 	//----------------------------------------------------------------------------
 	// variable initialization
 	//----------------------------------------------------------------------------
@@ -100,26 +97,26 @@ func GetAllUnderwriter()(requestResult utils.RequestResult){
 	result := utils.GetDB().Find(&objs).Error // find all
 
 	if result == nil {
-	    getAllMsg = "Retrieved all Underwriter"
-	    success = true
+		getAllMsg = "Retrieved all Underwriter"
+		success = true
 	} else {
-		getAllMsg = fmt.Sprintf( "Failed trying to retrieve all Underwriter. Result: %s", result )
+		getAllMsg = fmt.Sprintf("Failed trying to retrieve all Underwriter. Result: %s", result)
 		success = false
 	}
 
-    return utils.RequestResult{
-        Success:    success,
-        Msg:        getAllMsg,
-        Call:       "GetAllUnderwriter",
-        Data:       objs,
-    }
+	return utils.RequestResult{
+		Success: success,
+		Msg:     getAllMsg,
+		Call:    "GetAllUnderwriter",
+		Data:    objs,
+	}
 
 }
 
-//----------------------------------------------------------------------------
+// ----------------------------------------------------------------------------
 // UpdateUnderwriter - updates matching the provided identifier
-//----------------------------------------------------------------------------
-func UpdateUnderwriter(obj model.Underwriter)(requestResult utils.RequestResult){
+// ----------------------------------------------------------------------------
+func UpdateUnderwriter(obj model.Underwriter) (requestResult utils.RequestResult) {
 	//----------------------------------------------------------------------------
 	// variable initialization
 	//----------------------------------------------------------------------------
@@ -132,26 +129,26 @@ func UpdateUnderwriter(obj model.Underwriter)(requestResult utils.RequestResult)
 	result := utils.GetDB().Save(&obj).Error
 
 	if result == nil {
-	    updateMsg = fmt.Sprintf( "Updated a Underwriter using ID=%v", obj.ID )
-	    success = true
+		updateMsg = fmt.Sprintf("Updated a Underwriter using ID=%v", obj.ID)
+		success = true
 	} else {
-		updateMsg = fmt.Sprintf( "Failed trying to update a Underwriter using ID=%v", obj.ID )
+		updateMsg = fmt.Sprintf("Failed trying to update a Underwriter using ID=%v", obj.ID)
 		success = false
 	}
 
 	return utils.RequestResult{
-        Success:    success,
-        Msg:        updateMsg,
-        Call:       "UpdateUnderwriter",
-        Data:       obj,
-    }
+		Success: success,
+		Msg:     updateMsg,
+		Call:    "UpdateUnderwriter",
+		Data:    obj,
+	}
 
 }
 
-//----------------------------------------------------------------------------
+// ----------------------------------------------------------------------------
 // DeleteUnderwriter - deletes matching the provided identifier
-//----------------------------------------------------------------------------
-func DeleteUnderwriter(id uuid.UUID)(requestResult utils.RequestResult){
+// ----------------------------------------------------------------------------
+func DeleteUnderwriter(id uuid.UUID) (requestResult utils.RequestResult) {
 	//----------------------------------------------------------------------------
 	// variable initialization
 	//----------------------------------------------------------------------------
@@ -168,7 +165,7 @@ func DeleteUnderwriter(id uuid.UUID)(requestResult utils.RequestResult){
 		// Need to cast the interface to a model.Underwriter so the ORM can figure
 		// out which table to deal with
 		//----------------------------------------------------------------------------
-		obj,_ := requestResult.Data.(model.Underwriter)
+		obj, _ := requestResult.Data.(model.Underwriter)
 
 		//----------------------------------------------------------------------------
 		// Make call to the ORM to delete
@@ -176,30 +173,29 @@ func DeleteUnderwriter(id uuid.UUID)(requestResult utils.RequestResult){
 		result := utils.GetDB().Delete(&obj).Error // pass pointer of data to Delete
 
 		if result == nil {
-		    deleteMsg = fmt.Sprintf( "Deleted a Underwriter using ID=%v", id )
-		    success = true
+			deleteMsg = fmt.Sprintf("Deleted a Underwriter using ID=%v", id)
+			success = true
 		} else {
-			deleteMsg = fmt.Sprintf( "Failed trying to delete a Underwriter using ID=%v", id )
+			deleteMsg = fmt.Sprintf("Failed trying to delete a Underwriter using ID=%v", id)
 			success = false
 		}
 
-        requestResult = utils.RequestResult{
-            Success:    success,
-            Msg:        deleteMsg,
-            Call:       "DeleteUnderwriter",
-            Data:       requestResult.Data,
-        }
+		requestResult = utils.RequestResult{
+			Success: success,
+			Msg:     deleteMsg,
+			Call:    "DeleteUnderwriter",
+			Data:    requestResult.Data,
+		}
 
 	}
 
 	return requestResult
 }
 
-
-//----------------------------------------------------------------------------
+// ----------------------------------------------------------------------------
 // assigns a Insurer on a Underwriter
-//----------------------------------------------------------------------------
-func AssignInsurerToUnderwriter( underwriterId uuid.UUID, insurerId uuid.UUID )(utils.RequestResult){
+// ----------------------------------------------------------------------------
+func AssignInsurerToUnderwriter(underwriterId uuid.UUID, insurerId uuid.UUID) utils.RequestResult {
 
 	//----------------------------------------------------------------------------
 	// Obtain the Underwriter with the matching identifier
@@ -211,7 +207,7 @@ func AssignInsurerToUnderwriter( underwriterId uuid.UUID, insurerId uuid.UUID )(
 		// Need to cast the interface to a model.Underwriter so the ORM can figure
 		// out which table to deal with
 		//----------------------------------------------------------------------------
-		parentObj,_ := parentRequestResult.Data. (model.Underwriter)
+		parentObj, _ := parentRequestResult.Data.(model.Underwriter)
 
 		//----------------------------------------------------------------------------
 		// Pass the reference to the ORM to get
@@ -235,24 +231,24 @@ func AssignInsurerToUnderwriter( underwriterId uuid.UUID, insurerId uuid.UUID )(
 			//----------------------------------------------------------------------------
 			return UpdateUnderwriter(parentObj)
 		} else {
-			msg := fmt.Sprintf( "Failed trying to read %s using ID=%v", "Insurer", insurerId )
+			msg := fmt.Sprintf("Failed trying to read %s using ID=%v", "Insurer", insurerId)
 
-            return utils.RequestResult{
-                        Success:    false,
-                        Msg:        msg,
-                        Call:       "assignInsurer",
-                        Data:       childObj,
-            }
+			return utils.RequestResult{
+				Success: false,
+				Msg:     msg,
+				Call:    "assignInsurer",
+				Data:    childObj,
+			}
 		}
 	} else {
 		return parentRequestResult
 	}
 }
 
-//----------------------------------------------------------------------------
+// ----------------------------------------------------------------------------
 // unassigns a Insurer on a Underwriter
-//----------------------------------------------------------------------------
-func UnassignInsurerFromUnderwriter(underwriterId uuid.UUID)(utils.RequestResult) {
+// ----------------------------------------------------------------------------
+func UnassignInsurerFromUnderwriter(underwriterId uuid.UUID) utils.RequestResult {
 
 	//----------------------------------------------------------------------------
 	// Obtain the Underwriter with the matching identifier
@@ -264,17 +260,17 @@ func UnassignInsurerFromUnderwriter(underwriterId uuid.UUID)(utils.RequestResult
 		// Need to cast the interface to a model.Underwriter so the ORM can figure
 		// out which table to deal with
 		//----------------------------------------------------------------------------
-		parentObj,_ := parentRequestResult.Data. (model.Underwriter)
+		parentObj, _ := parentRequestResult.Data.(model.Underwriter)
 
 		//----------------------------------------------------------------------------
 		// assign an empty Insurer to the Insurer
 		//----------------------------------------------------------------------------
-		parentObj.Insurer = nil;
+		parentObj.Insurer = nil
 
 		//----------------------------------------------------------------------------
 		// assign  nil to the Insurer
 		//----------------------------------------------------------------------------
-		parentObj.InsurerId = nil;
+		parentObj.InsurerId = nil
 
 		//----------------------------------------------------------------------------
 		// save the Underwriter
@@ -287,11 +283,10 @@ func UnassignInsurerFromUnderwriter(underwriterId uuid.UUID)(utils.RequestResult
 
 }
 
-
-//----------------------------------------------------------------------------
+// ----------------------------------------------------------------------------
 // adds one or more decisionsIds as a Decisions to a Underwriter
-//----------------------------------------------------------------------------
-func AddDecisionsToUnderwriter ( underwriterId uuid.UUID, decisionsIds []uuid.UUID )(utils.RequestResult) {
+// ----------------------------------------------------------------------------
+func AddDecisionsToUnderwriter(underwriterId uuid.UUID, decisionsIds []uuid.UUID) utils.RequestResult {
 
 	//----------------------------------------------------------------------------
 	// Obtain the Underwriter with the matching identifier
@@ -303,9 +298,9 @@ func AddDecisionsToUnderwriter ( underwriterId uuid.UUID, decisionsIds []uuid.UU
 		// Need to cast the interface to a model.Underwriter so the ORM can figure
 		// out which table to deal with
 		//----------------------------------------------------------------------------
-		parentObj,_ := parentRequestResult.Data. (model.Underwriter)
+		parentObj, _ := parentRequestResult.Data.(model.Underwriter)
 
-		for _, decisionsId:= range decisionsIds {
+		for _, decisionsId := range decisionsIds {
 			//----------------------------------------------------------------------------
 			// Pass the reference to the ORM to get
 			//----------------------------------------------------------------------------
@@ -315,29 +310,29 @@ func AddDecisionsToUnderwriter ( underwriterId uuid.UUID, decisionsIds []uuid.UU
 			// Retrieve the 1st occurrence from the ORM of a UnderwritingDecision
 			// with a matching decisionsId
 			//----------------------------------------------------------------------------
-			childRequestResult := utils.GetDB().First(&childObj , decisionsId).Error // find first using identifier
+			childRequestResult := utils.GetDB().First(&childObj, decisionsId).Error // find first using identifier
 
 			if childRequestResult == nil {
 				//----------------------------------------------------------------------------
 				// append to the Decisions using the gorm mechanism
 				//----------------------------------------------------------------------------
-                if err := utils.GetDB().Model(&parentObj).Association("Decisions").Append(&childObj); err != nil {
-                    return utils.RequestResult {
-                        Success: false,
-                        Msg:     err.Error(),
-                        Call:    "addDecisionsToUnderwriter",
-                        Data:    nil,
-                    }
-                }
+				if err := utils.GetDB().Model(&parentObj).Association("Decisions").Append(&childObj); err != nil {
+					return utils.RequestResult{
+						Success: false,
+						Msg:     err.Error(),
+						Call:    "addDecisionsToUnderwriter",
+						Data:    nil,
+					}
+				}
 			} else {
-				msg := fmt.Sprintf( "Failed trying to read %s using ID=%v", "Decisions", decisionsId )
+				msg := fmt.Sprintf("Failed trying to read %s using ID=%v", "Decisions", decisionsId)
 
-                return utils.RequestResult{
-                    Success:    false,
-                    Msg:        msg,
-                    Call:       "addDecisionsToUnderwriter",
-                    Data:       childObj,
-                }
+				return utils.RequestResult{
+					Success: false,
+					Msg:     msg,
+					Call:    "addDecisionsToUnderwriter",
+					Data:    childObj,
+				}
 			}
 		}
 
@@ -351,10 +346,10 @@ func AddDecisionsToUnderwriter ( underwriterId uuid.UUID, decisionsIds []uuid.UU
 	}
 }
 
-//----------------------------------------------------------------------------
+// ----------------------------------------------------------------------------
 // removes one or more decisionsIds as a Decisions from a Underwriter
-//----------------------------------------------------------------------------
-func RemoveDecisionsFromUnderwriter( underwriterId uuid.UUID, decisionsIds []uuid.UUID )(utils.RequestResult) {
+// ----------------------------------------------------------------------------
+func RemoveDecisionsFromUnderwriter(underwriterId uuid.UUID, decisionsIds []uuid.UUID) utils.RequestResult {
 	//----------------------------------------------------------------------------
 	// Obtain the Underwriter with the matching identifier
 	//----------------------------------------------------------------------------
@@ -365,9 +360,9 @@ func RemoveDecisionsFromUnderwriter( underwriterId uuid.UUID, decisionsIds []uui
 		// Need to cast the interface to a model.Underwriter so the ORM can figure
 		// out which table to deal with
 		//----------------------------------------------------------------------------
-		parentObj,_ := parentRequestResult.Data. (model.Underwriter)
+		parentObj, _ := parentRequestResult.Data.(model.Underwriter)
 
-		for _, decisionsId:= range decisionsIds {
+		for _, decisionsId := range decisionsIds {
 			//----------------------------------------------------------------------------
 			// Pass the reference to the ORM to get
 			//----------------------------------------------------------------------------
@@ -377,29 +372,29 @@ func RemoveDecisionsFromUnderwriter( underwriterId uuid.UUID, decisionsIds []uui
 			// Retrieve the 1st occurrence from the ORM of a UnderwritingDecision
 			// with a matching decisionsId
 			//----------------------------------------------------------------------------
-			childRequestResult := utils.GetDB().First(&childObj , decisionsId).Error // find first using identifier
+			childRequestResult := utils.GetDB().First(&childObj, decisionsId).Error // find first using identifier
 
 			if childRequestResult == nil {
 				//----------------------------------------------------------------------------
 				// remove UnderwritingDecisionObj from the Decisions array, but wont delete it from db
 				//----------------------------------------------------------------------------
 				if err := utils.GetDB().Model(&parentObj).Association("Decisions").Delete(&childObj); err != nil {
-                    return utils.RequestResult {
-                        Success: false,
-                        Msg:     err.Error(),
-                        Call:    "removeDecisionsFromUnderwriter",
-                        Data:    nil,
-                    }
-                }
+					return utils.RequestResult{
+						Success: false,
+						Msg:     err.Error(),
+						Call:    "removeDecisionsFromUnderwriter",
+						Data:    nil,
+					}
+				}
 			} else {
-				msg := fmt.Sprintf( "Failed trying to read %s using ID=%v", "Decisions", decisionsId )
+				msg := fmt.Sprintf("Failed trying to read %s using ID=%v", "Decisions", decisionsId)
 
-                return utils.RequestResult{
-                    Success:    false,
-                    Msg:        msg,
-                    Call:       "removeDecisionsFromUnderwriter",
-                    Data:       childObj,
-                }
+				return utils.RequestResult{
+					Success: false,
+					Msg:     msg,
+					Call:    "removeDecisionsFromUnderwriter",
+					Data:    childObj,
+				}
 			}
 		}
 
@@ -412,4 +407,3 @@ func RemoveDecisionsFromUnderwriter( underwriterId uuid.UUID, decisionsIds []uui
 		return parentRequestResult
 	}
 }
-

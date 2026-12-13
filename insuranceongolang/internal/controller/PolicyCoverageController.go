@@ -1,13 +1,12 @@
-
 package controller
 
 import (
-    PolicyCoverageDAO "insuranceongolang/internal/dao"
-    "insuranceongolang/internal/model"
-    "insuranceongolang/internal/utils"
-    "net/http"
-    "encoding/json"
-    "log"
+	"encoding/json"
+	PolicyCoverageDAO "insuranceongolang/internal/dao"
+	"insuranceongolang/internal/model"
+	"insuranceongolang/internal/utils"
+	"log"
+	"net/http"
 )
 
 // ----------------------------------------------------------------------------
@@ -18,7 +17,7 @@ func CreatePolicyCoverage(w http.ResponseWriter, r *http.Request) {
 	// Initialize an empty PolicyCoverage model
 	// ----------------------------------------------------------------------------
 	data := model.PolicyCoverage{}
-	
+
 	// ----------------------------------------------------------------------------
 	// Parse the body into a PolicyCoverage model structure
 	// ----------------------------------------------------------------------------
@@ -27,17 +26,17 @@ func CreatePolicyCoverage(w http.ResponseWriter, r *http.Request) {
 	// ----------------------------------------------------------------------------
 	// Delegate to the PolicyCoverage data access object to create
 	// ----------------------------------------------------------------------------
-	requestResult := PolicyCoverageDAO.CreatePolicyCoverage( data )
-	
+	requestResult := PolicyCoverageDAO.CreatePolicyCoverage(data)
+
 	// ----------------------------------------------------------------------------
 	// Marshal the model into a JSON object
 	// ----------------------------------------------------------------------------
-	res,_ := json.Marshal(requestResult)
+	res, _ := json.Marshal(requestResult)
 
 	w.WriteHeader(http.StatusOK)
 	if _, err := w.Write(res); err != nil {
-        log.Printf("Failed to write response: %v", err)
-    }
+		log.Printf("Failed to write response: %v", err)
+	}
 }
 
 // ----------------------------------------------------------------------------
@@ -60,18 +59,17 @@ func GetPolicyCoverage(w http.ResponseWriter, r *http.Request) {
 	// find the one with the matching identifier
 	// ----------------------------------------------------------------------------
 	requestResult := PolicyCoverageDAO.GetPolicyCoverage(data.Id)
-	
+
 	// ----------------------------------------------------------------------------
 	// Marshal the model into a JSON object
 	// ----------------------------------------------------------------------------
-	res,_ := json.Marshal(requestResult)
+	res, _ := json.Marshal(requestResult)
 
 	w.WriteHeader(http.StatusOK)
 	if _, err := w.Write(res); err != nil {
-        log.Printf("Failed to write response: %v", err)
-    }
+		log.Printf("Failed to write response: %v", err)
+	}
 }
-
 
 // ----------------------------------------------------------------------------
 // GetAll controller, delegates to PolicyCoverageDAO for database read of all PolicyCoverages
@@ -81,16 +79,16 @@ func GetAllPolicyCoverage(w http.ResponseWriter, r *http.Request) {
 	// Delegate to the PolicyCoverage data access object to get all
 	// ----------------------------------------------------------------------------
 	requestResult := PolicyCoverageDAO.GetAllPolicyCoverage()
-	
+
 	// ----------------------------------------------------------------------------
 	// Marshal the model into a JSON object
 	// ----------------------------------------------------------------------------
-	res,_ := json.Marshal(requestResult)
+	res, _ := json.Marshal(requestResult)
 
 	w.WriteHeader(http.StatusOK)
 	if _, err := w.Write(res); err != nil {
-        log.Printf("Failed to write response: %v", err)
-    }
+		log.Printf("Failed to write response: %v", err)
+	}
 }
 
 // ----------------------------------------------------------------------------
@@ -101,7 +99,7 @@ func UpdatePolicyCoverage(w http.ResponseWriter, r *http.Request) {
 	// Initialize an empty PolicyCoverage model
 	// ----------------------------------------------------------------------------
 	var data = model.PolicyCoverage{}
-	
+
 	// ----------------------------------------------------------------------------
 	// Parse the body into a PolicyCoverage model structure
 	// ----------------------------------------------------------------------------
@@ -119,8 +117,8 @@ func UpdatePolicyCoverage(w http.ResponseWriter, r *http.Request) {
 	res, _ := json.Marshal(requestResult)
 	w.WriteHeader(http.StatusOK)
 	if _, err := w.Write(res); err != nil {
-        log.Printf("Failed to write response: %v", err)
-    }
+		log.Printf("Failed to write response: %v", err)
+	}
 }
 
 // ----------------------------------------------------------------------------
@@ -140,24 +138,24 @@ func DeletePolicyCoverage(w http.ResponseWriter, r *http.Request) {
 	// ----------------------------------------------------------------------------
 	// Delegate to the PolicyCoverage data access object
 	// delete the one with the matching identifier
-	// ----------------------------------------------------------------------------	
+	// ----------------------------------------------------------------------------
 	requestResult := PolicyCoverageDAO.DeletePolicyCoverage(data.Id)
 
 	// ----------------------------------------------------------------------------
 	// Marshal the model into a JSON object
 	// ----------------------------------------------------------------------------
 	res, _ := json.Marshal(requestResult)
-	
+
 	w.WriteHeader(http.StatusOK)
 	if _, err := w.Write(res); err != nil {
-        log.Printf("Failed to write response: %v", err)
-    }
+		log.Printf("Failed to write response: %v", err)
+	}
 }
 
-	// ----------------------------------------------------------------------------
-	// assigns a Policy on a PolicyCoverage
-	// delegates to an ORM handler
-	// ----------------------------------------------------------------------------
+// ----------------------------------------------------------------------------
+// assigns a Policy on a PolicyCoverage
+// delegates to an ORM handler
+// ----------------------------------------------------------------------------
 func AssignPolicyToPolicyCoverage(w http.ResponseWriter, r *http.Request) {
 
 	// ----------------------------------------------------------------------------
@@ -181,15 +179,15 @@ func AssignPolicyToPolicyCoverage(w http.ResponseWriter, r *http.Request) {
 	res, _ := json.Marshal(requestResult)
 	w.WriteHeader(http.StatusOK)
 	if _, err := w.Write(res); err != nil {
-        log.Printf("Failed to write response: %v", err)
-    }
+		log.Printf("Failed to write response: %v", err)
+	}
 }
 
-	// ----------------------------------------------------------------------------
-	// unassigns a Policy on a PolicyCoverage
-	// delegates to the ORM handler
-	// ----------------------------------------------------------------------------
-func UnassignPolicyFromPolicyCoverage( w http.ResponseWriter, r *http.Request ) {
+// ----------------------------------------------------------------------------
+// unassigns a Policy on a PolicyCoverage
+// delegates to the ORM handler
+// ----------------------------------------------------------------------------
+func UnassignPolicyFromPolicyCoverage(w http.ResponseWriter, r *http.Request) {
 
 	// ----------------------------------------------------------------------------
 	// Initialize an empty UnassignRequest model
@@ -212,15 +210,14 @@ func UnassignPolicyFromPolicyCoverage( w http.ResponseWriter, r *http.Request ) 
 	res, _ := json.Marshal(requestResult)
 	w.WriteHeader(http.StatusOK)
 	if _, err := w.Write(res); err != nil {
-        log.Printf("Failed to write response: %v", err)
-    }
+		log.Printf("Failed to write response: %v", err)
+	}
 }
 
-
-	// ----------------------------------------------------------------------------
-	// adds one or more insuredObjectsIds as a InsuredObjects to a PolicyCoverage
-	// ----------------------------------------------------------------------------
-func AddInsuredObjectsToPolicyCoverage(w http.ResponseWriter, r *http.Request)  {
+// ----------------------------------------------------------------------------
+// adds one or more insuredObjectsIds as a InsuredObjects to a PolicyCoverage
+// ----------------------------------------------------------------------------
+func AddInsuredObjectsToPolicyCoverage(w http.ResponseWriter, r *http.Request) {
 
 	// ----------------------------------------------------------------------------
 	// Initialize an empty AddToRequest model
@@ -243,15 +240,15 @@ func AddInsuredObjectsToPolicyCoverage(w http.ResponseWriter, r *http.Request)  
 	res, _ := json.Marshal(requestResult)
 	w.WriteHeader(http.StatusOK)
 	if _, err := w.Write(res); err != nil {
-        log.Printf("Failed to write response: %v", err)
-    }
+		log.Printf("Failed to write response: %v", err)
+	}
 }
 
-	// ----------------------------------------------------------------------------
-	// removes one or more insuredObjectsIds as a InsuredObjects from a PolicyCoverage
-	// delegates via URI to an ORM handler
-	// ----------------------------------------------------------------------------
-func RemoveInsuredObjectsFromPolicyCoverage(w http.ResponseWriter, r *http.Request)  {
+// ----------------------------------------------------------------------------
+// removes one or more insuredObjectsIds as a InsuredObjects from a PolicyCoverage
+// delegates via URI to an ORM handler
+// ----------------------------------------------------------------------------
+func RemoveInsuredObjectsFromPolicyCoverage(w http.ResponseWriter, r *http.Request) {
 
 	// ----------------------------------------------------------------------------
 	// Initialize an empty RemoveFromRequest model
@@ -274,7 +271,6 @@ func RemoveInsuredObjectsFromPolicyCoverage(w http.ResponseWriter, r *http.Reque
 	res, _ := json.Marshal(requestResult)
 	w.WriteHeader(http.StatusOK)
 	if _, err := w.Write(res); err != nil {
-        log.Printf("Failed to write response: %v", err)
-    }
+		log.Printf("Failed to write response: %v", err)
+	}
 }
-		

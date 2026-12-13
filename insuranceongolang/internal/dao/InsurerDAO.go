@@ -1,23 +1,21 @@
-
 package dao
 
 import (
-    "insuranceongolang/internal/model"
-    "insuranceongolang/internal/utils"
-    "fmt"
-    "strings"
-    "github.com/google/uuid"
+	"fmt"
+	"github.com/google/uuid"
+	"insuranceongolang/internal/model"
+	"insuranceongolang/internal/utils"
+	"strings"
 )
 
-
 func init() {
-	fmt.Println( strings.ToTitle( "Initializing InsurerDAO..." ) )
+	fmt.Println(strings.ToTitle("Initializing InsurerDAO..."))
 }
 
-//----------------------------------------------------------------------------
+// ----------------------------------------------------------------------------
 // CreateInsurer - creates a new db entry
-//----------------------------------------------------------------------------
-func CreateInsurer(obj model.Insurer)(utils.RequestResult){
+// ----------------------------------------------------------------------------
+func CreateInsurer(obj model.Insurer) utils.RequestResult {
 	//----------------------------------------------------------------------------
 	// variable initialization
 	//----------------------------------------------------------------------------
@@ -30,26 +28,25 @@ func CreateInsurer(obj model.Insurer)(utils.RequestResult){
 	result := utils.GetDB().Create(&obj).Error
 
 	if result == nil {
-	    createMsg = fmt.Sprintf( "Created a Insurer with ID=%v", obj.ID )
-	    success = true
+		createMsg = fmt.Sprintf("Created a Insurer with ID=%v", obj.ID)
+		success = true
 	} else {
-		createMsg = fmt.Sprintf( "Failed trying to create a Insurer. Result: %s", result )
+		createMsg = fmt.Sprintf("Failed trying to create a Insurer. Result: %s", result)
 		success = false
 	}
 
-    return utils.RequestResult{
-        Success:    success,
-        Msg:        createMsg,
-        Call:       "CreateInsurer",
-        Data:       obj,
-    }
+	return utils.RequestResult{
+		Success: success,
+		Msg:     createMsg,
+		Call:    "CreateInsurer",
+		Data:    obj,
+	}
 }
 
-
-//----------------------------------------------------------------------------
+// ----------------------------------------------------------------------------
 // GetInsurer - returns the matching the provided identifier
-//----------------------------------------------------------------------------
-func GetInsurer(id uuid.UUID)(utils.RequestResult){
+// ----------------------------------------------------------------------------
+func GetInsurer(id uuid.UUID) utils.RequestResult {
 	//----------------------------------------------------------------------------
 	// variable initialization
 	//----------------------------------------------------------------------------
@@ -67,26 +64,26 @@ func GetInsurer(id uuid.UUID)(utils.RequestResult){
 	result := utils.GetDB().First(&obj, id).Error // find first using identifier
 
 	if result == nil {
-	    getMsg = fmt.Sprintf( "Retrieved a Insurer using ID=%v", id )
-	    success = true
+		getMsg = fmt.Sprintf("Retrieved a Insurer using ID=%v", id)
+		success = true
 	} else {
-		getMsg = fmt.Sprintf( "Failed trying to retrieve a Insurer using ID=%v", id )
+		getMsg = fmt.Sprintf("Failed trying to retrieve a Insurer using ID=%v", id)
 		success = false
 	}
 
-    return utils.RequestResult{
-        Success:    success,
-        Msg:        getMsg,
-        Call:       "GetInsurer",
-        Data:       obj,
-    }
+	return utils.RequestResult{
+		Success: success,
+		Msg:     getMsg,
+		Call:    "GetInsurer",
+		Data:    obj,
+	}
 
 }
 
-//----------------------------------------------------------------------------
+// ----------------------------------------------------------------------------
 // GetAllInsurer - returns all
-//----------------------------------------------------------------------------
-func GetAllInsurer()(requestResult utils.RequestResult){
+// ----------------------------------------------------------------------------
+func GetAllInsurer() (requestResult utils.RequestResult) {
 	//----------------------------------------------------------------------------
 	// variable initialization
 	//----------------------------------------------------------------------------
@@ -100,26 +97,26 @@ func GetAllInsurer()(requestResult utils.RequestResult){
 	result := utils.GetDB().Find(&objs).Error // find all
 
 	if result == nil {
-	    getAllMsg = "Retrieved all Insurer"
-	    success = true
+		getAllMsg = "Retrieved all Insurer"
+		success = true
 	} else {
-		getAllMsg = fmt.Sprintf( "Failed trying to retrieve all Insurer. Result: %s", result )
+		getAllMsg = fmt.Sprintf("Failed trying to retrieve all Insurer. Result: %s", result)
 		success = false
 	}
 
-    return utils.RequestResult{
-        Success:    success,
-        Msg:        getAllMsg,
-        Call:       "GetAllInsurer",
-        Data:       objs,
-    }
+	return utils.RequestResult{
+		Success: success,
+		Msg:     getAllMsg,
+		Call:    "GetAllInsurer",
+		Data:    objs,
+	}
 
 }
 
-//----------------------------------------------------------------------------
+// ----------------------------------------------------------------------------
 // UpdateInsurer - updates matching the provided identifier
-//----------------------------------------------------------------------------
-func UpdateInsurer(obj model.Insurer)(requestResult utils.RequestResult){
+// ----------------------------------------------------------------------------
+func UpdateInsurer(obj model.Insurer) (requestResult utils.RequestResult) {
 	//----------------------------------------------------------------------------
 	// variable initialization
 	//----------------------------------------------------------------------------
@@ -132,26 +129,26 @@ func UpdateInsurer(obj model.Insurer)(requestResult utils.RequestResult){
 	result := utils.GetDB().Save(&obj).Error
 
 	if result == nil {
-	    updateMsg = fmt.Sprintf( "Updated a Insurer using ID=%v", obj.ID )
-	    success = true
+		updateMsg = fmt.Sprintf("Updated a Insurer using ID=%v", obj.ID)
+		success = true
 	} else {
-		updateMsg = fmt.Sprintf( "Failed trying to update a Insurer using ID=%v", obj.ID )
+		updateMsg = fmt.Sprintf("Failed trying to update a Insurer using ID=%v", obj.ID)
 		success = false
 	}
 
 	return utils.RequestResult{
-        Success:    success,
-        Msg:        updateMsg,
-        Call:       "UpdateInsurer",
-        Data:       obj,
-    }
+		Success: success,
+		Msg:     updateMsg,
+		Call:    "UpdateInsurer",
+		Data:    obj,
+	}
 
 }
 
-//----------------------------------------------------------------------------
+// ----------------------------------------------------------------------------
 // DeleteInsurer - deletes matching the provided identifier
-//----------------------------------------------------------------------------
-func DeleteInsurer(id uuid.UUID)(requestResult utils.RequestResult){
+// ----------------------------------------------------------------------------
+func DeleteInsurer(id uuid.UUID) (requestResult utils.RequestResult) {
 	//----------------------------------------------------------------------------
 	// variable initialization
 	//----------------------------------------------------------------------------
@@ -168,7 +165,7 @@ func DeleteInsurer(id uuid.UUID)(requestResult utils.RequestResult){
 		// Need to cast the interface to a model.Insurer so the ORM can figure
 		// out which table to deal with
 		//----------------------------------------------------------------------------
-		obj,_ := requestResult.Data.(model.Insurer)
+		obj, _ := requestResult.Data.(model.Insurer)
 
 		//----------------------------------------------------------------------------
 		// Make call to the ORM to delete
@@ -176,31 +173,29 @@ func DeleteInsurer(id uuid.UUID)(requestResult utils.RequestResult){
 		result := utils.GetDB().Delete(&obj).Error // pass pointer of data to Delete
 
 		if result == nil {
-		    deleteMsg = fmt.Sprintf( "Deleted a Insurer using ID=%v", id )
-		    success = true
+			deleteMsg = fmt.Sprintf("Deleted a Insurer using ID=%v", id)
+			success = true
 		} else {
-			deleteMsg = fmt.Sprintf( "Failed trying to delete a Insurer using ID=%v", id )
+			deleteMsg = fmt.Sprintf("Failed trying to delete a Insurer using ID=%v", id)
 			success = false
 		}
 
-        requestResult = utils.RequestResult{
-            Success:    success,
-            Msg:        deleteMsg,
-            Call:       "DeleteInsurer",
-            Data:       requestResult.Data,
-        }
+		requestResult = utils.RequestResult{
+			Success: success,
+			Msg:     deleteMsg,
+			Call:    "DeleteInsurer",
+			Data:    requestResult.Data,
+		}
 
 	}
 
 	return requestResult
 }
 
-
-
-//----------------------------------------------------------------------------
+// ----------------------------------------------------------------------------
 // adds one or more productsIds as a Products to a Insurer
-//----------------------------------------------------------------------------
-func AddProductsToInsurer ( insurerId uuid.UUID, productsIds []uuid.UUID )(utils.RequestResult) {
+// ----------------------------------------------------------------------------
+func AddProductsToInsurer(insurerId uuid.UUID, productsIds []uuid.UUID) utils.RequestResult {
 
 	//----------------------------------------------------------------------------
 	// Obtain the Insurer with the matching identifier
@@ -212,9 +207,9 @@ func AddProductsToInsurer ( insurerId uuid.UUID, productsIds []uuid.UUID )(utils
 		// Need to cast the interface to a model.Insurer so the ORM can figure
 		// out which table to deal with
 		//----------------------------------------------------------------------------
-		parentObj,_ := parentRequestResult.Data. (model.Insurer)
+		parentObj, _ := parentRequestResult.Data.(model.Insurer)
 
-		for _, productsId:= range productsIds {
+		for _, productsId := range productsIds {
 			//----------------------------------------------------------------------------
 			// Pass the reference to the ORM to get
 			//----------------------------------------------------------------------------
@@ -224,29 +219,29 @@ func AddProductsToInsurer ( insurerId uuid.UUID, productsIds []uuid.UUID )(utils
 			// Retrieve the 1st occurrence from the ORM of a InsuranceProduct
 			// with a matching productsId
 			//----------------------------------------------------------------------------
-			childRequestResult := utils.GetDB().First(&childObj , productsId).Error // find first using identifier
+			childRequestResult := utils.GetDB().First(&childObj, productsId).Error // find first using identifier
 
 			if childRequestResult == nil {
 				//----------------------------------------------------------------------------
 				// append to the Products using the gorm mechanism
 				//----------------------------------------------------------------------------
-                if err := utils.GetDB().Model(&parentObj).Association("Products").Append(&childObj); err != nil {
-                    return utils.RequestResult {
-                        Success: false,
-                        Msg:     err.Error(),
-                        Call:    "addProductsToInsurer",
-                        Data:    nil,
-                    }
-                }
+				if err := utils.GetDB().Model(&parentObj).Association("Products").Append(&childObj); err != nil {
+					return utils.RequestResult{
+						Success: false,
+						Msg:     err.Error(),
+						Call:    "addProductsToInsurer",
+						Data:    nil,
+					}
+				}
 			} else {
-				msg := fmt.Sprintf( "Failed trying to read %s using ID=%v", "Products", productsId )
+				msg := fmt.Sprintf("Failed trying to read %s using ID=%v", "Products", productsId)
 
-                return utils.RequestResult{
-                    Success:    false,
-                    Msg:        msg,
-                    Call:       "addProductsToInsurer",
-                    Data:       childObj,
-                }
+				return utils.RequestResult{
+					Success: false,
+					Msg:     msg,
+					Call:    "addProductsToInsurer",
+					Data:    childObj,
+				}
 			}
 		}
 
@@ -260,10 +255,10 @@ func AddProductsToInsurer ( insurerId uuid.UUID, productsIds []uuid.UUID )(utils
 	}
 }
 
-//----------------------------------------------------------------------------
+// ----------------------------------------------------------------------------
 // removes one or more productsIds as a Products from a Insurer
-//----------------------------------------------------------------------------
-func RemoveProductsFromInsurer( insurerId uuid.UUID, productsIds []uuid.UUID )(utils.RequestResult) {
+// ----------------------------------------------------------------------------
+func RemoveProductsFromInsurer(insurerId uuid.UUID, productsIds []uuid.UUID) utils.RequestResult {
 	//----------------------------------------------------------------------------
 	// Obtain the Insurer with the matching identifier
 	//----------------------------------------------------------------------------
@@ -274,9 +269,9 @@ func RemoveProductsFromInsurer( insurerId uuid.UUID, productsIds []uuid.UUID )(u
 		// Need to cast the interface to a model.Insurer so the ORM can figure
 		// out which table to deal with
 		//----------------------------------------------------------------------------
-		parentObj,_ := parentRequestResult.Data. (model.Insurer)
+		parentObj, _ := parentRequestResult.Data.(model.Insurer)
 
-		for _, productsId:= range productsIds {
+		for _, productsId := range productsIds {
 			//----------------------------------------------------------------------------
 			// Pass the reference to the ORM to get
 			//----------------------------------------------------------------------------
@@ -286,29 +281,29 @@ func RemoveProductsFromInsurer( insurerId uuid.UUID, productsIds []uuid.UUID )(u
 			// Retrieve the 1st occurrence from the ORM of a InsuranceProduct
 			// with a matching productsId
 			//----------------------------------------------------------------------------
-			childRequestResult := utils.GetDB().First(&childObj , productsId).Error // find first using identifier
+			childRequestResult := utils.GetDB().First(&childObj, productsId).Error // find first using identifier
 
 			if childRequestResult == nil {
 				//----------------------------------------------------------------------------
 				// remove InsuranceProductObj from the Products array, but wont delete it from db
 				//----------------------------------------------------------------------------
 				if err := utils.GetDB().Model(&parentObj).Association("Products").Delete(&childObj); err != nil {
-                    return utils.RequestResult {
-                        Success: false,
-                        Msg:     err.Error(),
-                        Call:    "removeProductsFromInsurer",
-                        Data:    nil,
-                    }
-                }
+					return utils.RequestResult{
+						Success: false,
+						Msg:     err.Error(),
+						Call:    "removeProductsFromInsurer",
+						Data:    nil,
+					}
+				}
 			} else {
-				msg := fmt.Sprintf( "Failed trying to read %s using ID=%v", "Products", productsId )
+				msg := fmt.Sprintf("Failed trying to read %s using ID=%v", "Products", productsId)
 
-                return utils.RequestResult{
-                    Success:    false,
-                    Msg:        msg,
-                    Call:       "removeProductsFromInsurer",
-                    Data:       childObj,
-                }
+				return utils.RequestResult{
+					Success: false,
+					Msg:     msg,
+					Call:    "removeProductsFromInsurer",
+					Data:    childObj,
+				}
 			}
 		}
 
@@ -322,10 +317,10 @@ func RemoveProductsFromInsurer( insurerId uuid.UUID, productsIds []uuid.UUID )(u
 	}
 }
 
-//----------------------------------------------------------------------------
+// ----------------------------------------------------------------------------
 // adds one or more distributionPartnersIds as a DistributionPartners to a Insurer
-//----------------------------------------------------------------------------
-func AddDistributionPartnersToInsurer ( insurerId uuid.UUID, distributionPartnersIds []uuid.UUID )(utils.RequestResult) {
+// ----------------------------------------------------------------------------
+func AddDistributionPartnersToInsurer(insurerId uuid.UUID, distributionPartnersIds []uuid.UUID) utils.RequestResult {
 
 	//----------------------------------------------------------------------------
 	// Obtain the Insurer with the matching identifier
@@ -337,9 +332,9 @@ func AddDistributionPartnersToInsurer ( insurerId uuid.UUID, distributionPartner
 		// Need to cast the interface to a model.Insurer so the ORM can figure
 		// out which table to deal with
 		//----------------------------------------------------------------------------
-		parentObj,_ := parentRequestResult.Data. (model.Insurer)
+		parentObj, _ := parentRequestResult.Data.(model.Insurer)
 
-		for _, distributionPartnersId:= range distributionPartnersIds {
+		for _, distributionPartnersId := range distributionPartnersIds {
 			//----------------------------------------------------------------------------
 			// Pass the reference to the ORM to get
 			//----------------------------------------------------------------------------
@@ -349,29 +344,29 @@ func AddDistributionPartnersToInsurer ( insurerId uuid.UUID, distributionPartner
 			// Retrieve the 1st occurrence from the ORM of a Distributor
 			// with a matching distributionPartnersId
 			//----------------------------------------------------------------------------
-			childRequestResult := utils.GetDB().First(&childObj , distributionPartnersId).Error // find first using identifier
+			childRequestResult := utils.GetDB().First(&childObj, distributionPartnersId).Error // find first using identifier
 
 			if childRequestResult == nil {
 				//----------------------------------------------------------------------------
 				// append to the DistributionPartners using the gorm mechanism
 				//----------------------------------------------------------------------------
-                if err := utils.GetDB().Model(&parentObj).Association("DistributionPartners").Append(&childObj); err != nil {
-                    return utils.RequestResult {
-                        Success: false,
-                        Msg:     err.Error(),
-                        Call:    "addDistributionPartnersToInsurer",
-                        Data:    nil,
-                    }
-                }
+				if err := utils.GetDB().Model(&parentObj).Association("DistributionPartners").Append(&childObj); err != nil {
+					return utils.RequestResult{
+						Success: false,
+						Msg:     err.Error(),
+						Call:    "addDistributionPartnersToInsurer",
+						Data:    nil,
+					}
+				}
 			} else {
-				msg := fmt.Sprintf( "Failed trying to read %s using ID=%v", "DistributionPartners", distributionPartnersId )
+				msg := fmt.Sprintf("Failed trying to read %s using ID=%v", "DistributionPartners", distributionPartnersId)
 
-                return utils.RequestResult{
-                    Success:    false,
-                    Msg:        msg,
-                    Call:       "addDistributionPartnersToInsurer",
-                    Data:       childObj,
-                }
+				return utils.RequestResult{
+					Success: false,
+					Msg:     msg,
+					Call:    "addDistributionPartnersToInsurer",
+					Data:    childObj,
+				}
 			}
 		}
 
@@ -385,10 +380,10 @@ func AddDistributionPartnersToInsurer ( insurerId uuid.UUID, distributionPartner
 	}
 }
 
-//----------------------------------------------------------------------------
+// ----------------------------------------------------------------------------
 // removes one or more distributionPartnersIds as a DistributionPartners from a Insurer
-//----------------------------------------------------------------------------
-func RemoveDistributionPartnersFromInsurer( insurerId uuid.UUID, distributionPartnersIds []uuid.UUID )(utils.RequestResult) {
+// ----------------------------------------------------------------------------
+func RemoveDistributionPartnersFromInsurer(insurerId uuid.UUID, distributionPartnersIds []uuid.UUID) utils.RequestResult {
 	//----------------------------------------------------------------------------
 	// Obtain the Insurer with the matching identifier
 	//----------------------------------------------------------------------------
@@ -399,9 +394,9 @@ func RemoveDistributionPartnersFromInsurer( insurerId uuid.UUID, distributionPar
 		// Need to cast the interface to a model.Insurer so the ORM can figure
 		// out which table to deal with
 		//----------------------------------------------------------------------------
-		parentObj,_ := parentRequestResult.Data. (model.Insurer)
+		parentObj, _ := parentRequestResult.Data.(model.Insurer)
 
-		for _, distributionPartnersId:= range distributionPartnersIds {
+		for _, distributionPartnersId := range distributionPartnersIds {
 			//----------------------------------------------------------------------------
 			// Pass the reference to the ORM to get
 			//----------------------------------------------------------------------------
@@ -411,29 +406,29 @@ func RemoveDistributionPartnersFromInsurer( insurerId uuid.UUID, distributionPar
 			// Retrieve the 1st occurrence from the ORM of a Distributor
 			// with a matching distributionPartnersId
 			//----------------------------------------------------------------------------
-			childRequestResult := utils.GetDB().First(&childObj , distributionPartnersId).Error // find first using identifier
+			childRequestResult := utils.GetDB().First(&childObj, distributionPartnersId).Error // find first using identifier
 
 			if childRequestResult == nil {
 				//----------------------------------------------------------------------------
 				// remove DistributorObj from the DistributionPartners array, but wont delete it from db
 				//----------------------------------------------------------------------------
 				if err := utils.GetDB().Model(&parentObj).Association("DistributionPartners").Delete(&childObj); err != nil {
-                    return utils.RequestResult {
-                        Success: false,
-                        Msg:     err.Error(),
-                        Call:    "removeDistributionPartnersFromInsurer",
-                        Data:    nil,
-                    }
-                }
+					return utils.RequestResult{
+						Success: false,
+						Msg:     err.Error(),
+						Call:    "removeDistributionPartnersFromInsurer",
+						Data:    nil,
+					}
+				}
 			} else {
-				msg := fmt.Sprintf( "Failed trying to read %s using ID=%v", "DistributionPartners", distributionPartnersId )
+				msg := fmt.Sprintf("Failed trying to read %s using ID=%v", "DistributionPartners", distributionPartnersId)
 
-                return utils.RequestResult{
-                    Success:    false,
-                    Msg:        msg,
-                    Call:       "removeDistributionPartnersFromInsurer",
-                    Data:       childObj,
-                }
+				return utils.RequestResult{
+					Success: false,
+					Msg:     msg,
+					Call:    "removeDistributionPartnersFromInsurer",
+					Data:    childObj,
+				}
 			}
 		}
 
@@ -447,10 +442,10 @@ func RemoveDistributionPartnersFromInsurer( insurerId uuid.UUID, distributionPar
 	}
 }
 
-//----------------------------------------------------------------------------
+// ----------------------------------------------------------------------------
 // adds one or more policiesIds as a Policies to a Insurer
-//----------------------------------------------------------------------------
-func AddPoliciesToInsurer ( insurerId uuid.UUID, policiesIds []uuid.UUID )(utils.RequestResult) {
+// ----------------------------------------------------------------------------
+func AddPoliciesToInsurer(insurerId uuid.UUID, policiesIds []uuid.UUID) utils.RequestResult {
 
 	//----------------------------------------------------------------------------
 	// Obtain the Insurer with the matching identifier
@@ -462,9 +457,9 @@ func AddPoliciesToInsurer ( insurerId uuid.UUID, policiesIds []uuid.UUID )(utils
 		// Need to cast the interface to a model.Insurer so the ORM can figure
 		// out which table to deal with
 		//----------------------------------------------------------------------------
-		parentObj,_ := parentRequestResult.Data. (model.Insurer)
+		parentObj, _ := parentRequestResult.Data.(model.Insurer)
 
-		for _, policiesId:= range policiesIds {
+		for _, policiesId := range policiesIds {
 			//----------------------------------------------------------------------------
 			// Pass the reference to the ORM to get
 			//----------------------------------------------------------------------------
@@ -474,29 +469,29 @@ func AddPoliciesToInsurer ( insurerId uuid.UUID, policiesIds []uuid.UUID )(utils
 			// Retrieve the 1st occurrence from the ORM of a Policy
 			// with a matching policiesId
 			//----------------------------------------------------------------------------
-			childRequestResult := utils.GetDB().First(&childObj , policiesId).Error // find first using identifier
+			childRequestResult := utils.GetDB().First(&childObj, policiesId).Error // find first using identifier
 
 			if childRequestResult == nil {
 				//----------------------------------------------------------------------------
 				// append to the Policies using the gorm mechanism
 				//----------------------------------------------------------------------------
-                if err := utils.GetDB().Model(&parentObj).Association("Policies").Append(&childObj); err != nil {
-                    return utils.RequestResult {
-                        Success: false,
-                        Msg:     err.Error(),
-                        Call:    "addPoliciesToInsurer",
-                        Data:    nil,
-                    }
-                }
+				if err := utils.GetDB().Model(&parentObj).Association("Policies").Append(&childObj); err != nil {
+					return utils.RequestResult{
+						Success: false,
+						Msg:     err.Error(),
+						Call:    "addPoliciesToInsurer",
+						Data:    nil,
+					}
+				}
 			} else {
-				msg := fmt.Sprintf( "Failed trying to read %s using ID=%v", "Policies", policiesId )
+				msg := fmt.Sprintf("Failed trying to read %s using ID=%v", "Policies", policiesId)
 
-                return utils.RequestResult{
-                    Success:    false,
-                    Msg:        msg,
-                    Call:       "addPoliciesToInsurer",
-                    Data:       childObj,
-                }
+				return utils.RequestResult{
+					Success: false,
+					Msg:     msg,
+					Call:    "addPoliciesToInsurer",
+					Data:    childObj,
+				}
 			}
 		}
 
@@ -510,10 +505,10 @@ func AddPoliciesToInsurer ( insurerId uuid.UUID, policiesIds []uuid.UUID )(utils
 	}
 }
 
-//----------------------------------------------------------------------------
+// ----------------------------------------------------------------------------
 // removes one or more policiesIds as a Policies from a Insurer
-//----------------------------------------------------------------------------
-func RemovePoliciesFromInsurer( insurerId uuid.UUID, policiesIds []uuid.UUID )(utils.RequestResult) {
+// ----------------------------------------------------------------------------
+func RemovePoliciesFromInsurer(insurerId uuid.UUID, policiesIds []uuid.UUID) utils.RequestResult {
 	//----------------------------------------------------------------------------
 	// Obtain the Insurer with the matching identifier
 	//----------------------------------------------------------------------------
@@ -524,9 +519,9 @@ func RemovePoliciesFromInsurer( insurerId uuid.UUID, policiesIds []uuid.UUID )(u
 		// Need to cast the interface to a model.Insurer so the ORM can figure
 		// out which table to deal with
 		//----------------------------------------------------------------------------
-		parentObj,_ := parentRequestResult.Data. (model.Insurer)
+		parentObj, _ := parentRequestResult.Data.(model.Insurer)
 
-		for _, policiesId:= range policiesIds {
+		for _, policiesId := range policiesIds {
 			//----------------------------------------------------------------------------
 			// Pass the reference to the ORM to get
 			//----------------------------------------------------------------------------
@@ -536,29 +531,29 @@ func RemovePoliciesFromInsurer( insurerId uuid.UUID, policiesIds []uuid.UUID )(u
 			// Retrieve the 1st occurrence from the ORM of a Policy
 			// with a matching policiesId
 			//----------------------------------------------------------------------------
-			childRequestResult := utils.GetDB().First(&childObj , policiesId).Error // find first using identifier
+			childRequestResult := utils.GetDB().First(&childObj, policiesId).Error // find first using identifier
 
 			if childRequestResult == nil {
 				//----------------------------------------------------------------------------
 				// remove PolicyObj from the Policies array, but wont delete it from db
 				//----------------------------------------------------------------------------
 				if err := utils.GetDB().Model(&parentObj).Association("Policies").Delete(&childObj); err != nil {
-                    return utils.RequestResult {
-                        Success: false,
-                        Msg:     err.Error(),
-                        Call:    "removePoliciesFromInsurer",
-                        Data:    nil,
-                    }
-                }
+					return utils.RequestResult{
+						Success: false,
+						Msg:     err.Error(),
+						Call:    "removePoliciesFromInsurer",
+						Data:    nil,
+					}
+				}
 			} else {
-				msg := fmt.Sprintf( "Failed trying to read %s using ID=%v", "Policies", policiesId )
+				msg := fmt.Sprintf("Failed trying to read %s using ID=%v", "Policies", policiesId)
 
-                return utils.RequestResult{
-                    Success:    false,
-                    Msg:        msg,
-                    Call:       "removePoliciesFromInsurer",
-                    Data:       childObj,
-                }
+				return utils.RequestResult{
+					Success: false,
+					Msg:     msg,
+					Call:    "removePoliciesFromInsurer",
+					Data:    childObj,
+				}
 			}
 		}
 
@@ -572,10 +567,10 @@ func RemovePoliciesFromInsurer( insurerId uuid.UUID, policiesIds []uuid.UUID )(u
 	}
 }
 
-//----------------------------------------------------------------------------
+// ----------------------------------------------------------------------------
 // adds one or more claimsIds as a Claims to a Insurer
-//----------------------------------------------------------------------------
-func AddClaimsToInsurer ( insurerId uuid.UUID, claimsIds []uuid.UUID )(utils.RequestResult) {
+// ----------------------------------------------------------------------------
+func AddClaimsToInsurer(insurerId uuid.UUID, claimsIds []uuid.UUID) utils.RequestResult {
 
 	//----------------------------------------------------------------------------
 	// Obtain the Insurer with the matching identifier
@@ -587,9 +582,9 @@ func AddClaimsToInsurer ( insurerId uuid.UUID, claimsIds []uuid.UUID )(utils.Req
 		// Need to cast the interface to a model.Insurer so the ORM can figure
 		// out which table to deal with
 		//----------------------------------------------------------------------------
-		parentObj,_ := parentRequestResult.Data. (model.Insurer)
+		parentObj, _ := parentRequestResult.Data.(model.Insurer)
 
-		for _, claimsId:= range claimsIds {
+		for _, claimsId := range claimsIds {
 			//----------------------------------------------------------------------------
 			// Pass the reference to the ORM to get
 			//----------------------------------------------------------------------------
@@ -599,29 +594,29 @@ func AddClaimsToInsurer ( insurerId uuid.UUID, claimsIds []uuid.UUID )(utils.Req
 			// Retrieve the 1st occurrence from the ORM of a Claim
 			// with a matching claimsId
 			//----------------------------------------------------------------------------
-			childRequestResult := utils.GetDB().First(&childObj , claimsId).Error // find first using identifier
+			childRequestResult := utils.GetDB().First(&childObj, claimsId).Error // find first using identifier
 
 			if childRequestResult == nil {
 				//----------------------------------------------------------------------------
 				// append to the Claims using the gorm mechanism
 				//----------------------------------------------------------------------------
-                if err := utils.GetDB().Model(&parentObj).Association("Claims").Append(&childObj); err != nil {
-                    return utils.RequestResult {
-                        Success: false,
-                        Msg:     err.Error(),
-                        Call:    "addClaimsToInsurer",
-                        Data:    nil,
-                    }
-                }
+				if err := utils.GetDB().Model(&parentObj).Association("Claims").Append(&childObj); err != nil {
+					return utils.RequestResult{
+						Success: false,
+						Msg:     err.Error(),
+						Call:    "addClaimsToInsurer",
+						Data:    nil,
+					}
+				}
 			} else {
-				msg := fmt.Sprintf( "Failed trying to read %s using ID=%v", "Claims", claimsId )
+				msg := fmt.Sprintf("Failed trying to read %s using ID=%v", "Claims", claimsId)
 
-                return utils.RequestResult{
-                    Success:    false,
-                    Msg:        msg,
-                    Call:       "addClaimsToInsurer",
-                    Data:       childObj,
-                }
+				return utils.RequestResult{
+					Success: false,
+					Msg:     msg,
+					Call:    "addClaimsToInsurer",
+					Data:    childObj,
+				}
 			}
 		}
 
@@ -635,10 +630,10 @@ func AddClaimsToInsurer ( insurerId uuid.UUID, claimsIds []uuid.UUID )(utils.Req
 	}
 }
 
-//----------------------------------------------------------------------------
+// ----------------------------------------------------------------------------
 // removes one or more claimsIds as a Claims from a Insurer
-//----------------------------------------------------------------------------
-func RemoveClaimsFromInsurer( insurerId uuid.UUID, claimsIds []uuid.UUID )(utils.RequestResult) {
+// ----------------------------------------------------------------------------
+func RemoveClaimsFromInsurer(insurerId uuid.UUID, claimsIds []uuid.UUID) utils.RequestResult {
 	//----------------------------------------------------------------------------
 	// Obtain the Insurer with the matching identifier
 	//----------------------------------------------------------------------------
@@ -649,9 +644,9 @@ func RemoveClaimsFromInsurer( insurerId uuid.UUID, claimsIds []uuid.UUID )(utils
 		// Need to cast the interface to a model.Insurer so the ORM can figure
 		// out which table to deal with
 		//----------------------------------------------------------------------------
-		parentObj,_ := parentRequestResult.Data. (model.Insurer)
+		parentObj, _ := parentRequestResult.Data.(model.Insurer)
 
-		for _, claimsId:= range claimsIds {
+		for _, claimsId := range claimsIds {
 			//----------------------------------------------------------------------------
 			// Pass the reference to the ORM to get
 			//----------------------------------------------------------------------------
@@ -661,29 +656,29 @@ func RemoveClaimsFromInsurer( insurerId uuid.UUID, claimsIds []uuid.UUID )(utils
 			// Retrieve the 1st occurrence from the ORM of a Claim
 			// with a matching claimsId
 			//----------------------------------------------------------------------------
-			childRequestResult := utils.GetDB().First(&childObj , claimsId).Error // find first using identifier
+			childRequestResult := utils.GetDB().First(&childObj, claimsId).Error // find first using identifier
 
 			if childRequestResult == nil {
 				//----------------------------------------------------------------------------
 				// remove ClaimObj from the Claims array, but wont delete it from db
 				//----------------------------------------------------------------------------
 				if err := utils.GetDB().Model(&parentObj).Association("Claims").Delete(&childObj); err != nil {
-                    return utils.RequestResult {
-                        Success: false,
-                        Msg:     err.Error(),
-                        Call:    "removeClaimsFromInsurer",
-                        Data:    nil,
-                    }
-                }
+					return utils.RequestResult{
+						Success: false,
+						Msg:     err.Error(),
+						Call:    "removeClaimsFromInsurer",
+						Data:    nil,
+					}
+				}
 			} else {
-				msg := fmt.Sprintf( "Failed trying to read %s using ID=%v", "Claims", claimsId )
+				msg := fmt.Sprintf("Failed trying to read %s using ID=%v", "Claims", claimsId)
 
-                return utils.RequestResult{
-                    Success:    false,
-                    Msg:        msg,
-                    Call:       "removeClaimsFromInsurer",
-                    Data:       childObj,
-                }
+				return utils.RequestResult{
+					Success: false,
+					Msg:     msg,
+					Call:    "removeClaimsFromInsurer",
+					Data:    childObj,
+				}
 			}
 		}
 
@@ -697,10 +692,10 @@ func RemoveClaimsFromInsurer( insurerId uuid.UUID, claimsIds []uuid.UUID )(utils
 	}
 }
 
-//----------------------------------------------------------------------------
+// ----------------------------------------------------------------------------
 // adds one or more reinsuranceAgreementsIds as a ReinsuranceAgreements to a Insurer
-//----------------------------------------------------------------------------
-func AddReinsuranceAgreementsToInsurer ( insurerId uuid.UUID, reinsuranceAgreementsIds []uuid.UUID )(utils.RequestResult) {
+// ----------------------------------------------------------------------------
+func AddReinsuranceAgreementsToInsurer(insurerId uuid.UUID, reinsuranceAgreementsIds []uuid.UUID) utils.RequestResult {
 
 	//----------------------------------------------------------------------------
 	// Obtain the Insurer with the matching identifier
@@ -712,9 +707,9 @@ func AddReinsuranceAgreementsToInsurer ( insurerId uuid.UUID, reinsuranceAgreeme
 		// Need to cast the interface to a model.Insurer so the ORM can figure
 		// out which table to deal with
 		//----------------------------------------------------------------------------
-		parentObj,_ := parentRequestResult.Data. (model.Insurer)
+		parentObj, _ := parentRequestResult.Data.(model.Insurer)
 
-		for _, reinsuranceAgreementsId:= range reinsuranceAgreementsIds {
+		for _, reinsuranceAgreementsId := range reinsuranceAgreementsIds {
 			//----------------------------------------------------------------------------
 			// Pass the reference to the ORM to get
 			//----------------------------------------------------------------------------
@@ -724,29 +719,29 @@ func AddReinsuranceAgreementsToInsurer ( insurerId uuid.UUID, reinsuranceAgreeme
 			// Retrieve the 1st occurrence from the ORM of a ReinsuranceAgreement
 			// with a matching reinsuranceAgreementsId
 			//----------------------------------------------------------------------------
-			childRequestResult := utils.GetDB().First(&childObj , reinsuranceAgreementsId).Error // find first using identifier
+			childRequestResult := utils.GetDB().First(&childObj, reinsuranceAgreementsId).Error // find first using identifier
 
 			if childRequestResult == nil {
 				//----------------------------------------------------------------------------
 				// append to the ReinsuranceAgreements using the gorm mechanism
 				//----------------------------------------------------------------------------
-                if err := utils.GetDB().Model(&parentObj).Association("ReinsuranceAgreements").Append(&childObj); err != nil {
-                    return utils.RequestResult {
-                        Success: false,
-                        Msg:     err.Error(),
-                        Call:    "addReinsuranceAgreementsToInsurer",
-                        Data:    nil,
-                    }
-                }
+				if err := utils.GetDB().Model(&parentObj).Association("ReinsuranceAgreements").Append(&childObj); err != nil {
+					return utils.RequestResult{
+						Success: false,
+						Msg:     err.Error(),
+						Call:    "addReinsuranceAgreementsToInsurer",
+						Data:    nil,
+					}
+				}
 			} else {
-				msg := fmt.Sprintf( "Failed trying to read %s using ID=%v", "ReinsuranceAgreements", reinsuranceAgreementsId )
+				msg := fmt.Sprintf("Failed trying to read %s using ID=%v", "ReinsuranceAgreements", reinsuranceAgreementsId)
 
-                return utils.RequestResult{
-                    Success:    false,
-                    Msg:        msg,
-                    Call:       "addReinsuranceAgreementsToInsurer",
-                    Data:       childObj,
-                }
+				return utils.RequestResult{
+					Success: false,
+					Msg:     msg,
+					Call:    "addReinsuranceAgreementsToInsurer",
+					Data:    childObj,
+				}
 			}
 		}
 
@@ -760,10 +755,10 @@ func AddReinsuranceAgreementsToInsurer ( insurerId uuid.UUID, reinsuranceAgreeme
 	}
 }
 
-//----------------------------------------------------------------------------
+// ----------------------------------------------------------------------------
 // removes one or more reinsuranceAgreementsIds as a ReinsuranceAgreements from a Insurer
-//----------------------------------------------------------------------------
-func RemoveReinsuranceAgreementsFromInsurer( insurerId uuid.UUID, reinsuranceAgreementsIds []uuid.UUID )(utils.RequestResult) {
+// ----------------------------------------------------------------------------
+func RemoveReinsuranceAgreementsFromInsurer(insurerId uuid.UUID, reinsuranceAgreementsIds []uuid.UUID) utils.RequestResult {
 	//----------------------------------------------------------------------------
 	// Obtain the Insurer with the matching identifier
 	//----------------------------------------------------------------------------
@@ -774,9 +769,9 @@ func RemoveReinsuranceAgreementsFromInsurer( insurerId uuid.UUID, reinsuranceAgr
 		// Need to cast the interface to a model.Insurer so the ORM can figure
 		// out which table to deal with
 		//----------------------------------------------------------------------------
-		parentObj,_ := parentRequestResult.Data. (model.Insurer)
+		parentObj, _ := parentRequestResult.Data.(model.Insurer)
 
-		for _, reinsuranceAgreementsId:= range reinsuranceAgreementsIds {
+		for _, reinsuranceAgreementsId := range reinsuranceAgreementsIds {
 			//----------------------------------------------------------------------------
 			// Pass the reference to the ORM to get
 			//----------------------------------------------------------------------------
@@ -786,29 +781,29 @@ func RemoveReinsuranceAgreementsFromInsurer( insurerId uuid.UUID, reinsuranceAgr
 			// Retrieve the 1st occurrence from the ORM of a ReinsuranceAgreement
 			// with a matching reinsuranceAgreementsId
 			//----------------------------------------------------------------------------
-			childRequestResult := utils.GetDB().First(&childObj , reinsuranceAgreementsId).Error // find first using identifier
+			childRequestResult := utils.GetDB().First(&childObj, reinsuranceAgreementsId).Error // find first using identifier
 
 			if childRequestResult == nil {
 				//----------------------------------------------------------------------------
 				// remove ReinsuranceAgreementObj from the ReinsuranceAgreements array, but wont delete it from db
 				//----------------------------------------------------------------------------
 				if err := utils.GetDB().Model(&parentObj).Association("ReinsuranceAgreements").Delete(&childObj); err != nil {
-                    return utils.RequestResult {
-                        Success: false,
-                        Msg:     err.Error(),
-                        Call:    "removeReinsuranceAgreementsFromInsurer",
-                        Data:    nil,
-                    }
-                }
+					return utils.RequestResult{
+						Success: false,
+						Msg:     err.Error(),
+						Call:    "removeReinsuranceAgreementsFromInsurer",
+						Data:    nil,
+					}
+				}
 			} else {
-				msg := fmt.Sprintf( "Failed trying to read %s using ID=%v", "ReinsuranceAgreements", reinsuranceAgreementsId )
+				msg := fmt.Sprintf("Failed trying to read %s using ID=%v", "ReinsuranceAgreements", reinsuranceAgreementsId)
 
-                return utils.RequestResult{
-                    Success:    false,
-                    Msg:        msg,
-                    Call:       "removeReinsuranceAgreementsFromInsurer",
-                    Data:       childObj,
-                }
+				return utils.RequestResult{
+					Success: false,
+					Msg:     msg,
+					Call:    "removeReinsuranceAgreementsFromInsurer",
+					Data:    childObj,
+				}
 			}
 		}
 
@@ -821,4 +816,3 @@ func RemoveReinsuranceAgreementsFromInsurer( insurerId uuid.UUID, reinsuranceAgr
 		return parentRequestResult
 	}
 }
-
