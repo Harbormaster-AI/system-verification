@@ -1,23 +1,21 @@
-
 package dao
 
 import (
-    "insuranceongolang/internal/model"
-    "insuranceongolang/internal/utils"
-    "fmt"
-    "strings"
-    "github.com/google/uuid"
+	"fmt"
+	"github.com/google/uuid"
+	"insuranceongolang/internal/model"
+	"insuranceongolang/internal/utils"
+	"strings"
 )
 
-
 func init() {
-	fmt.Println( strings.ToTitle( "Initializing SubrogationRecoveryDAO..." ) )
+	fmt.Println(strings.ToTitle("Initializing SubrogationRecoveryDAO..."))
 }
 
-//----------------------------------------------------------------------------
+// ----------------------------------------------------------------------------
 // CreateSubrogationRecovery - creates a new db entry
-//----------------------------------------------------------------------------
-func CreateSubrogationRecovery(obj model.SubrogationRecovery)(utils.RequestResult){
+// ----------------------------------------------------------------------------
+func CreateSubrogationRecovery(obj model.SubrogationRecovery) utils.RequestResult {
 	//----------------------------------------------------------------------------
 	// variable initialization
 	//----------------------------------------------------------------------------
@@ -30,26 +28,25 @@ func CreateSubrogationRecovery(obj model.SubrogationRecovery)(utils.RequestResul
 	result := utils.GetDB().Create(&obj).Error
 
 	if result == nil {
-	    createMsg = fmt.Sprintf( "Created a SubrogationRecovery with ID=%v", obj.ID )
-	    success = true
+		createMsg = fmt.Sprintf("Created a SubrogationRecovery with ID=%v", obj.ID)
+		success = true
 	} else {
-		createMsg = fmt.Sprintf( "Failed trying to create a SubrogationRecovery. Result: %s", result )
+		createMsg = fmt.Sprintf("Failed trying to create a SubrogationRecovery. Result: %s", result)
 		success = false
 	}
 
-    return utils.RequestResult{
-        Success:    success,
-        Msg:        createMsg,
-        Call:       "CreateSubrogationRecovery",
-        Data:       obj,
-    }
+	return utils.RequestResult{
+		Success: success,
+		Msg:     createMsg,
+		Call:    "CreateSubrogationRecovery",
+		Data:    obj,
+	}
 }
 
-
-//----------------------------------------------------------------------------
+// ----------------------------------------------------------------------------
 // GetSubrogationRecovery - returns the matching the provided identifier
-//----------------------------------------------------------------------------
-func GetSubrogationRecovery(id uuid.UUID)(utils.RequestResult){
+// ----------------------------------------------------------------------------
+func GetSubrogationRecovery(id uuid.UUID) utils.RequestResult {
 	//----------------------------------------------------------------------------
 	// variable initialization
 	//----------------------------------------------------------------------------
@@ -67,26 +64,26 @@ func GetSubrogationRecovery(id uuid.UUID)(utils.RequestResult){
 	result := utils.GetDB().First(&obj, id).Error // find first using identifier
 
 	if result == nil {
-	    getMsg = fmt.Sprintf( "Retrieved a SubrogationRecovery using ID=%v", id )
-	    success = true
+		getMsg = fmt.Sprintf("Retrieved a SubrogationRecovery using ID=%v", id)
+		success = true
 	} else {
-		getMsg = fmt.Sprintf( "Failed trying to retrieve a SubrogationRecovery using ID=%v", id )
+		getMsg = fmt.Sprintf("Failed trying to retrieve a SubrogationRecovery using ID=%v", id)
 		success = false
 	}
 
-    return utils.RequestResult{
-        Success:    success,
-        Msg:        getMsg,
-        Call:       "GetSubrogationRecovery",
-        Data:       obj,
-    }
+	return utils.RequestResult{
+		Success: success,
+		Msg:     getMsg,
+		Call:    "GetSubrogationRecovery",
+		Data:    obj,
+	}
 
 }
 
-//----------------------------------------------------------------------------
+// ----------------------------------------------------------------------------
 // GetAllSubrogationRecovery - returns all
-//----------------------------------------------------------------------------
-func GetAllSubrogationRecovery()(requestResult utils.RequestResult){
+// ----------------------------------------------------------------------------
+func GetAllSubrogationRecovery() (requestResult utils.RequestResult) {
 	//----------------------------------------------------------------------------
 	// variable initialization
 	//----------------------------------------------------------------------------
@@ -100,26 +97,26 @@ func GetAllSubrogationRecovery()(requestResult utils.RequestResult){
 	result := utils.GetDB().Find(&objs).Error // find all
 
 	if result == nil {
-	    getAllMsg = "Retrieved all SubrogationRecovery"
-	    success = true
+		getAllMsg = "Retrieved all SubrogationRecovery"
+		success = true
 	} else {
-		getAllMsg = fmt.Sprintf( "Failed trying to retrieve all SubrogationRecovery. Result: %s", result )
+		getAllMsg = fmt.Sprintf("Failed trying to retrieve all SubrogationRecovery. Result: %s", result)
 		success = false
 	}
 
-    return utils.RequestResult{
-        Success:    success,
-        Msg:        getAllMsg,
-        Call:       "GetAllSubrogationRecovery",
-        Data:       objs,
-    }
+	return utils.RequestResult{
+		Success: success,
+		Msg:     getAllMsg,
+		Call:    "GetAllSubrogationRecovery",
+		Data:    objs,
+	}
 
 }
 
-//----------------------------------------------------------------------------
+// ----------------------------------------------------------------------------
 // UpdateSubrogationRecovery - updates matching the provided identifier
-//----------------------------------------------------------------------------
-func UpdateSubrogationRecovery(obj model.SubrogationRecovery)(requestResult utils.RequestResult){
+// ----------------------------------------------------------------------------
+func UpdateSubrogationRecovery(obj model.SubrogationRecovery) (requestResult utils.RequestResult) {
 	//----------------------------------------------------------------------------
 	// variable initialization
 	//----------------------------------------------------------------------------
@@ -132,26 +129,26 @@ func UpdateSubrogationRecovery(obj model.SubrogationRecovery)(requestResult util
 	result := utils.GetDB().Save(&obj).Error
 
 	if result == nil {
-	    updateMsg = fmt.Sprintf( "Updated a SubrogationRecovery using ID=%v", obj.ID )
-	    success = true
+		updateMsg = fmt.Sprintf("Updated a SubrogationRecovery using ID=%v", obj.ID)
+		success = true
 	} else {
-		updateMsg = fmt.Sprintf( "Failed trying to update a SubrogationRecovery using ID=%v", obj.ID )
+		updateMsg = fmt.Sprintf("Failed trying to update a SubrogationRecovery using ID=%v", obj.ID)
 		success = false
 	}
 
 	return utils.RequestResult{
-        Success:    success,
-        Msg:        updateMsg,
-        Call:       "UpdateSubrogationRecovery",
-        Data:       obj,
-    }
+		Success: success,
+		Msg:     updateMsg,
+		Call:    "UpdateSubrogationRecovery",
+		Data:    obj,
+	}
 
 }
 
-//----------------------------------------------------------------------------
+// ----------------------------------------------------------------------------
 // DeleteSubrogationRecovery - deletes matching the provided identifier
-//----------------------------------------------------------------------------
-func DeleteSubrogationRecovery(id uuid.UUID)(requestResult utils.RequestResult){
+// ----------------------------------------------------------------------------
+func DeleteSubrogationRecovery(id uuid.UUID) (requestResult utils.RequestResult) {
 	//----------------------------------------------------------------------------
 	// variable initialization
 	//----------------------------------------------------------------------------
@@ -168,7 +165,7 @@ func DeleteSubrogationRecovery(id uuid.UUID)(requestResult utils.RequestResult){
 		// Need to cast the interface to a model.SubrogationRecovery so the ORM can figure
 		// out which table to deal with
 		//----------------------------------------------------------------------------
-		obj,_ := requestResult.Data.(model.SubrogationRecovery)
+		obj, _ := requestResult.Data.(model.SubrogationRecovery)
 
 		//----------------------------------------------------------------------------
 		// Make call to the ORM to delete
@@ -176,30 +173,29 @@ func DeleteSubrogationRecovery(id uuid.UUID)(requestResult utils.RequestResult){
 		result := utils.GetDB().Delete(&obj).Error // pass pointer of data to Delete
 
 		if result == nil {
-		    deleteMsg = fmt.Sprintf( "Deleted a SubrogationRecovery using ID=%v", id )
-		    success = true
+			deleteMsg = fmt.Sprintf("Deleted a SubrogationRecovery using ID=%v", id)
+			success = true
 		} else {
-			deleteMsg = fmt.Sprintf( "Failed trying to delete a SubrogationRecovery using ID=%v", id )
+			deleteMsg = fmt.Sprintf("Failed trying to delete a SubrogationRecovery using ID=%v", id)
 			success = false
 		}
 
-        requestResult = utils.RequestResult{
-            Success:    success,
-            Msg:        deleteMsg,
-            Call:       "DeleteSubrogationRecovery",
-            Data:       requestResult.Data,
-        }
+		requestResult = utils.RequestResult{
+			Success: success,
+			Msg:     deleteMsg,
+			Call:    "DeleteSubrogationRecovery",
+			Data:    requestResult.Data,
+		}
 
 	}
 
 	return requestResult
 }
 
-
-//----------------------------------------------------------------------------
+// ----------------------------------------------------------------------------
 // assigns a Claim on a SubrogationRecovery
-//----------------------------------------------------------------------------
-func AssignClaimToSubrogationRecovery( subrogationRecoveryId uuid.UUID, claimId uuid.UUID )(utils.RequestResult){
+// ----------------------------------------------------------------------------
+func AssignClaimToSubrogationRecovery(subrogationRecoveryId uuid.UUID, claimId uuid.UUID) utils.RequestResult {
 
 	//----------------------------------------------------------------------------
 	// Obtain the SubrogationRecovery with the matching identifier
@@ -211,7 +207,7 @@ func AssignClaimToSubrogationRecovery( subrogationRecoveryId uuid.UUID, claimId 
 		// Need to cast the interface to a model.SubrogationRecovery so the ORM can figure
 		// out which table to deal with
 		//----------------------------------------------------------------------------
-		parentObj,_ := parentRequestResult.Data. (model.SubrogationRecovery)
+		parentObj, _ := parentRequestResult.Data.(model.SubrogationRecovery)
 
 		//----------------------------------------------------------------------------
 		// Pass the reference to the ORM to get
@@ -235,24 +231,24 @@ func AssignClaimToSubrogationRecovery( subrogationRecoveryId uuid.UUID, claimId 
 			//----------------------------------------------------------------------------
 			return UpdateSubrogationRecovery(parentObj)
 		} else {
-			msg := fmt.Sprintf( "Failed trying to read %s using ID=%v", "Claim", claimId )
+			msg := fmt.Sprintf("Failed trying to read %s using ID=%v", "Claim", claimId)
 
-            return utils.RequestResult{
-                        Success:    false,
-                        Msg:        msg,
-                        Call:       "assignClaim",
-                        Data:       childObj,
-            }
+			return utils.RequestResult{
+				Success: false,
+				Msg:     msg,
+				Call:    "assignClaim",
+				Data:    childObj,
+			}
 		}
 	} else {
 		return parentRequestResult
 	}
 }
 
-//----------------------------------------------------------------------------
+// ----------------------------------------------------------------------------
 // unassigns a Claim on a SubrogationRecovery
-//----------------------------------------------------------------------------
-func UnassignClaimFromSubrogationRecovery(subrogationRecoveryId uuid.UUID)(utils.RequestResult) {
+// ----------------------------------------------------------------------------
+func UnassignClaimFromSubrogationRecovery(subrogationRecoveryId uuid.UUID) utils.RequestResult {
 
 	//----------------------------------------------------------------------------
 	// Obtain the SubrogationRecovery with the matching identifier
@@ -264,17 +260,17 @@ func UnassignClaimFromSubrogationRecovery(subrogationRecoveryId uuid.UUID)(utils
 		// Need to cast the interface to a model.SubrogationRecovery so the ORM can figure
 		// out which table to deal with
 		//----------------------------------------------------------------------------
-		parentObj,_ := parentRequestResult.Data. (model.SubrogationRecovery)
+		parentObj, _ := parentRequestResult.Data.(model.SubrogationRecovery)
 
 		//----------------------------------------------------------------------------
 		// assign an empty Claim to the Claim
 		//----------------------------------------------------------------------------
-		parentObj.Claim = nil;
+		parentObj.Claim = nil
 
 		//----------------------------------------------------------------------------
 		// assign  nil to the Claim
 		//----------------------------------------------------------------------------
-		parentObj.ClaimId = nil;
+		parentObj.ClaimId = nil
 
 		//----------------------------------------------------------------------------
 		// save the SubrogationRecovery
@@ -287,10 +283,10 @@ func UnassignClaimFromSubrogationRecovery(subrogationRecoveryId uuid.UUID)(utils
 
 }
 
-//----------------------------------------------------------------------------
+// ----------------------------------------------------------------------------
 // assigns a Exposure on a SubrogationRecovery
-//----------------------------------------------------------------------------
-func AssignExposureToSubrogationRecovery( subrogationRecoveryId uuid.UUID, exposureId uuid.UUID )(utils.RequestResult){
+// ----------------------------------------------------------------------------
+func AssignExposureToSubrogationRecovery(subrogationRecoveryId uuid.UUID, exposureId uuid.UUID) utils.RequestResult {
 
 	//----------------------------------------------------------------------------
 	// Obtain the SubrogationRecovery with the matching identifier
@@ -302,7 +298,7 @@ func AssignExposureToSubrogationRecovery( subrogationRecoveryId uuid.UUID, expos
 		// Need to cast the interface to a model.SubrogationRecovery so the ORM can figure
 		// out which table to deal with
 		//----------------------------------------------------------------------------
-		parentObj,_ := parentRequestResult.Data. (model.SubrogationRecovery)
+		parentObj, _ := parentRequestResult.Data.(model.SubrogationRecovery)
 
 		//----------------------------------------------------------------------------
 		// Pass the reference to the ORM to get
@@ -326,24 +322,24 @@ func AssignExposureToSubrogationRecovery( subrogationRecoveryId uuid.UUID, expos
 			//----------------------------------------------------------------------------
 			return UpdateSubrogationRecovery(parentObj)
 		} else {
-			msg := fmt.Sprintf( "Failed trying to read %s using ID=%v", "Exposure", exposureId )
+			msg := fmt.Sprintf("Failed trying to read %s using ID=%v", "Exposure", exposureId)
 
-            return utils.RequestResult{
-                        Success:    false,
-                        Msg:        msg,
-                        Call:       "assignExposure",
-                        Data:       childObj,
-            }
+			return utils.RequestResult{
+				Success: false,
+				Msg:     msg,
+				Call:    "assignExposure",
+				Data:    childObj,
+			}
 		}
 	} else {
 		return parentRequestResult
 	}
 }
 
-//----------------------------------------------------------------------------
+// ----------------------------------------------------------------------------
 // unassigns a Exposure on a SubrogationRecovery
-//----------------------------------------------------------------------------
-func UnassignExposureFromSubrogationRecovery(subrogationRecoveryId uuid.UUID)(utils.RequestResult) {
+// ----------------------------------------------------------------------------
+func UnassignExposureFromSubrogationRecovery(subrogationRecoveryId uuid.UUID) utils.RequestResult {
 
 	//----------------------------------------------------------------------------
 	// Obtain the SubrogationRecovery with the matching identifier
@@ -355,17 +351,17 @@ func UnassignExposureFromSubrogationRecovery(subrogationRecoveryId uuid.UUID)(ut
 		// Need to cast the interface to a model.SubrogationRecovery so the ORM can figure
 		// out which table to deal with
 		//----------------------------------------------------------------------------
-		parentObj,_ := parentRequestResult.Data. (model.SubrogationRecovery)
+		parentObj, _ := parentRequestResult.Data.(model.SubrogationRecovery)
 
 		//----------------------------------------------------------------------------
 		// assign an empty Exposure to the Exposure
 		//----------------------------------------------------------------------------
-		parentObj.Exposure = nil;
+		parentObj.Exposure = nil
 
 		//----------------------------------------------------------------------------
 		// assign  nil to the Exposure
 		//----------------------------------------------------------------------------
-		parentObj.ExposureId = nil;
+		parentObj.ExposureId = nil
 
 		//----------------------------------------------------------------------------
 		// save the SubrogationRecovery
@@ -378,10 +374,10 @@ func UnassignExposureFromSubrogationRecovery(subrogationRecoveryId uuid.UUID)(ut
 
 }
 
-//----------------------------------------------------------------------------
+// ----------------------------------------------------------------------------
 // assigns a Counterparty on a SubrogationRecovery
-//----------------------------------------------------------------------------
-func AssignCounterpartyToSubrogationRecovery( subrogationRecoveryId uuid.UUID, counterpartyId uuid.UUID )(utils.RequestResult){
+// ----------------------------------------------------------------------------
+func AssignCounterpartyToSubrogationRecovery(subrogationRecoveryId uuid.UUID, counterpartyId uuid.UUID) utils.RequestResult {
 
 	//----------------------------------------------------------------------------
 	// Obtain the SubrogationRecovery with the matching identifier
@@ -393,7 +389,7 @@ func AssignCounterpartyToSubrogationRecovery( subrogationRecoveryId uuid.UUID, c
 		// Need to cast the interface to a model.SubrogationRecovery so the ORM can figure
 		// out which table to deal with
 		//----------------------------------------------------------------------------
-		parentObj,_ := parentRequestResult.Data. (model.SubrogationRecovery)
+		parentObj, _ := parentRequestResult.Data.(model.SubrogationRecovery)
 
 		//----------------------------------------------------------------------------
 		// Pass the reference to the ORM to get
@@ -417,24 +413,24 @@ func AssignCounterpartyToSubrogationRecovery( subrogationRecoveryId uuid.UUID, c
 			//----------------------------------------------------------------------------
 			return UpdateSubrogationRecovery(parentObj)
 		} else {
-			msg := fmt.Sprintf( "Failed trying to read %s using ID=%v", "Counterparty", counterpartyId )
+			msg := fmt.Sprintf("Failed trying to read %s using ID=%v", "Counterparty", counterpartyId)
 
-            return utils.RequestResult{
-                        Success:    false,
-                        Msg:        msg,
-                        Call:       "assignCounterparty",
-                        Data:       childObj,
-            }
+			return utils.RequestResult{
+				Success: false,
+				Msg:     msg,
+				Call:    "assignCounterparty",
+				Data:    childObj,
+			}
 		}
 	} else {
 		return parentRequestResult
 	}
 }
 
-//----------------------------------------------------------------------------
+// ----------------------------------------------------------------------------
 // unassigns a Counterparty on a SubrogationRecovery
-//----------------------------------------------------------------------------
-func UnassignCounterpartyFromSubrogationRecovery(subrogationRecoveryId uuid.UUID)(utils.RequestResult) {
+// ----------------------------------------------------------------------------
+func UnassignCounterpartyFromSubrogationRecovery(subrogationRecoveryId uuid.UUID) utils.RequestResult {
 
 	//----------------------------------------------------------------------------
 	// Obtain the SubrogationRecovery with the matching identifier
@@ -446,17 +442,17 @@ func UnassignCounterpartyFromSubrogationRecovery(subrogationRecoveryId uuid.UUID
 		// Need to cast the interface to a model.SubrogationRecovery so the ORM can figure
 		// out which table to deal with
 		//----------------------------------------------------------------------------
-		parentObj,_ := parentRequestResult.Data. (model.SubrogationRecovery)
+		parentObj, _ := parentRequestResult.Data.(model.SubrogationRecovery)
 
 		//----------------------------------------------------------------------------
 		// assign an empty ThirdParty to the Counterparty
 		//----------------------------------------------------------------------------
-		parentObj.Counterparty = nil;
+		parentObj.Counterparty = nil
 
 		//----------------------------------------------------------------------------
 		// assign  nil to the Counterparty
 		//----------------------------------------------------------------------------
-		parentObj.CounterpartyId = nil;
+		parentObj.CounterpartyId = nil
 
 		//----------------------------------------------------------------------------
 		// save the SubrogationRecovery
@@ -468,5 +464,3 @@ func UnassignCounterpartyFromSubrogationRecovery(subrogationRecoveryId uuid.UUID
 	}
 
 }
-
-

@@ -1,23 +1,21 @@
-
 package dao
 
 import (
-    "insuranceongolang/internal/model"
-    "insuranceongolang/internal/utils"
-    "fmt"
-    "strings"
-    "github.com/google/uuid"
+	"fmt"
+	"github.com/google/uuid"
+	"insuranceongolang/internal/model"
+	"insuranceongolang/internal/utils"
+	"strings"
 )
 
-
 func init() {
-	fmt.Println( strings.ToTitle( "Initializing EndorsementDAO..." ) )
+	fmt.Println(strings.ToTitle("Initializing EndorsementDAO..."))
 }
 
-//----------------------------------------------------------------------------
+// ----------------------------------------------------------------------------
 // CreateEndorsement - creates a new db entry
-//----------------------------------------------------------------------------
-func CreateEndorsement(obj model.Endorsement)(utils.RequestResult){
+// ----------------------------------------------------------------------------
+func CreateEndorsement(obj model.Endorsement) utils.RequestResult {
 	//----------------------------------------------------------------------------
 	// variable initialization
 	//----------------------------------------------------------------------------
@@ -30,26 +28,25 @@ func CreateEndorsement(obj model.Endorsement)(utils.RequestResult){
 	result := utils.GetDB().Create(&obj).Error
 
 	if result == nil {
-	    createMsg = fmt.Sprintf( "Created a Endorsement with ID=%v", obj.ID )
-	    success = true
+		createMsg = fmt.Sprintf("Created a Endorsement with ID=%v", obj.ID)
+		success = true
 	} else {
-		createMsg = fmt.Sprintf( "Failed trying to create a Endorsement. Result: %s", result )
+		createMsg = fmt.Sprintf("Failed trying to create a Endorsement. Result: %s", result)
 		success = false
 	}
 
-    return utils.RequestResult{
-        Success:    success,
-        Msg:        createMsg,
-        Call:       "CreateEndorsement",
-        Data:       obj,
-    }
+	return utils.RequestResult{
+		Success: success,
+		Msg:     createMsg,
+		Call:    "CreateEndorsement",
+		Data:    obj,
+	}
 }
 
-
-//----------------------------------------------------------------------------
+// ----------------------------------------------------------------------------
 // GetEndorsement - returns the matching the provided identifier
-//----------------------------------------------------------------------------
-func GetEndorsement(id uuid.UUID)(utils.RequestResult){
+// ----------------------------------------------------------------------------
+func GetEndorsement(id uuid.UUID) utils.RequestResult {
 	//----------------------------------------------------------------------------
 	// variable initialization
 	//----------------------------------------------------------------------------
@@ -67,26 +64,26 @@ func GetEndorsement(id uuid.UUID)(utils.RequestResult){
 	result := utils.GetDB().First(&obj, id).Error // find first using identifier
 
 	if result == nil {
-	    getMsg = fmt.Sprintf( "Retrieved a Endorsement using ID=%v", id )
-	    success = true
+		getMsg = fmt.Sprintf("Retrieved a Endorsement using ID=%v", id)
+		success = true
 	} else {
-		getMsg = fmt.Sprintf( "Failed trying to retrieve a Endorsement using ID=%v", id )
+		getMsg = fmt.Sprintf("Failed trying to retrieve a Endorsement using ID=%v", id)
 		success = false
 	}
 
-    return utils.RequestResult{
-        Success:    success,
-        Msg:        getMsg,
-        Call:       "GetEndorsement",
-        Data:       obj,
-    }
+	return utils.RequestResult{
+		Success: success,
+		Msg:     getMsg,
+		Call:    "GetEndorsement",
+		Data:    obj,
+	}
 
 }
 
-//----------------------------------------------------------------------------
+// ----------------------------------------------------------------------------
 // GetAllEndorsement - returns all
-//----------------------------------------------------------------------------
-func GetAllEndorsement()(requestResult utils.RequestResult){
+// ----------------------------------------------------------------------------
+func GetAllEndorsement() (requestResult utils.RequestResult) {
 	//----------------------------------------------------------------------------
 	// variable initialization
 	//----------------------------------------------------------------------------
@@ -100,26 +97,26 @@ func GetAllEndorsement()(requestResult utils.RequestResult){
 	result := utils.GetDB().Find(&objs).Error // find all
 
 	if result == nil {
-	    getAllMsg = "Retrieved all Endorsement"
-	    success = true
+		getAllMsg = "Retrieved all Endorsement"
+		success = true
 	} else {
-		getAllMsg = fmt.Sprintf( "Failed trying to retrieve all Endorsement. Result: %s", result )
+		getAllMsg = fmt.Sprintf("Failed trying to retrieve all Endorsement. Result: %s", result)
 		success = false
 	}
 
-    return utils.RequestResult{
-        Success:    success,
-        Msg:        getAllMsg,
-        Call:       "GetAllEndorsement",
-        Data:       objs,
-    }
+	return utils.RequestResult{
+		Success: success,
+		Msg:     getAllMsg,
+		Call:    "GetAllEndorsement",
+		Data:    objs,
+	}
 
 }
 
-//----------------------------------------------------------------------------
+// ----------------------------------------------------------------------------
 // UpdateEndorsement - updates matching the provided identifier
-//----------------------------------------------------------------------------
-func UpdateEndorsement(obj model.Endorsement)(requestResult utils.RequestResult){
+// ----------------------------------------------------------------------------
+func UpdateEndorsement(obj model.Endorsement) (requestResult utils.RequestResult) {
 	//----------------------------------------------------------------------------
 	// variable initialization
 	//----------------------------------------------------------------------------
@@ -132,26 +129,26 @@ func UpdateEndorsement(obj model.Endorsement)(requestResult utils.RequestResult)
 	result := utils.GetDB().Save(&obj).Error
 
 	if result == nil {
-	    updateMsg = fmt.Sprintf( "Updated a Endorsement using ID=%v", obj.ID )
-	    success = true
+		updateMsg = fmt.Sprintf("Updated a Endorsement using ID=%v", obj.ID)
+		success = true
 	} else {
-		updateMsg = fmt.Sprintf( "Failed trying to update a Endorsement using ID=%v", obj.ID )
+		updateMsg = fmt.Sprintf("Failed trying to update a Endorsement using ID=%v", obj.ID)
 		success = false
 	}
 
 	return utils.RequestResult{
-        Success:    success,
-        Msg:        updateMsg,
-        Call:       "UpdateEndorsement",
-        Data:       obj,
-    }
+		Success: success,
+		Msg:     updateMsg,
+		Call:    "UpdateEndorsement",
+		Data:    obj,
+	}
 
 }
 
-//----------------------------------------------------------------------------
+// ----------------------------------------------------------------------------
 // DeleteEndorsement - deletes matching the provided identifier
-//----------------------------------------------------------------------------
-func DeleteEndorsement(id uuid.UUID)(requestResult utils.RequestResult){
+// ----------------------------------------------------------------------------
+func DeleteEndorsement(id uuid.UUID) (requestResult utils.RequestResult) {
 	//----------------------------------------------------------------------------
 	// variable initialization
 	//----------------------------------------------------------------------------
@@ -168,7 +165,7 @@ func DeleteEndorsement(id uuid.UUID)(requestResult utils.RequestResult){
 		// Need to cast the interface to a model.Endorsement so the ORM can figure
 		// out which table to deal with
 		//----------------------------------------------------------------------------
-		obj,_ := requestResult.Data.(model.Endorsement)
+		obj, _ := requestResult.Data.(model.Endorsement)
 
 		//----------------------------------------------------------------------------
 		// Make call to the ORM to delete
@@ -176,30 +173,29 @@ func DeleteEndorsement(id uuid.UUID)(requestResult utils.RequestResult){
 		result := utils.GetDB().Delete(&obj).Error // pass pointer of data to Delete
 
 		if result == nil {
-		    deleteMsg = fmt.Sprintf( "Deleted a Endorsement using ID=%v", id )
-		    success = true
+			deleteMsg = fmt.Sprintf("Deleted a Endorsement using ID=%v", id)
+			success = true
 		} else {
-			deleteMsg = fmt.Sprintf( "Failed trying to delete a Endorsement using ID=%v", id )
+			deleteMsg = fmt.Sprintf("Failed trying to delete a Endorsement using ID=%v", id)
 			success = false
 		}
 
-        requestResult = utils.RequestResult{
-            Success:    success,
-            Msg:        deleteMsg,
-            Call:       "DeleteEndorsement",
-            Data:       requestResult.Data,
-        }
+		requestResult = utils.RequestResult{
+			Success: success,
+			Msg:     deleteMsg,
+			Call:    "DeleteEndorsement",
+			Data:    requestResult.Data,
+		}
 
 	}
 
 	return requestResult
 }
 
-
-//----------------------------------------------------------------------------
+// ----------------------------------------------------------------------------
 // assigns a Policy on a Endorsement
-//----------------------------------------------------------------------------
-func AssignPolicyToEndorsement( endorsementId uuid.UUID, policyId uuid.UUID )(utils.RequestResult){
+// ----------------------------------------------------------------------------
+func AssignPolicyToEndorsement(endorsementId uuid.UUID, policyId uuid.UUID) utils.RequestResult {
 
 	//----------------------------------------------------------------------------
 	// Obtain the Endorsement with the matching identifier
@@ -211,7 +207,7 @@ func AssignPolicyToEndorsement( endorsementId uuid.UUID, policyId uuid.UUID )(ut
 		// Need to cast the interface to a model.Endorsement so the ORM can figure
 		// out which table to deal with
 		//----------------------------------------------------------------------------
-		parentObj,_ := parentRequestResult.Data. (model.Endorsement)
+		parentObj, _ := parentRequestResult.Data.(model.Endorsement)
 
 		//----------------------------------------------------------------------------
 		// Pass the reference to the ORM to get
@@ -235,24 +231,24 @@ func AssignPolicyToEndorsement( endorsementId uuid.UUID, policyId uuid.UUID )(ut
 			//----------------------------------------------------------------------------
 			return UpdateEndorsement(parentObj)
 		} else {
-			msg := fmt.Sprintf( "Failed trying to read %s using ID=%v", "Policy", policyId )
+			msg := fmt.Sprintf("Failed trying to read %s using ID=%v", "Policy", policyId)
 
-            return utils.RequestResult{
-                        Success:    false,
-                        Msg:        msg,
-                        Call:       "assignPolicy",
-                        Data:       childObj,
-            }
+			return utils.RequestResult{
+				Success: false,
+				Msg:     msg,
+				Call:    "assignPolicy",
+				Data:    childObj,
+			}
 		}
 	} else {
 		return parentRequestResult
 	}
 }
 
-//----------------------------------------------------------------------------
+// ----------------------------------------------------------------------------
 // unassigns a Policy on a Endorsement
-//----------------------------------------------------------------------------
-func UnassignPolicyFromEndorsement(endorsementId uuid.UUID)(utils.RequestResult) {
+// ----------------------------------------------------------------------------
+func UnassignPolicyFromEndorsement(endorsementId uuid.UUID) utils.RequestResult {
 
 	//----------------------------------------------------------------------------
 	// Obtain the Endorsement with the matching identifier
@@ -264,17 +260,17 @@ func UnassignPolicyFromEndorsement(endorsementId uuid.UUID)(utils.RequestResult)
 		// Need to cast the interface to a model.Endorsement so the ORM can figure
 		// out which table to deal with
 		//----------------------------------------------------------------------------
-		parentObj,_ := parentRequestResult.Data. (model.Endorsement)
+		parentObj, _ := parentRequestResult.Data.(model.Endorsement)
 
 		//----------------------------------------------------------------------------
 		// assign an empty Policy to the Policy
 		//----------------------------------------------------------------------------
-		parentObj.Policy = nil;
+		parentObj.Policy = nil
 
 		//----------------------------------------------------------------------------
 		// assign  nil to the Policy
 		//----------------------------------------------------------------------------
-		parentObj.PolicyId = nil;
+		parentObj.PolicyId = nil
 
 		//----------------------------------------------------------------------------
 		// save the Endorsement
@@ -286,5 +282,3 @@ func UnassignPolicyFromEndorsement(endorsementId uuid.UUID)(utils.RequestResult)
 	}
 
 }
-
-

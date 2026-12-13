@@ -1,13 +1,12 @@
-
 package controller
 
 import (
-    ServiceProvisionerDAO "insuranceongolang/internal/dao"
-    "insuranceongolang/internal/model"
-    "insuranceongolang/internal/utils"
-    "net/http"
-    "encoding/json"
-    "log"
+	"encoding/json"
+	ServiceProvisionerDAO "insuranceongolang/internal/dao"
+	"insuranceongolang/internal/model"
+	"insuranceongolang/internal/utils"
+	"log"
+	"net/http"
 )
 
 // ----------------------------------------------------------------------------
@@ -18,7 +17,7 @@ func CreateServiceProvisioner(w http.ResponseWriter, r *http.Request) {
 	// Initialize an empty ServiceProvisioner model
 	// ----------------------------------------------------------------------------
 	data := model.ServiceProvisioner{}
-	
+
 	// ----------------------------------------------------------------------------
 	// Parse the body into a ServiceProvisioner model structure
 	// ----------------------------------------------------------------------------
@@ -27,17 +26,17 @@ func CreateServiceProvisioner(w http.ResponseWriter, r *http.Request) {
 	// ----------------------------------------------------------------------------
 	// Delegate to the ServiceProvisioner data access object to create
 	// ----------------------------------------------------------------------------
-	requestResult := ServiceProvisionerDAO.CreateServiceProvisioner( data )
-	
+	requestResult := ServiceProvisionerDAO.CreateServiceProvisioner(data)
+
 	// ----------------------------------------------------------------------------
 	// Marshal the model into a JSON object
 	// ----------------------------------------------------------------------------
-	res,_ := json.Marshal(requestResult)
+	res, _ := json.Marshal(requestResult)
 
 	w.WriteHeader(http.StatusOK)
 	if _, err := w.Write(res); err != nil {
-        log.Printf("Failed to write response: %v", err)
-    }
+		log.Printf("Failed to write response: %v", err)
+	}
 }
 
 // ----------------------------------------------------------------------------
@@ -60,18 +59,17 @@ func GetServiceProvisioner(w http.ResponseWriter, r *http.Request) {
 	// find the one with the matching identifier
 	// ----------------------------------------------------------------------------
 	requestResult := ServiceProvisionerDAO.GetServiceProvisioner(data.Id)
-	
+
 	// ----------------------------------------------------------------------------
 	// Marshal the model into a JSON object
 	// ----------------------------------------------------------------------------
-	res,_ := json.Marshal(requestResult)
+	res, _ := json.Marshal(requestResult)
 
 	w.WriteHeader(http.StatusOK)
 	if _, err := w.Write(res); err != nil {
-        log.Printf("Failed to write response: %v", err)
-    }
+		log.Printf("Failed to write response: %v", err)
+	}
 }
-
 
 // ----------------------------------------------------------------------------
 // GetAll controller, delegates to ServiceProvisionerDAO for database read of all ServiceProvisioners
@@ -81,16 +79,16 @@ func GetAllServiceProvisioner(w http.ResponseWriter, r *http.Request) {
 	// Delegate to the ServiceProvisioner data access object to get all
 	// ----------------------------------------------------------------------------
 	requestResult := ServiceProvisionerDAO.GetAllServiceProvisioner()
-	
+
 	// ----------------------------------------------------------------------------
 	// Marshal the model into a JSON object
 	// ----------------------------------------------------------------------------
-	res,_ := json.Marshal(requestResult)
+	res, _ := json.Marshal(requestResult)
 
 	w.WriteHeader(http.StatusOK)
 	if _, err := w.Write(res); err != nil {
-        log.Printf("Failed to write response: %v", err)
-    }
+		log.Printf("Failed to write response: %v", err)
+	}
 }
 
 // ----------------------------------------------------------------------------
@@ -101,7 +99,7 @@ func UpdateServiceProvisioner(w http.ResponseWriter, r *http.Request) {
 	// Initialize an empty ServiceProvisioner model
 	// ----------------------------------------------------------------------------
 	var data = model.ServiceProvisioner{}
-	
+
 	// ----------------------------------------------------------------------------
 	// Parse the body into a ServiceProvisioner model structure
 	// ----------------------------------------------------------------------------
@@ -119,8 +117,8 @@ func UpdateServiceProvisioner(w http.ResponseWriter, r *http.Request) {
 	res, _ := json.Marshal(requestResult)
 	w.WriteHeader(http.StatusOK)
 	if _, err := w.Write(res); err != nil {
-        log.Printf("Failed to write response: %v", err)
-    }
+		log.Printf("Failed to write response: %v", err)
+	}
 }
 
 // ----------------------------------------------------------------------------
@@ -140,25 +138,24 @@ func DeleteServiceProvisioner(w http.ResponseWriter, r *http.Request) {
 	// ----------------------------------------------------------------------------
 	// Delegate to the ServiceProvisioner data access object
 	// delete the one with the matching identifier
-	// ----------------------------------------------------------------------------	
+	// ----------------------------------------------------------------------------
 	requestResult := ServiceProvisionerDAO.DeleteServiceProvisioner(data.Id)
 
 	// ----------------------------------------------------------------------------
 	// Marshal the model into a JSON object
 	// ----------------------------------------------------------------------------
 	res, _ := json.Marshal(requestResult)
-	
+
 	w.WriteHeader(http.StatusOK)
 	if _, err := w.Write(res); err != nil {
-        log.Printf("Failed to write response: %v", err)
-    }
+		log.Printf("Failed to write response: %v", err)
+	}
 }
 
-
-	// ----------------------------------------------------------------------------
-	// adds one or more claimsIds as a Claims to a ServiceProvisioner
-	// ----------------------------------------------------------------------------
-func AddClaimsToServiceProvisioner(w http.ResponseWriter, r *http.Request)  {
+// ----------------------------------------------------------------------------
+// adds one or more claimsIds as a Claims to a ServiceProvisioner
+// ----------------------------------------------------------------------------
+func AddClaimsToServiceProvisioner(w http.ResponseWriter, r *http.Request) {
 
 	// ----------------------------------------------------------------------------
 	// Initialize an empty AddToRequest model
@@ -181,15 +178,15 @@ func AddClaimsToServiceProvisioner(w http.ResponseWriter, r *http.Request)  {
 	res, _ := json.Marshal(requestResult)
 	w.WriteHeader(http.StatusOK)
 	if _, err := w.Write(res); err != nil {
-        log.Printf("Failed to write response: %v", err)
-    }
+		log.Printf("Failed to write response: %v", err)
+	}
 }
 
-	// ----------------------------------------------------------------------------
-	// removes one or more claimsIds as a Claims from a ServiceProvisioner
-	// delegates via URI to an ORM handler
-	// ----------------------------------------------------------------------------
-func RemoveClaimsFromServiceProvisioner(w http.ResponseWriter, r *http.Request)  {
+// ----------------------------------------------------------------------------
+// removes one or more claimsIds as a Claims from a ServiceProvisioner
+// delegates via URI to an ORM handler
+// ----------------------------------------------------------------------------
+func RemoveClaimsFromServiceProvisioner(w http.ResponseWriter, r *http.Request) {
 
 	// ----------------------------------------------------------------------------
 	// Initialize an empty RemoveFromRequest model
@@ -212,7 +209,6 @@ func RemoveClaimsFromServiceProvisioner(w http.ResponseWriter, r *http.Request) 
 	res, _ := json.Marshal(requestResult)
 	w.WriteHeader(http.StatusOK)
 	if _, err := w.Write(res); err != nil {
-        log.Printf("Failed to write response: %v", err)
-    }
+		log.Printf("Failed to write response: %v", err)
+	}
 }
-		

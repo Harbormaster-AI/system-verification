@@ -1,13 +1,12 @@
-
 package controller
 
 import (
-    ClaimReserveDAO "insuranceongolang/internal/dao"
-    "insuranceongolang/internal/model"
-    "insuranceongolang/internal/utils"
-    "net/http"
-    "encoding/json"
-    "log"
+	"encoding/json"
+	ClaimReserveDAO "insuranceongolang/internal/dao"
+	"insuranceongolang/internal/model"
+	"insuranceongolang/internal/utils"
+	"log"
+	"net/http"
 )
 
 // ----------------------------------------------------------------------------
@@ -18,7 +17,7 @@ func CreateClaimReserve(w http.ResponseWriter, r *http.Request) {
 	// Initialize an empty ClaimReserve model
 	// ----------------------------------------------------------------------------
 	data := model.ClaimReserve{}
-	
+
 	// ----------------------------------------------------------------------------
 	// Parse the body into a ClaimReserve model structure
 	// ----------------------------------------------------------------------------
@@ -27,17 +26,17 @@ func CreateClaimReserve(w http.ResponseWriter, r *http.Request) {
 	// ----------------------------------------------------------------------------
 	// Delegate to the ClaimReserve data access object to create
 	// ----------------------------------------------------------------------------
-	requestResult := ClaimReserveDAO.CreateClaimReserve( data )
-	
+	requestResult := ClaimReserveDAO.CreateClaimReserve(data)
+
 	// ----------------------------------------------------------------------------
 	// Marshal the model into a JSON object
 	// ----------------------------------------------------------------------------
-	res,_ := json.Marshal(requestResult)
+	res, _ := json.Marshal(requestResult)
 
 	w.WriteHeader(http.StatusOK)
 	if _, err := w.Write(res); err != nil {
-        log.Printf("Failed to write response: %v", err)
-    }
+		log.Printf("Failed to write response: %v", err)
+	}
 }
 
 // ----------------------------------------------------------------------------
@@ -60,18 +59,17 @@ func GetClaimReserve(w http.ResponseWriter, r *http.Request) {
 	// find the one with the matching identifier
 	// ----------------------------------------------------------------------------
 	requestResult := ClaimReserveDAO.GetClaimReserve(data.Id)
-	
+
 	// ----------------------------------------------------------------------------
 	// Marshal the model into a JSON object
 	// ----------------------------------------------------------------------------
-	res,_ := json.Marshal(requestResult)
+	res, _ := json.Marshal(requestResult)
 
 	w.WriteHeader(http.StatusOK)
 	if _, err := w.Write(res); err != nil {
-        log.Printf("Failed to write response: %v", err)
-    }
+		log.Printf("Failed to write response: %v", err)
+	}
 }
-
 
 // ----------------------------------------------------------------------------
 // GetAll controller, delegates to ClaimReserveDAO for database read of all ClaimReserves
@@ -81,16 +79,16 @@ func GetAllClaimReserve(w http.ResponseWriter, r *http.Request) {
 	// Delegate to the ClaimReserve data access object to get all
 	// ----------------------------------------------------------------------------
 	requestResult := ClaimReserveDAO.GetAllClaimReserve()
-	
+
 	// ----------------------------------------------------------------------------
 	// Marshal the model into a JSON object
 	// ----------------------------------------------------------------------------
-	res,_ := json.Marshal(requestResult)
+	res, _ := json.Marshal(requestResult)
 
 	w.WriteHeader(http.StatusOK)
 	if _, err := w.Write(res); err != nil {
-        log.Printf("Failed to write response: %v", err)
-    }
+		log.Printf("Failed to write response: %v", err)
+	}
 }
 
 // ----------------------------------------------------------------------------
@@ -101,7 +99,7 @@ func UpdateClaimReserve(w http.ResponseWriter, r *http.Request) {
 	// Initialize an empty ClaimReserve model
 	// ----------------------------------------------------------------------------
 	var data = model.ClaimReserve{}
-	
+
 	// ----------------------------------------------------------------------------
 	// Parse the body into a ClaimReserve model structure
 	// ----------------------------------------------------------------------------
@@ -119,8 +117,8 @@ func UpdateClaimReserve(w http.ResponseWriter, r *http.Request) {
 	res, _ := json.Marshal(requestResult)
 	w.WriteHeader(http.StatusOK)
 	if _, err := w.Write(res); err != nil {
-        log.Printf("Failed to write response: %v", err)
-    }
+		log.Printf("Failed to write response: %v", err)
+	}
 }
 
 // ----------------------------------------------------------------------------
@@ -140,24 +138,24 @@ func DeleteClaimReserve(w http.ResponseWriter, r *http.Request) {
 	// ----------------------------------------------------------------------------
 	// Delegate to the ClaimReserve data access object
 	// delete the one with the matching identifier
-	// ----------------------------------------------------------------------------	
+	// ----------------------------------------------------------------------------
 	requestResult := ClaimReserveDAO.DeleteClaimReserve(data.Id)
 
 	// ----------------------------------------------------------------------------
 	// Marshal the model into a JSON object
 	// ----------------------------------------------------------------------------
 	res, _ := json.Marshal(requestResult)
-	
+
 	w.WriteHeader(http.StatusOK)
 	if _, err := w.Write(res); err != nil {
-        log.Printf("Failed to write response: %v", err)
-    }
+		log.Printf("Failed to write response: %v", err)
+	}
 }
 
-	// ----------------------------------------------------------------------------
-	// assigns a Claim on a ClaimReserve
-	// delegates to an ORM handler
-	// ----------------------------------------------------------------------------
+// ----------------------------------------------------------------------------
+// assigns a Claim on a ClaimReserve
+// delegates to an ORM handler
+// ----------------------------------------------------------------------------
 func AssignClaimToClaimReserve(w http.ResponseWriter, r *http.Request) {
 
 	// ----------------------------------------------------------------------------
@@ -181,15 +179,15 @@ func AssignClaimToClaimReserve(w http.ResponseWriter, r *http.Request) {
 	res, _ := json.Marshal(requestResult)
 	w.WriteHeader(http.StatusOK)
 	if _, err := w.Write(res); err != nil {
-        log.Printf("Failed to write response: %v", err)
-    }
+		log.Printf("Failed to write response: %v", err)
+	}
 }
 
-	// ----------------------------------------------------------------------------
-	// unassigns a Claim on a ClaimReserve
-	// delegates to the ORM handler
-	// ----------------------------------------------------------------------------
-func UnassignClaimFromClaimReserve( w http.ResponseWriter, r *http.Request ) {
+// ----------------------------------------------------------------------------
+// unassigns a Claim on a ClaimReserve
+// delegates to the ORM handler
+// ----------------------------------------------------------------------------
+func UnassignClaimFromClaimReserve(w http.ResponseWriter, r *http.Request) {
 
 	// ----------------------------------------------------------------------------
 	// Initialize an empty UnassignRequest model
@@ -212,14 +210,14 @@ func UnassignClaimFromClaimReserve( w http.ResponseWriter, r *http.Request ) {
 	res, _ := json.Marshal(requestResult)
 	w.WriteHeader(http.StatusOK)
 	if _, err := w.Write(res); err != nil {
-        log.Printf("Failed to write response: %v", err)
-    }
+		log.Printf("Failed to write response: %v", err)
+	}
 }
 
-	// ----------------------------------------------------------------------------
-	// assigns a Exposure on a ClaimReserve
-	// delegates to an ORM handler
-	// ----------------------------------------------------------------------------
+// ----------------------------------------------------------------------------
+// assigns a Exposure on a ClaimReserve
+// delegates to an ORM handler
+// ----------------------------------------------------------------------------
 func AssignExposureToClaimReserve(w http.ResponseWriter, r *http.Request) {
 
 	// ----------------------------------------------------------------------------
@@ -243,15 +241,15 @@ func AssignExposureToClaimReserve(w http.ResponseWriter, r *http.Request) {
 	res, _ := json.Marshal(requestResult)
 	w.WriteHeader(http.StatusOK)
 	if _, err := w.Write(res); err != nil {
-        log.Printf("Failed to write response: %v", err)
-    }
+		log.Printf("Failed to write response: %v", err)
+	}
 }
 
-	// ----------------------------------------------------------------------------
-	// unassigns a Exposure on a ClaimReserve
-	// delegates to the ORM handler
-	// ----------------------------------------------------------------------------
-func UnassignExposureFromClaimReserve( w http.ResponseWriter, r *http.Request ) {
+// ----------------------------------------------------------------------------
+// unassigns a Exposure on a ClaimReserve
+// delegates to the ORM handler
+// ----------------------------------------------------------------------------
+func UnassignExposureFromClaimReserve(w http.ResponseWriter, r *http.Request) {
 
 	// ----------------------------------------------------------------------------
 	// Initialize an empty UnassignRequest model
@@ -274,8 +272,6 @@ func UnassignExposureFromClaimReserve( w http.ResponseWriter, r *http.Request ) 
 	res, _ := json.Marshal(requestResult)
 	w.WriteHeader(http.StatusOK)
 	if _, err := w.Write(res); err != nil {
-        log.Printf("Failed to write response: %v", err)
-    }
+		log.Printf("Failed to write response: %v", err)
+	}
 }
-
-
