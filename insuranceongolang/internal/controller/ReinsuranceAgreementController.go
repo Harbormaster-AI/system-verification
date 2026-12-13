@@ -1,13 +1,12 @@
-
 package controller
 
 import (
-    ReinsuranceAgreementDAO "insuranceongolang/internal/dao"
-    "insuranceongolang/internal/model"
-    "insuranceongolang/internal/utils"
-    "net/http"
-    "encoding/json"
-    "log"
+	"encoding/json"
+	ReinsuranceAgreementDAO "insuranceongolang/internal/dao"
+	"insuranceongolang/internal/model"
+	"insuranceongolang/internal/utils"
+	"log"
+	"net/http"
 )
 
 // ----------------------------------------------------------------------------
@@ -18,7 +17,7 @@ func CreateReinsuranceAgreement(w http.ResponseWriter, r *http.Request) {
 	// Initialize an empty ReinsuranceAgreement model
 	// ----------------------------------------------------------------------------
 	data := model.ReinsuranceAgreement{}
-	
+
 	// ----------------------------------------------------------------------------
 	// Parse the body into a ReinsuranceAgreement model structure
 	// ----------------------------------------------------------------------------
@@ -27,17 +26,17 @@ func CreateReinsuranceAgreement(w http.ResponseWriter, r *http.Request) {
 	// ----------------------------------------------------------------------------
 	// Delegate to the ReinsuranceAgreement data access object to create
 	// ----------------------------------------------------------------------------
-	requestResult := ReinsuranceAgreementDAO.CreateReinsuranceAgreement( data )
-	
+	requestResult := ReinsuranceAgreementDAO.CreateReinsuranceAgreement(data)
+
 	// ----------------------------------------------------------------------------
 	// Marshal the model into a JSON object
 	// ----------------------------------------------------------------------------
-	res,_ := json.Marshal(requestResult)
+	res, _ := json.Marshal(requestResult)
 
 	w.WriteHeader(http.StatusOK)
 	if _, err := w.Write(res); err != nil {
-        log.Printf("Failed to write response: %v", err)
-    }
+		log.Printf("Failed to write response: %v", err)
+	}
 }
 
 // ----------------------------------------------------------------------------
@@ -60,18 +59,17 @@ func GetReinsuranceAgreement(w http.ResponseWriter, r *http.Request) {
 	// find the one with the matching identifier
 	// ----------------------------------------------------------------------------
 	requestResult := ReinsuranceAgreementDAO.GetReinsuranceAgreement(data.Id)
-	
+
 	// ----------------------------------------------------------------------------
 	// Marshal the model into a JSON object
 	// ----------------------------------------------------------------------------
-	res,_ := json.Marshal(requestResult)
+	res, _ := json.Marshal(requestResult)
 
 	w.WriteHeader(http.StatusOK)
 	if _, err := w.Write(res); err != nil {
-        log.Printf("Failed to write response: %v", err)
-    }
+		log.Printf("Failed to write response: %v", err)
+	}
 }
-
 
 // ----------------------------------------------------------------------------
 // GetAll controller, delegates to ReinsuranceAgreementDAO for database read of all ReinsuranceAgreements
@@ -81,16 +79,16 @@ func GetAllReinsuranceAgreement(w http.ResponseWriter, r *http.Request) {
 	// Delegate to the ReinsuranceAgreement data access object to get all
 	// ----------------------------------------------------------------------------
 	requestResult := ReinsuranceAgreementDAO.GetAllReinsuranceAgreement()
-	
+
 	// ----------------------------------------------------------------------------
 	// Marshal the model into a JSON object
 	// ----------------------------------------------------------------------------
-	res,_ := json.Marshal(requestResult)
+	res, _ := json.Marshal(requestResult)
 
 	w.WriteHeader(http.StatusOK)
 	if _, err := w.Write(res); err != nil {
-        log.Printf("Failed to write response: %v", err)
-    }
+		log.Printf("Failed to write response: %v", err)
+	}
 }
 
 // ----------------------------------------------------------------------------
@@ -101,7 +99,7 @@ func UpdateReinsuranceAgreement(w http.ResponseWriter, r *http.Request) {
 	// Initialize an empty ReinsuranceAgreement model
 	// ----------------------------------------------------------------------------
 	var data = model.ReinsuranceAgreement{}
-	
+
 	// ----------------------------------------------------------------------------
 	// Parse the body into a ReinsuranceAgreement model structure
 	// ----------------------------------------------------------------------------
@@ -119,8 +117,8 @@ func UpdateReinsuranceAgreement(w http.ResponseWriter, r *http.Request) {
 	res, _ := json.Marshal(requestResult)
 	w.WriteHeader(http.StatusOK)
 	if _, err := w.Write(res); err != nil {
-        log.Printf("Failed to write response: %v", err)
-    }
+		log.Printf("Failed to write response: %v", err)
+	}
 }
 
 // ----------------------------------------------------------------------------
@@ -140,24 +138,24 @@ func DeleteReinsuranceAgreement(w http.ResponseWriter, r *http.Request) {
 	// ----------------------------------------------------------------------------
 	// Delegate to the ReinsuranceAgreement data access object
 	// delete the one with the matching identifier
-	// ----------------------------------------------------------------------------	
+	// ----------------------------------------------------------------------------
 	requestResult := ReinsuranceAgreementDAO.DeleteReinsuranceAgreement(data.Id)
 
 	// ----------------------------------------------------------------------------
 	// Marshal the model into a JSON object
 	// ----------------------------------------------------------------------------
 	res, _ := json.Marshal(requestResult)
-	
+
 	w.WriteHeader(http.StatusOK)
 	if _, err := w.Write(res); err != nil {
-        log.Printf("Failed to write response: %v", err)
-    }
+		log.Printf("Failed to write response: %v", err)
+	}
 }
 
-	// ----------------------------------------------------------------------------
-	// assigns a Insurer on a ReinsuranceAgreement
-	// delegates to an ORM handler
-	// ----------------------------------------------------------------------------
+// ----------------------------------------------------------------------------
+// assigns a Insurer on a ReinsuranceAgreement
+// delegates to an ORM handler
+// ----------------------------------------------------------------------------
 func AssignInsurerToReinsuranceAgreement(w http.ResponseWriter, r *http.Request) {
 
 	// ----------------------------------------------------------------------------
@@ -181,15 +179,15 @@ func AssignInsurerToReinsuranceAgreement(w http.ResponseWriter, r *http.Request)
 	res, _ := json.Marshal(requestResult)
 	w.WriteHeader(http.StatusOK)
 	if _, err := w.Write(res); err != nil {
-        log.Printf("Failed to write response: %v", err)
-    }
+		log.Printf("Failed to write response: %v", err)
+	}
 }
 
-	// ----------------------------------------------------------------------------
-	// unassigns a Insurer on a ReinsuranceAgreement
-	// delegates to the ORM handler
-	// ----------------------------------------------------------------------------
-func UnassignInsurerFromReinsuranceAgreement( w http.ResponseWriter, r *http.Request ) {
+// ----------------------------------------------------------------------------
+// unassigns a Insurer on a ReinsuranceAgreement
+// delegates to the ORM handler
+// ----------------------------------------------------------------------------
+func UnassignInsurerFromReinsuranceAgreement(w http.ResponseWriter, r *http.Request) {
 
 	// ----------------------------------------------------------------------------
 	// Initialize an empty UnassignRequest model
@@ -212,15 +210,14 @@ func UnassignInsurerFromReinsuranceAgreement( w http.ResponseWriter, r *http.Req
 	res, _ := json.Marshal(requestResult)
 	w.WriteHeader(http.StatusOK)
 	if _, err := w.Write(res); err != nil {
-        log.Printf("Failed to write response: %v", err)
-    }
+		log.Printf("Failed to write response: %v", err)
+	}
 }
 
-
-	// ----------------------------------------------------------------------------
-	// adds one or more policiesIds as a Policies to a ReinsuranceAgreement
-	// ----------------------------------------------------------------------------
-func AddPoliciesToReinsuranceAgreement(w http.ResponseWriter, r *http.Request)  {
+// ----------------------------------------------------------------------------
+// adds one or more policiesIds as a Policies to a ReinsuranceAgreement
+// ----------------------------------------------------------------------------
+func AddPoliciesToReinsuranceAgreement(w http.ResponseWriter, r *http.Request) {
 
 	// ----------------------------------------------------------------------------
 	// Initialize an empty AddToRequest model
@@ -243,15 +240,15 @@ func AddPoliciesToReinsuranceAgreement(w http.ResponseWriter, r *http.Request)  
 	res, _ := json.Marshal(requestResult)
 	w.WriteHeader(http.StatusOK)
 	if _, err := w.Write(res); err != nil {
-        log.Printf("Failed to write response: %v", err)
-    }
+		log.Printf("Failed to write response: %v", err)
+	}
 }
 
-	// ----------------------------------------------------------------------------
-	// removes one or more policiesIds as a Policies from a ReinsuranceAgreement
-	// delegates via URI to an ORM handler
-	// ----------------------------------------------------------------------------
-func RemovePoliciesFromReinsuranceAgreement(w http.ResponseWriter, r *http.Request)  {
+// ----------------------------------------------------------------------------
+// removes one or more policiesIds as a Policies from a ReinsuranceAgreement
+// delegates via URI to an ORM handler
+// ----------------------------------------------------------------------------
+func RemovePoliciesFromReinsuranceAgreement(w http.ResponseWriter, r *http.Request) {
 
 	// ----------------------------------------------------------------------------
 	// Initialize an empty RemoveFromRequest model
@@ -274,7 +271,6 @@ func RemovePoliciesFromReinsuranceAgreement(w http.ResponseWriter, r *http.Reque
 	res, _ := json.Marshal(requestResult)
 	w.WriteHeader(http.StatusOK)
 	if _, err := w.Write(res); err != nil {
-        log.Printf("Failed to write response: %v", err)
-    }
+		log.Printf("Failed to write response: %v", err)
+	}
 }
-		

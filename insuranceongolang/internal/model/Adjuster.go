@@ -1,22 +1,19 @@
-
 package model
 
-import (
-)
+import ()
 
-//==============================================================
+// ==============================================================
 // Adjuster Declaration
-//==============================================================
+// ==============================================================
 type Adjuster struct {
-    BaseModel
-     FirstName              string
-    LastName              string
-    LicenseNumber              string
-     Claims             []Claim `gorm:"foreignKey:ClaimsFromAdjusterId"`
-     ServiceProviders             []ServiceProvisioner `gorm:"foreignKey:ServiceProvidersFromAdjusterId"`
-    AdjusterType              AdjusterType
+	BaseModel
+	FirstName        string
+	LastName         string
+	LicenseNumber    string
+	Claims           []Claim              `gorm:"foreignKey:ClaimsFromAdjusterId"`
+	ServiceProviders []ServiceProvisioner `gorm:"foreignKey:ServiceProvidersFromAdjusterId"`
+	AdjusterType     AdjusterType
 
-// parent associations as their child
+	// parent associations as their child
 
 }
-

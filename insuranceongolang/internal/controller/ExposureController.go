@@ -1,13 +1,12 @@
-
 package controller
 
 import (
-    ExposureDAO "insuranceongolang/internal/dao"
-    "insuranceongolang/internal/model"
-    "insuranceongolang/internal/utils"
-    "net/http"
-    "encoding/json"
-    "log"
+	"encoding/json"
+	ExposureDAO "insuranceongolang/internal/dao"
+	"insuranceongolang/internal/model"
+	"insuranceongolang/internal/utils"
+	"log"
+	"net/http"
 )
 
 // ----------------------------------------------------------------------------
@@ -18,7 +17,7 @@ func CreateExposure(w http.ResponseWriter, r *http.Request) {
 	// Initialize an empty Exposure model
 	// ----------------------------------------------------------------------------
 	data := model.Exposure{}
-	
+
 	// ----------------------------------------------------------------------------
 	// Parse the body into a Exposure model structure
 	// ----------------------------------------------------------------------------
@@ -27,17 +26,17 @@ func CreateExposure(w http.ResponseWriter, r *http.Request) {
 	// ----------------------------------------------------------------------------
 	// Delegate to the Exposure data access object to create
 	// ----------------------------------------------------------------------------
-	requestResult := ExposureDAO.CreateExposure( data )
-	
+	requestResult := ExposureDAO.CreateExposure(data)
+
 	// ----------------------------------------------------------------------------
 	// Marshal the model into a JSON object
 	// ----------------------------------------------------------------------------
-	res,_ := json.Marshal(requestResult)
+	res, _ := json.Marshal(requestResult)
 
 	w.WriteHeader(http.StatusOK)
 	if _, err := w.Write(res); err != nil {
-        log.Printf("Failed to write response: %v", err)
-    }
+		log.Printf("Failed to write response: %v", err)
+	}
 }
 
 // ----------------------------------------------------------------------------
@@ -60,18 +59,17 @@ func GetExposure(w http.ResponseWriter, r *http.Request) {
 	// find the one with the matching identifier
 	// ----------------------------------------------------------------------------
 	requestResult := ExposureDAO.GetExposure(data.Id)
-	
+
 	// ----------------------------------------------------------------------------
 	// Marshal the model into a JSON object
 	// ----------------------------------------------------------------------------
-	res,_ := json.Marshal(requestResult)
+	res, _ := json.Marshal(requestResult)
 
 	w.WriteHeader(http.StatusOK)
 	if _, err := w.Write(res); err != nil {
-        log.Printf("Failed to write response: %v", err)
-    }
+		log.Printf("Failed to write response: %v", err)
+	}
 }
-
 
 // ----------------------------------------------------------------------------
 // GetAll controller, delegates to ExposureDAO for database read of all Exposures
@@ -81,16 +79,16 @@ func GetAllExposure(w http.ResponseWriter, r *http.Request) {
 	// Delegate to the Exposure data access object to get all
 	// ----------------------------------------------------------------------------
 	requestResult := ExposureDAO.GetAllExposure()
-	
+
 	// ----------------------------------------------------------------------------
 	// Marshal the model into a JSON object
 	// ----------------------------------------------------------------------------
-	res,_ := json.Marshal(requestResult)
+	res, _ := json.Marshal(requestResult)
 
 	w.WriteHeader(http.StatusOK)
 	if _, err := w.Write(res); err != nil {
-        log.Printf("Failed to write response: %v", err)
-    }
+		log.Printf("Failed to write response: %v", err)
+	}
 }
 
 // ----------------------------------------------------------------------------
@@ -101,7 +99,7 @@ func UpdateExposure(w http.ResponseWriter, r *http.Request) {
 	// Initialize an empty Exposure model
 	// ----------------------------------------------------------------------------
 	var data = model.Exposure{}
-	
+
 	// ----------------------------------------------------------------------------
 	// Parse the body into a Exposure model structure
 	// ----------------------------------------------------------------------------
@@ -119,8 +117,8 @@ func UpdateExposure(w http.ResponseWriter, r *http.Request) {
 	res, _ := json.Marshal(requestResult)
 	w.WriteHeader(http.StatusOK)
 	if _, err := w.Write(res); err != nil {
-        log.Printf("Failed to write response: %v", err)
-    }
+		log.Printf("Failed to write response: %v", err)
+	}
 }
 
 // ----------------------------------------------------------------------------
@@ -140,24 +138,24 @@ func DeleteExposure(w http.ResponseWriter, r *http.Request) {
 	// ----------------------------------------------------------------------------
 	// Delegate to the Exposure data access object
 	// delete the one with the matching identifier
-	// ----------------------------------------------------------------------------	
+	// ----------------------------------------------------------------------------
 	requestResult := ExposureDAO.DeleteExposure(data.Id)
 
 	// ----------------------------------------------------------------------------
 	// Marshal the model into a JSON object
 	// ----------------------------------------------------------------------------
 	res, _ := json.Marshal(requestResult)
-	
+
 	w.WriteHeader(http.StatusOK)
 	if _, err := w.Write(res); err != nil {
-        log.Printf("Failed to write response: %v", err)
-    }
+		log.Printf("Failed to write response: %v", err)
+	}
 }
 
-	// ----------------------------------------------------------------------------
-	// assigns a Claim on a Exposure
-	// delegates to an ORM handler
-	// ----------------------------------------------------------------------------
+// ----------------------------------------------------------------------------
+// assigns a Claim on a Exposure
+// delegates to an ORM handler
+// ----------------------------------------------------------------------------
 func AssignClaimToExposure(w http.ResponseWriter, r *http.Request) {
 
 	// ----------------------------------------------------------------------------
@@ -181,15 +179,15 @@ func AssignClaimToExposure(w http.ResponseWriter, r *http.Request) {
 	res, _ := json.Marshal(requestResult)
 	w.WriteHeader(http.StatusOK)
 	if _, err := w.Write(res); err != nil {
-        log.Printf("Failed to write response: %v", err)
-    }
+		log.Printf("Failed to write response: %v", err)
+	}
 }
 
-	// ----------------------------------------------------------------------------
-	// unassigns a Claim on a Exposure
-	// delegates to the ORM handler
-	// ----------------------------------------------------------------------------
-func UnassignClaimFromExposure( w http.ResponseWriter, r *http.Request ) {
+// ----------------------------------------------------------------------------
+// unassigns a Claim on a Exposure
+// delegates to the ORM handler
+// ----------------------------------------------------------------------------
+func UnassignClaimFromExposure(w http.ResponseWriter, r *http.Request) {
 
 	// ----------------------------------------------------------------------------
 	// Initialize an empty UnassignRequest model
@@ -212,14 +210,14 @@ func UnassignClaimFromExposure( w http.ResponseWriter, r *http.Request ) {
 	res, _ := json.Marshal(requestResult)
 	w.WriteHeader(http.StatusOK)
 	if _, err := w.Write(res); err != nil {
-        log.Printf("Failed to write response: %v", err)
-    }
+		log.Printf("Failed to write response: %v", err)
+	}
 }
 
-	// ----------------------------------------------------------------------------
-	// assigns a PolicyCoverage on a Exposure
-	// delegates to an ORM handler
-	// ----------------------------------------------------------------------------
+// ----------------------------------------------------------------------------
+// assigns a PolicyCoverage on a Exposure
+// delegates to an ORM handler
+// ----------------------------------------------------------------------------
 func AssignPolicyCoverageToExposure(w http.ResponseWriter, r *http.Request) {
 
 	// ----------------------------------------------------------------------------
@@ -243,15 +241,15 @@ func AssignPolicyCoverageToExposure(w http.ResponseWriter, r *http.Request) {
 	res, _ := json.Marshal(requestResult)
 	w.WriteHeader(http.StatusOK)
 	if _, err := w.Write(res); err != nil {
-        log.Printf("Failed to write response: %v", err)
-    }
+		log.Printf("Failed to write response: %v", err)
+	}
 }
 
-	// ----------------------------------------------------------------------------
-	// unassigns a PolicyCoverage on a Exposure
-	// delegates to the ORM handler
-	// ----------------------------------------------------------------------------
-func UnassignPolicyCoverageFromExposure( w http.ResponseWriter, r *http.Request ) {
+// ----------------------------------------------------------------------------
+// unassigns a PolicyCoverage on a Exposure
+// delegates to the ORM handler
+// ----------------------------------------------------------------------------
+func UnassignPolicyCoverageFromExposure(w http.ResponseWriter, r *http.Request) {
 
 	// ----------------------------------------------------------------------------
 	// Initialize an empty UnassignRequest model
@@ -274,14 +272,14 @@ func UnassignPolicyCoverageFromExposure( w http.ResponseWriter, r *http.Request 
 	res, _ := json.Marshal(requestResult)
 	w.WriteHeader(http.StatusOK)
 	if _, err := w.Write(res); err != nil {
-        log.Printf("Failed to write response: %v", err)
-    }
+		log.Printf("Failed to write response: %v", err)
+	}
 }
 
-	// ----------------------------------------------------------------------------
-	// assigns a InsuredObject on a Exposure
-	// delegates to an ORM handler
-	// ----------------------------------------------------------------------------
+// ----------------------------------------------------------------------------
+// assigns a InsuredObject on a Exposure
+// delegates to an ORM handler
+// ----------------------------------------------------------------------------
 func AssignInsuredObjectToExposure(w http.ResponseWriter, r *http.Request) {
 
 	// ----------------------------------------------------------------------------
@@ -305,15 +303,15 @@ func AssignInsuredObjectToExposure(w http.ResponseWriter, r *http.Request) {
 	res, _ := json.Marshal(requestResult)
 	w.WriteHeader(http.StatusOK)
 	if _, err := w.Write(res); err != nil {
-        log.Printf("Failed to write response: %v", err)
-    }
+		log.Printf("Failed to write response: %v", err)
+	}
 }
 
-	// ----------------------------------------------------------------------------
-	// unassigns a InsuredObject on a Exposure
-	// delegates to the ORM handler
-	// ----------------------------------------------------------------------------
-func UnassignInsuredObjectFromExposure( w http.ResponseWriter, r *http.Request ) {
+// ----------------------------------------------------------------------------
+// unassigns a InsuredObject on a Exposure
+// delegates to the ORM handler
+// ----------------------------------------------------------------------------
+func UnassignInsuredObjectFromExposure(w http.ResponseWriter, r *http.Request) {
 
 	// ----------------------------------------------------------------------------
 	// Initialize an empty UnassignRequest model
@@ -336,15 +334,14 @@ func UnassignInsuredObjectFromExposure( w http.ResponseWriter, r *http.Request )
 	res, _ := json.Marshal(requestResult)
 	w.WriteHeader(http.StatusOK)
 	if _, err := w.Write(res); err != nil {
-        log.Printf("Failed to write response: %v", err)
-    }
+		log.Printf("Failed to write response: %v", err)
+	}
 }
 
-
-	// ----------------------------------------------------------------------------
-	// adds one or more reservesIds as a Reserves to a Exposure
-	// ----------------------------------------------------------------------------
-func AddReservesToExposure(w http.ResponseWriter, r *http.Request)  {
+// ----------------------------------------------------------------------------
+// adds one or more reservesIds as a Reserves to a Exposure
+// ----------------------------------------------------------------------------
+func AddReservesToExposure(w http.ResponseWriter, r *http.Request) {
 
 	// ----------------------------------------------------------------------------
 	// Initialize an empty AddToRequest model
@@ -367,15 +364,15 @@ func AddReservesToExposure(w http.ResponseWriter, r *http.Request)  {
 	res, _ := json.Marshal(requestResult)
 	w.WriteHeader(http.StatusOK)
 	if _, err := w.Write(res); err != nil {
-        log.Printf("Failed to write response: %v", err)
-    }
+		log.Printf("Failed to write response: %v", err)
+	}
 }
 
-	// ----------------------------------------------------------------------------
-	// removes one or more reservesIds as a Reserves from a Exposure
-	// delegates via URI to an ORM handler
-	// ----------------------------------------------------------------------------
-func RemoveReservesFromExposure(w http.ResponseWriter, r *http.Request)  {
+// ----------------------------------------------------------------------------
+// removes one or more reservesIds as a Reserves from a Exposure
+// delegates via URI to an ORM handler
+// ----------------------------------------------------------------------------
+func RemoveReservesFromExposure(w http.ResponseWriter, r *http.Request) {
 
 	// ----------------------------------------------------------------------------
 	// Initialize an empty RemoveFromRequest model
@@ -398,14 +395,14 @@ func RemoveReservesFromExposure(w http.ResponseWriter, r *http.Request)  {
 	res, _ := json.Marshal(requestResult)
 	w.WriteHeader(http.StatusOK)
 	if _, err := w.Write(res); err != nil {
-        log.Printf("Failed to write response: %v", err)
-    }
+		log.Printf("Failed to write response: %v", err)
+	}
 }
-		
-	// ----------------------------------------------------------------------------
-	// adds one or more paymentsIds as a Payments to a Exposure
-	// ----------------------------------------------------------------------------
-func AddPaymentsToExposure(w http.ResponseWriter, r *http.Request)  {
+
+// ----------------------------------------------------------------------------
+// adds one or more paymentsIds as a Payments to a Exposure
+// ----------------------------------------------------------------------------
+func AddPaymentsToExposure(w http.ResponseWriter, r *http.Request) {
 
 	// ----------------------------------------------------------------------------
 	// Initialize an empty AddToRequest model
@@ -428,15 +425,15 @@ func AddPaymentsToExposure(w http.ResponseWriter, r *http.Request)  {
 	res, _ := json.Marshal(requestResult)
 	w.WriteHeader(http.StatusOK)
 	if _, err := w.Write(res); err != nil {
-        log.Printf("Failed to write response: %v", err)
-    }
+		log.Printf("Failed to write response: %v", err)
+	}
 }
 
-	// ----------------------------------------------------------------------------
-	// removes one or more paymentsIds as a Payments from a Exposure
-	// delegates via URI to an ORM handler
-	// ----------------------------------------------------------------------------
-func RemovePaymentsFromExposure(w http.ResponseWriter, r *http.Request)  {
+// ----------------------------------------------------------------------------
+// removes one or more paymentsIds as a Payments from a Exposure
+// delegates via URI to an ORM handler
+// ----------------------------------------------------------------------------
+func RemovePaymentsFromExposure(w http.ResponseWriter, r *http.Request) {
 
 	// ----------------------------------------------------------------------------
 	// Initialize an empty RemoveFromRequest model
@@ -459,7 +456,6 @@ func RemovePaymentsFromExposure(w http.ResponseWriter, r *http.Request)  {
 	res, _ := json.Marshal(requestResult)
 	w.WriteHeader(http.StatusOK)
 	if _, err := w.Write(res); err != nil {
-        log.Printf("Failed to write response: %v", err)
-    }
+		log.Printf("Failed to write response: %v", err)
+	}
 }
-		

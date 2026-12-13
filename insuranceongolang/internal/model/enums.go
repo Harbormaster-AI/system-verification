@@ -1,12 +1,12 @@
 package model
 
-
-//==============================================================
+// ==============================================================
 // LineOfBusiness Declaration
-//==============================================================
+// ==============================================================
 type LineOfBusiness int
+
 const (
-    LineOfBusinessPersonalAuto LineOfBusiness = iota
+	LineOfBusinessPersonalAuto LineOfBusiness = iota
 	LineOfBusinessHomeowners
 	LineOfBusinessRenters
 	LineOfBusinessTermLife
@@ -16,12 +16,13 @@ const (
 	LineOfBusinessWorkersCompensation
 )
 
-//==============================================================
+// ==============================================================
 // CoverageType Declaration
-//==============================================================
+// ==============================================================
 type CoverageType int
+
 const (
-    CoverageTypeLiability CoverageType = iota
+	CoverageTypeLiability CoverageType = iota
 	CoverageTypeCollision
 	CoverageTypeComprehensive
 	CoverageTypePropertyDamage
@@ -35,12 +36,13 @@ const (
 	CoverageTypeProfessionalLiability
 )
 
-//==============================================================
+// ==============================================================
 // DistributionChannelType Declaration
-//==============================================================
+// ==============================================================
 type DistributionChannelType int
+
 const (
-    DistributionChannelTypeAgency DistributionChannelType = iota
+	DistributionChannelTypeAgency DistributionChannelType = iota
 	DistributionChannelTypeBroker
 	DistributionChannelTypeDirect
 	DistributionChannelTypeBancassurance
@@ -48,31 +50,34 @@ const (
 	DistributionChannelTypeOnlineAggregator
 )
 
-//==============================================================
+// ==============================================================
 // ProducerStatus Declaration
-//==============================================================
+// ==============================================================
 type ProducerStatus int
+
 const (
-    ProducerStatusActive ProducerStatus = iota
+	ProducerStatusActive ProducerStatus = iota
 	ProducerStatusSuspended
 	ProducerStatusTerminated
 )
 
-//==============================================================
+// ==============================================================
 // CustomerType Declaration
-//==============================================================
+// ==============================================================
 type CustomerType int
+
 const (
-    CustomerTypeIndividual CustomerType = iota
+	CustomerTypeIndividual CustomerType = iota
 	CustomerTypeOrganization
 )
 
-//==============================================================
+// ==============================================================
 // ApplicationStatus Declaration
-//==============================================================
+// ==============================================================
 type ApplicationStatus int
+
 const (
-    ApplicationStatusDraft ApplicationStatus = iota
+	ApplicationStatusDraft ApplicationStatus = iota
 	ApplicationStatusSubmitted
 	ApplicationStatusUnderReview
 	ApplicationStatusQuoted
@@ -81,23 +86,25 @@ const (
 	ApplicationStatusBound
 )
 
-//==============================================================
+// ==============================================================
 // UnderwritingDecisionType Declaration
-//==============================================================
+// ==============================================================
 type UnderwritingDecisionType int
+
 const (
-    UnderwritingDecisionTypeApprove UnderwritingDecisionType = iota
+	UnderwritingDecisionTypeApprove UnderwritingDecisionType = iota
 	UnderwritingDecisionTypeConditionalApprove
 	UnderwritingDecisionTypeRefer
 	UnderwritingDecisionTypeDecline
 )
 
-//==============================================================
+// ==============================================================
 // PolicyStatus Declaration
-//==============================================================
+// ==============================================================
 type PolicyStatus int
+
 const (
-    PolicyStatusQuoted PolicyStatus = iota
+	PolicyStatusQuoted PolicyStatus = iota
 	PolicyStatusActive
 	PolicyStatusLapsed
 	PolicyStatusCancelled
@@ -106,46 +113,50 @@ const (
 	PolicyStatusPendingReinstatement
 )
 
-//==============================================================
+// ==============================================================
 // PaymentPlanType Declaration
-//==============================================================
+// ==============================================================
 type PaymentPlanType int
+
 const (
-    PaymentPlanTypeAnnual PaymentPlanType = iota
+	PaymentPlanTypeAnnual PaymentPlanType = iota
 	PaymentPlanTypeSemiAnnual
 	PaymentPlanTypeQuarterly
 	PaymentPlanTypeMonthly
 	PaymentPlanTypePayInFull
 )
 
-//==============================================================
+// ==============================================================
 // BillingStatus Declaration
-//==============================================================
+// ==============================================================
 type BillingStatus int
+
 const (
-    BillingStatusCurrent BillingStatus = iota
+	BillingStatusCurrent BillingStatus = iota
 	BillingStatusDelinquent
 	BillingStatusCollections
 	BillingStatusClosed
 )
 
-//==============================================================
+// ==============================================================
 // InvoiceStatus Declaration
-//==============================================================
+// ==============================================================
 type InvoiceStatus int
+
 const (
-    InvoiceStatusOpen InvoiceStatus = iota
+	InvoiceStatusOpen InvoiceStatus = iota
 	InvoiceStatusPaid
 	InvoiceStatusPartiallyPaid
 	InvoiceStatusVoid
 )
 
-//==============================================================
+// ==============================================================
 // PaymentMethod Declaration
-//==============================================================
+// ==============================================================
 type PaymentMethod int
+
 const (
-    PaymentMethodACH PaymentMethod = iota
+	PaymentMethodACH PaymentMethod = iota
 	PaymentMethodCreditCard
 	PaymentMethodDebitCard
 	PaymentMethodCheck
@@ -153,36 +164,39 @@ const (
 	PaymentMethodWire
 )
 
-//==============================================================
+// ==============================================================
 // PaymentStatus Declaration
-//==============================================================
+// ==============================================================
 type PaymentStatus int
+
 const (
-    PaymentStatusPending PaymentStatus = iota
+	PaymentStatusPending PaymentStatus = iota
 	PaymentStatusSettled
 	PaymentStatusFailed
 	PaymentStatusRefunded
 	PaymentStatusReversed
 )
 
-//==============================================================
+// ==============================================================
 // InsuredObjectType Declaration
-//==============================================================
+// ==============================================================
 type InsuredObjectType int
+
 const (
-    InsuredObjectTypeVehicle InsuredObjectType = iota
+	InsuredObjectTypeVehicle InsuredObjectType = iota
 	InsuredObjectTypeProperty
 	InsuredObjectTypePerson
 	InsuredObjectTypeEquipment
 	InsuredObjectTypeLiabilityExposure
 )
 
-//==============================================================
+// ==============================================================
 // RelationshipType Declaration
-//==============================================================
+// ==============================================================
 type RelationshipType int
+
 const (
-    RelationshipTypeSpouse RelationshipType = iota
+	RelationshipTypeSpouse RelationshipType = iota
 	RelationshipTypeChild
 	RelationshipTypeParent
 	RelationshipTypeSibling
@@ -192,12 +206,13 @@ const (
 	RelationshipTypeOther
 )
 
-//==============================================================
+// ==============================================================
 // ClaimStatus Declaration
-//==============================================================
+// ==============================================================
 type ClaimStatus int
+
 const (
-    ClaimStatusOpen ClaimStatus = iota
+	ClaimStatusOpen ClaimStatus = iota
 	ClaimStatusClosed
 	ClaimStatusReopened
 	ClaimStatusDenied
@@ -205,12 +220,13 @@ const (
 	ClaimStatusLitigation
 )
 
-//==============================================================
+// ==============================================================
 // PerilType Declaration
-//==============================================================
+// ==============================================================
 type PerilType int
+
 const (
-    PerilTypeAutoAccident PerilType = iota
+	PerilTypeAutoAccident PerilType = iota
 	PerilTypeFire
 	PerilTypeTheft
 	PerilTypeWindstorm
@@ -222,12 +238,13 @@ const (
 	PerilTypeDeath
 )
 
-//==============================================================
+// ==============================================================
 // CauseOfLoss Declaration
-//==============================================================
+// ==============================================================
 type CauseOfLoss int
+
 const (
-    CauseOfLossCollision CauseOfLoss = iota
+	CauseOfLossCollision CauseOfLoss = iota
 	CauseOfLossWeather
 	CauseOfLossMechanicalFailure
 	CauseOfLossHumanError
@@ -238,12 +255,13 @@ const (
 	CauseOfLossIllness
 )
 
-//==============================================================
+// ==============================================================
 // ExposureType Declaration
-//==============================================================
+// ==============================================================
 type ExposureType int
+
 const (
-    ExposureTypeBodilyInjury ExposureType = iota
+	ExposureTypeBodilyInjury ExposureType = iota
 	ExposureTypePropertyDamage
 	ExposureTypeMedical
 	ExposureTypeUninsuredMotorist
@@ -253,68 +271,74 @@ const (
 	ExposureTypeBusinessIncome
 )
 
-//==============================================================
+// ==============================================================
 // ExposureStatus Declaration
-//==============================================================
+// ==============================================================
 type ExposureStatus int
+
 const (
-    ExposureStatusOpen ExposureStatus = iota
+	ExposureStatusOpen ExposureStatus = iota
 	ExposureStatusClosed
 	ExposureStatusPending
 	ExposureStatusReserved
 )
 
-//==============================================================
+// ==============================================================
 // AdjusterType Declaration
-//==============================================================
+// ==============================================================
 type AdjusterType int
+
 const (
-    AdjusterTypeStaff AdjusterType = iota
+	AdjusterTypeStaff AdjusterType = iota
 	AdjusterTypeIndependent
 	AdjusterTypePublic
 )
 
-//==============================================================
+// ==============================================================
 // ReserveType Declaration
-//==============================================================
+// ==============================================================
 type ReserveType int
+
 const (
-    ReserveTypeIndemnity ReserveType = iota
+	ReserveTypeIndemnity ReserveType = iota
 	ReserveTypeExpense
 	ReserveTypeLegal
 	ReserveTypeMedical
 )
 
-//==============================================================
+// ==============================================================
 // ReserveStatus Declaration
-//==============================================================
+// ==============================================================
 type ReserveStatus int
+
 const (
-    ReserveStatusOpen ReserveStatus = iota
+	ReserveStatusOpen ReserveStatus = iota
 	ReserveStatusReleased
 	ReserveStatusIncreased
 	ReserveStatusDecreased
 	ReserveStatusClosed
 )
 
-//==============================================================
+// ==============================================================
 // PayeeType Declaration
-//==============================================================
+// ==============================================================
 type PayeeType int
+
 const (
-    PayeeTypeClaimant PayeeType = iota
+	PayeeTypeClaimant PayeeType = iota
 	PayeeTypeBeneficiary
 	PayeeTypeServiceProvisioner
 	PayeeTypeLienholder
 	PayeeTypeAttorney
 )
 
-//==============================================================
+// ==============================================================
 // ServiceProviderType Declaration
-//==============================================================
+// ==============================================================
 type ServiceProviderType int
+
 const (
-    ServiceProviderTypeRepairShop ServiceProviderType = iota
+	ServiceProviderTypeRepairShop ServiceProviderType = iota
 	ServiceProviderTypeTowing
 	ServiceProviderTypeMedicalProvider
 	ServiceProviderTypeAttorney
@@ -322,51 +346,56 @@ const (
 	ServiceProviderTypeRentalCar
 )
 
-//==============================================================
+// ==============================================================
 // NetworkStatus Declaration
-//==============================================================
+// ==============================================================
 type NetworkStatus int
+
 const (
-    NetworkStatusInNetwork NetworkStatus = iota
+	NetworkStatusInNetwork NetworkStatus = iota
 	NetworkStatusOutOfNetwork
 )
 
-//==============================================================
+// ==============================================================
 // ReinsuranceType Declaration
-//==============================================================
+// ==============================================================
 type ReinsuranceType int
+
 const (
-    ReinsuranceTypeTreaty ReinsuranceType = iota
+	ReinsuranceTypeTreaty ReinsuranceType = iota
 	ReinsuranceTypeFacultative
 )
 
-//==============================================================
+// ==============================================================
 // TreatyType Declaration
-//==============================================================
+// ==============================================================
 type TreatyType int
+
 const (
-    TreatyTypeQuotaShare TreatyType = iota
+	TreatyTypeQuotaShare TreatyType = iota
 	TreatyTypeSurplus
 	TreatyTypeExcessOfLoss
 	TreatyTypeStopLoss
 )
 
-//==============================================================
+// ==============================================================
 // ThirdPartyType Declaration
-//==============================================================
+// ==============================================================
 type ThirdPartyType int
+
 const (
-    ThirdPartyTypeIndividual ThirdPartyType = iota
+	ThirdPartyTypeIndividual ThirdPartyType = iota
 	ThirdPartyTypeCompany
 	ThirdPartyTypeGovernmentAgency
 )
 
-//==============================================================
+// ==============================================================
 // DocumentType Declaration
-//==============================================================
+// ==============================================================
 type DocumentType int
+
 const (
-    DocumentTypeApplicationForm DocumentType = iota
+	DocumentTypeApplicationForm DocumentType = iota
 	DocumentTypePolicyDocument
 	DocumentTypeEndorsement
 	DocumentTypeInvoice
@@ -378,15 +407,15 @@ const (
 	DocumentTypeCorrespondence
 )
 
-//==============================================================
+// ==============================================================
 // SubrogationStatus Declaration
-//==============================================================
+// ==============================================================
 type SubrogationStatus int
+
 const (
-    SubrogationStatusOpen SubrogationStatus = iota
+	SubrogationStatusOpen SubrogationStatus = iota
 	SubrogationStatusNegotiating
 	SubrogationStatusSettled
 	SubrogationStatusUncollectible
 	SubrogationStatusClosed
 )
-
