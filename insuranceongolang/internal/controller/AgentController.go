@@ -1,13 +1,12 @@
-
 package controller
 
 import (
-    AgentDAO "insuranceongolang/internal/dao"
-    "insuranceongolang/internal/model"
-    "insuranceongolang/internal/utils"
-    "net/http"
-    "encoding/json"
-    "log"
+	"encoding/json"
+	AgentDAO "insuranceongolang/internal/dao"
+	"insuranceongolang/internal/model"
+	"insuranceongolang/internal/utils"
+	"log"
+	"net/http"
 )
 
 // ----------------------------------------------------------------------------
@@ -18,7 +17,7 @@ func CreateAgent(w http.ResponseWriter, r *http.Request) {
 	// Initialize an empty Agent model
 	// ----------------------------------------------------------------------------
 	data := model.Agent{}
-	
+
 	// ----------------------------------------------------------------------------
 	// Parse the body into a Agent model structure
 	// ----------------------------------------------------------------------------
@@ -27,17 +26,17 @@ func CreateAgent(w http.ResponseWriter, r *http.Request) {
 	// ----------------------------------------------------------------------------
 	// Delegate to the Agent data access object to create
 	// ----------------------------------------------------------------------------
-	requestResult := AgentDAO.CreateAgent( data )
-	
+	requestResult := AgentDAO.CreateAgent(data)
+
 	// ----------------------------------------------------------------------------
 	// Marshal the model into a JSON object
 	// ----------------------------------------------------------------------------
-	res,_ := json.Marshal(requestResult)
+	res, _ := json.Marshal(requestResult)
 
 	w.WriteHeader(http.StatusOK)
 	if _, err := w.Write(res); err != nil {
-        log.Printf("Failed to write response: %v", err)
-    }
+		log.Printf("Failed to write response: %v", err)
+	}
 }
 
 // ----------------------------------------------------------------------------
@@ -60,18 +59,17 @@ func GetAgent(w http.ResponseWriter, r *http.Request) {
 	// find the one with the matching identifier
 	// ----------------------------------------------------------------------------
 	requestResult := AgentDAO.GetAgent(data.Id)
-	
+
 	// ----------------------------------------------------------------------------
 	// Marshal the model into a JSON object
 	// ----------------------------------------------------------------------------
-	res,_ := json.Marshal(requestResult)
+	res, _ := json.Marshal(requestResult)
 
 	w.WriteHeader(http.StatusOK)
 	if _, err := w.Write(res); err != nil {
-        log.Printf("Failed to write response: %v", err)
-    }
+		log.Printf("Failed to write response: %v", err)
+	}
 }
-
 
 // ----------------------------------------------------------------------------
 // GetAll controller, delegates to AgentDAO for database read of all Agents
@@ -81,16 +79,16 @@ func GetAllAgent(w http.ResponseWriter, r *http.Request) {
 	// Delegate to the Agent data access object to get all
 	// ----------------------------------------------------------------------------
 	requestResult := AgentDAO.GetAllAgent()
-	
+
 	// ----------------------------------------------------------------------------
 	// Marshal the model into a JSON object
 	// ----------------------------------------------------------------------------
-	res,_ := json.Marshal(requestResult)
+	res, _ := json.Marshal(requestResult)
 
 	w.WriteHeader(http.StatusOK)
 	if _, err := w.Write(res); err != nil {
-        log.Printf("Failed to write response: %v", err)
-    }
+		log.Printf("Failed to write response: %v", err)
+	}
 }
 
 // ----------------------------------------------------------------------------
@@ -101,7 +99,7 @@ func UpdateAgent(w http.ResponseWriter, r *http.Request) {
 	// Initialize an empty Agent model
 	// ----------------------------------------------------------------------------
 	var data = model.Agent{}
-	
+
 	// ----------------------------------------------------------------------------
 	// Parse the body into a Agent model structure
 	// ----------------------------------------------------------------------------
@@ -119,8 +117,8 @@ func UpdateAgent(w http.ResponseWriter, r *http.Request) {
 	res, _ := json.Marshal(requestResult)
 	w.WriteHeader(http.StatusOK)
 	if _, err := w.Write(res); err != nil {
-        log.Printf("Failed to write response: %v", err)
-    }
+		log.Printf("Failed to write response: %v", err)
+	}
 }
 
 // ----------------------------------------------------------------------------
@@ -140,24 +138,24 @@ func DeleteAgent(w http.ResponseWriter, r *http.Request) {
 	// ----------------------------------------------------------------------------
 	// Delegate to the Agent data access object
 	// delete the one with the matching identifier
-	// ----------------------------------------------------------------------------	
+	// ----------------------------------------------------------------------------
 	requestResult := AgentDAO.DeleteAgent(data.Id)
 
 	// ----------------------------------------------------------------------------
 	// Marshal the model into a JSON object
 	// ----------------------------------------------------------------------------
 	res, _ := json.Marshal(requestResult)
-	
+
 	w.WriteHeader(http.StatusOK)
 	if _, err := w.Write(res); err != nil {
-        log.Printf("Failed to write response: %v", err)
-    }
+		log.Printf("Failed to write response: %v", err)
+	}
 }
 
-	// ----------------------------------------------------------------------------
-	// assigns a Distributor on a Agent
-	// delegates to an ORM handler
-	// ----------------------------------------------------------------------------
+// ----------------------------------------------------------------------------
+// assigns a Distributor on a Agent
+// delegates to an ORM handler
+// ----------------------------------------------------------------------------
 func AssignDistributorToAgent(w http.ResponseWriter, r *http.Request) {
 
 	// ----------------------------------------------------------------------------
@@ -181,15 +179,15 @@ func AssignDistributorToAgent(w http.ResponseWriter, r *http.Request) {
 	res, _ := json.Marshal(requestResult)
 	w.WriteHeader(http.StatusOK)
 	if _, err := w.Write(res); err != nil {
-        log.Printf("Failed to write response: %v", err)
-    }
+		log.Printf("Failed to write response: %v", err)
+	}
 }
 
-	// ----------------------------------------------------------------------------
-	// unassigns a Distributor on a Agent
-	// delegates to the ORM handler
-	// ----------------------------------------------------------------------------
-func UnassignDistributorFromAgent( w http.ResponseWriter, r *http.Request ) {
+// ----------------------------------------------------------------------------
+// unassigns a Distributor on a Agent
+// delegates to the ORM handler
+// ----------------------------------------------------------------------------
+func UnassignDistributorFromAgent(w http.ResponseWriter, r *http.Request) {
 
 	// ----------------------------------------------------------------------------
 	// Initialize an empty UnassignRequest model
@@ -212,15 +210,14 @@ func UnassignDistributorFromAgent( w http.ResponseWriter, r *http.Request ) {
 	res, _ := json.Marshal(requestResult)
 	w.WriteHeader(http.StatusOK)
 	if _, err := w.Write(res); err != nil {
-        log.Printf("Failed to write response: %v", err)
-    }
+		log.Printf("Failed to write response: %v", err)
+	}
 }
 
-
-	// ----------------------------------------------------------------------------
-	// adds one or more policiesIds as a Policies to a Agent
-	// ----------------------------------------------------------------------------
-func AddPoliciesToAgent(w http.ResponseWriter, r *http.Request)  {
+// ----------------------------------------------------------------------------
+// adds one or more policiesIds as a Policies to a Agent
+// ----------------------------------------------------------------------------
+func AddPoliciesToAgent(w http.ResponseWriter, r *http.Request) {
 
 	// ----------------------------------------------------------------------------
 	// Initialize an empty AddToRequest model
@@ -243,15 +240,15 @@ func AddPoliciesToAgent(w http.ResponseWriter, r *http.Request)  {
 	res, _ := json.Marshal(requestResult)
 	w.WriteHeader(http.StatusOK)
 	if _, err := w.Write(res); err != nil {
-        log.Printf("Failed to write response: %v", err)
-    }
+		log.Printf("Failed to write response: %v", err)
+	}
 }
 
-	// ----------------------------------------------------------------------------
-	// removes one or more policiesIds as a Policies from a Agent
-	// delegates via URI to an ORM handler
-	// ----------------------------------------------------------------------------
-func RemovePoliciesFromAgent(w http.ResponseWriter, r *http.Request)  {
+// ----------------------------------------------------------------------------
+// removes one or more policiesIds as a Policies from a Agent
+// delegates via URI to an ORM handler
+// ----------------------------------------------------------------------------
+func RemovePoliciesFromAgent(w http.ResponseWriter, r *http.Request) {
 
 	// ----------------------------------------------------------------------------
 	// Initialize an empty RemoveFromRequest model
@@ -274,14 +271,14 @@ func RemovePoliciesFromAgent(w http.ResponseWriter, r *http.Request)  {
 	res, _ := json.Marshal(requestResult)
 	w.WriteHeader(http.StatusOK)
 	if _, err := w.Write(res); err != nil {
-        log.Printf("Failed to write response: %v", err)
-    }
+		log.Printf("Failed to write response: %v", err)
+	}
 }
-		
-	// ----------------------------------------------------------------------------
-	// adds one or more customersIds as a Customers to a Agent
-	// ----------------------------------------------------------------------------
-func AddCustomersToAgent(w http.ResponseWriter, r *http.Request)  {
+
+// ----------------------------------------------------------------------------
+// adds one or more customersIds as a Customers to a Agent
+// ----------------------------------------------------------------------------
+func AddCustomersToAgent(w http.ResponseWriter, r *http.Request) {
 
 	// ----------------------------------------------------------------------------
 	// Initialize an empty AddToRequest model
@@ -304,15 +301,15 @@ func AddCustomersToAgent(w http.ResponseWriter, r *http.Request)  {
 	res, _ := json.Marshal(requestResult)
 	w.WriteHeader(http.StatusOK)
 	if _, err := w.Write(res); err != nil {
-        log.Printf("Failed to write response: %v", err)
-    }
+		log.Printf("Failed to write response: %v", err)
+	}
 }
 
-	// ----------------------------------------------------------------------------
-	// removes one or more customersIds as a Customers from a Agent
-	// delegates via URI to an ORM handler
-	// ----------------------------------------------------------------------------
-func RemoveCustomersFromAgent(w http.ResponseWriter, r *http.Request)  {
+// ----------------------------------------------------------------------------
+// removes one or more customersIds as a Customers from a Agent
+// delegates via URI to an ORM handler
+// ----------------------------------------------------------------------------
+func RemoveCustomersFromAgent(w http.ResponseWriter, r *http.Request) {
 
 	// ----------------------------------------------------------------------------
 	// Initialize an empty RemoveFromRequest model
@@ -335,7 +332,6 @@ func RemoveCustomersFromAgent(w http.ResponseWriter, r *http.Request)  {
 	res, _ := json.Marshal(requestResult)
 	w.WriteHeader(http.StatusOK)
 	if _, err := w.Write(res); err != nil {
-        log.Printf("Failed to write response: %v", err)
-    }
+		log.Printf("Failed to write response: %v", err)
+	}
 }
-		

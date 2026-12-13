@@ -1,23 +1,21 @@
-
 package dao
 
 import (
-    "insuranceongolang/internal/model"
-    "insuranceongolang/internal/utils"
-    "fmt"
-    "strings"
-    "github.com/google/uuid"
+	"fmt"
+	"github.com/google/uuid"
+	"insuranceongolang/internal/model"
+	"insuranceongolang/internal/utils"
+	"strings"
 )
 
-
 func init() {
-	fmt.Println( strings.ToTitle( "Initializing BeneficiaryDAO..." ) )
+	fmt.Println(strings.ToTitle("Initializing BeneficiaryDAO..."))
 }
 
-//----------------------------------------------------------------------------
+// ----------------------------------------------------------------------------
 // CreateBeneficiary - creates a new db entry
-//----------------------------------------------------------------------------
-func CreateBeneficiary(obj model.Beneficiary)(utils.RequestResult){
+// ----------------------------------------------------------------------------
+func CreateBeneficiary(obj model.Beneficiary) utils.RequestResult {
 	//----------------------------------------------------------------------------
 	// variable initialization
 	//----------------------------------------------------------------------------
@@ -30,26 +28,25 @@ func CreateBeneficiary(obj model.Beneficiary)(utils.RequestResult){
 	result := utils.GetDB().Create(&obj).Error
 
 	if result == nil {
-	    createMsg = fmt.Sprintf( "Created a Beneficiary with ID=%v", obj.ID )
-	    success = true
+		createMsg = fmt.Sprintf("Created a Beneficiary with ID=%v", obj.ID)
+		success = true
 	} else {
-		createMsg = fmt.Sprintf( "Failed trying to create a Beneficiary. Result: %s", result )
+		createMsg = fmt.Sprintf("Failed trying to create a Beneficiary. Result: %s", result)
 		success = false
 	}
 
-    return utils.RequestResult{
-        Success:    success,
-        Msg:        createMsg,
-        Call:       "CreateBeneficiary",
-        Data:       obj,
-    }
+	return utils.RequestResult{
+		Success: success,
+		Msg:     createMsg,
+		Call:    "CreateBeneficiary",
+		Data:    obj,
+	}
 }
 
-
-//----------------------------------------------------------------------------
+// ----------------------------------------------------------------------------
 // GetBeneficiary - returns the matching the provided identifier
-//----------------------------------------------------------------------------
-func GetBeneficiary(id uuid.UUID)(utils.RequestResult){
+// ----------------------------------------------------------------------------
+func GetBeneficiary(id uuid.UUID) utils.RequestResult {
 	//----------------------------------------------------------------------------
 	// variable initialization
 	//----------------------------------------------------------------------------
@@ -67,26 +64,26 @@ func GetBeneficiary(id uuid.UUID)(utils.RequestResult){
 	result := utils.GetDB().First(&obj, id).Error // find first using identifier
 
 	if result == nil {
-	    getMsg = fmt.Sprintf( "Retrieved a Beneficiary using ID=%v", id )
-	    success = true
+		getMsg = fmt.Sprintf("Retrieved a Beneficiary using ID=%v", id)
+		success = true
 	} else {
-		getMsg = fmt.Sprintf( "Failed trying to retrieve a Beneficiary using ID=%v", id )
+		getMsg = fmt.Sprintf("Failed trying to retrieve a Beneficiary using ID=%v", id)
 		success = false
 	}
 
-    return utils.RequestResult{
-        Success:    success,
-        Msg:        getMsg,
-        Call:       "GetBeneficiary",
-        Data:       obj,
-    }
+	return utils.RequestResult{
+		Success: success,
+		Msg:     getMsg,
+		Call:    "GetBeneficiary",
+		Data:    obj,
+	}
 
 }
 
-//----------------------------------------------------------------------------
+// ----------------------------------------------------------------------------
 // GetAllBeneficiary - returns all
-//----------------------------------------------------------------------------
-func GetAllBeneficiary()(requestResult utils.RequestResult){
+// ----------------------------------------------------------------------------
+func GetAllBeneficiary() (requestResult utils.RequestResult) {
 	//----------------------------------------------------------------------------
 	// variable initialization
 	//----------------------------------------------------------------------------
@@ -100,26 +97,26 @@ func GetAllBeneficiary()(requestResult utils.RequestResult){
 	result := utils.GetDB().Find(&objs).Error // find all
 
 	if result == nil {
-	    getAllMsg = "Retrieved all Beneficiary"
-	    success = true
+		getAllMsg = "Retrieved all Beneficiary"
+		success = true
 	} else {
-		getAllMsg = fmt.Sprintf( "Failed trying to retrieve all Beneficiary. Result: %s", result )
+		getAllMsg = fmt.Sprintf("Failed trying to retrieve all Beneficiary. Result: %s", result)
 		success = false
 	}
 
-    return utils.RequestResult{
-        Success:    success,
-        Msg:        getAllMsg,
-        Call:       "GetAllBeneficiary",
-        Data:       objs,
-    }
+	return utils.RequestResult{
+		Success: success,
+		Msg:     getAllMsg,
+		Call:    "GetAllBeneficiary",
+		Data:    objs,
+	}
 
 }
 
-//----------------------------------------------------------------------------
+// ----------------------------------------------------------------------------
 // UpdateBeneficiary - updates matching the provided identifier
-//----------------------------------------------------------------------------
-func UpdateBeneficiary(obj model.Beneficiary)(requestResult utils.RequestResult){
+// ----------------------------------------------------------------------------
+func UpdateBeneficiary(obj model.Beneficiary) (requestResult utils.RequestResult) {
 	//----------------------------------------------------------------------------
 	// variable initialization
 	//----------------------------------------------------------------------------
@@ -132,26 +129,26 @@ func UpdateBeneficiary(obj model.Beneficiary)(requestResult utils.RequestResult)
 	result := utils.GetDB().Save(&obj).Error
 
 	if result == nil {
-	    updateMsg = fmt.Sprintf( "Updated a Beneficiary using ID=%v", obj.ID )
-	    success = true
+		updateMsg = fmt.Sprintf("Updated a Beneficiary using ID=%v", obj.ID)
+		success = true
 	} else {
-		updateMsg = fmt.Sprintf( "Failed trying to update a Beneficiary using ID=%v", obj.ID )
+		updateMsg = fmt.Sprintf("Failed trying to update a Beneficiary using ID=%v", obj.ID)
 		success = false
 	}
 
 	return utils.RequestResult{
-        Success:    success,
-        Msg:        updateMsg,
-        Call:       "UpdateBeneficiary",
-        Data:       obj,
-    }
+		Success: success,
+		Msg:     updateMsg,
+		Call:    "UpdateBeneficiary",
+		Data:    obj,
+	}
 
 }
 
-//----------------------------------------------------------------------------
+// ----------------------------------------------------------------------------
 // DeleteBeneficiary - deletes matching the provided identifier
-//----------------------------------------------------------------------------
-func DeleteBeneficiary(id uuid.UUID)(requestResult utils.RequestResult){
+// ----------------------------------------------------------------------------
+func DeleteBeneficiary(id uuid.UUID) (requestResult utils.RequestResult) {
 	//----------------------------------------------------------------------------
 	// variable initialization
 	//----------------------------------------------------------------------------
@@ -168,7 +165,7 @@ func DeleteBeneficiary(id uuid.UUID)(requestResult utils.RequestResult){
 		// Need to cast the interface to a model.Beneficiary so the ORM can figure
 		// out which table to deal with
 		//----------------------------------------------------------------------------
-		obj,_ := requestResult.Data.(model.Beneficiary)
+		obj, _ := requestResult.Data.(model.Beneficiary)
 
 		//----------------------------------------------------------------------------
 		// Make call to the ORM to delete
@@ -176,30 +173,29 @@ func DeleteBeneficiary(id uuid.UUID)(requestResult utils.RequestResult){
 		result := utils.GetDB().Delete(&obj).Error // pass pointer of data to Delete
 
 		if result == nil {
-		    deleteMsg = fmt.Sprintf( "Deleted a Beneficiary using ID=%v", id )
-		    success = true
+			deleteMsg = fmt.Sprintf("Deleted a Beneficiary using ID=%v", id)
+			success = true
 		} else {
-			deleteMsg = fmt.Sprintf( "Failed trying to delete a Beneficiary using ID=%v", id )
+			deleteMsg = fmt.Sprintf("Failed trying to delete a Beneficiary using ID=%v", id)
 			success = false
 		}
 
-        requestResult = utils.RequestResult{
-            Success:    success,
-            Msg:        deleteMsg,
-            Call:       "DeleteBeneficiary",
-            Data:       requestResult.Data,
-        }
+		requestResult = utils.RequestResult{
+			Success: success,
+			Msg:     deleteMsg,
+			Call:    "DeleteBeneficiary",
+			Data:    requestResult.Data,
+		}
 
 	}
 
 	return requestResult
 }
 
-
-//----------------------------------------------------------------------------
+// ----------------------------------------------------------------------------
 // assigns a Policy on a Beneficiary
-//----------------------------------------------------------------------------
-func AssignPolicyToBeneficiary( beneficiaryId uuid.UUID, policyId uuid.UUID )(utils.RequestResult){
+// ----------------------------------------------------------------------------
+func AssignPolicyToBeneficiary(beneficiaryId uuid.UUID, policyId uuid.UUID) utils.RequestResult {
 
 	//----------------------------------------------------------------------------
 	// Obtain the Beneficiary with the matching identifier
@@ -211,7 +207,7 @@ func AssignPolicyToBeneficiary( beneficiaryId uuid.UUID, policyId uuid.UUID )(ut
 		// Need to cast the interface to a model.Beneficiary so the ORM can figure
 		// out which table to deal with
 		//----------------------------------------------------------------------------
-		parentObj,_ := parentRequestResult.Data. (model.Beneficiary)
+		parentObj, _ := parentRequestResult.Data.(model.Beneficiary)
 
 		//----------------------------------------------------------------------------
 		// Pass the reference to the ORM to get
@@ -235,24 +231,24 @@ func AssignPolicyToBeneficiary( beneficiaryId uuid.UUID, policyId uuid.UUID )(ut
 			//----------------------------------------------------------------------------
 			return UpdateBeneficiary(parentObj)
 		} else {
-			msg := fmt.Sprintf( "Failed trying to read %s using ID=%v", "Policy", policyId )
+			msg := fmt.Sprintf("Failed trying to read %s using ID=%v", "Policy", policyId)
 
-            return utils.RequestResult{
-                        Success:    false,
-                        Msg:        msg,
-                        Call:       "assignPolicy",
-                        Data:       childObj,
-            }
+			return utils.RequestResult{
+				Success: false,
+				Msg:     msg,
+				Call:    "assignPolicy",
+				Data:    childObj,
+			}
 		}
 	} else {
 		return parentRequestResult
 	}
 }
 
-//----------------------------------------------------------------------------
+// ----------------------------------------------------------------------------
 // unassigns a Policy on a Beneficiary
-//----------------------------------------------------------------------------
-func UnassignPolicyFromBeneficiary(beneficiaryId uuid.UUID)(utils.RequestResult) {
+// ----------------------------------------------------------------------------
+func UnassignPolicyFromBeneficiary(beneficiaryId uuid.UUID) utils.RequestResult {
 
 	//----------------------------------------------------------------------------
 	// Obtain the Beneficiary with the matching identifier
@@ -264,17 +260,17 @@ func UnassignPolicyFromBeneficiary(beneficiaryId uuid.UUID)(utils.RequestResult)
 		// Need to cast the interface to a model.Beneficiary so the ORM can figure
 		// out which table to deal with
 		//----------------------------------------------------------------------------
-		parentObj,_ := parentRequestResult.Data. (model.Beneficiary)
+		parentObj, _ := parentRequestResult.Data.(model.Beneficiary)
 
 		//----------------------------------------------------------------------------
 		// assign an empty Policy to the Policy
 		//----------------------------------------------------------------------------
-		parentObj.Policy = nil;
+		parentObj.Policy = nil
 
 		//----------------------------------------------------------------------------
 		// assign  nil to the Policy
 		//----------------------------------------------------------------------------
-		parentObj.PolicyId = nil;
+		parentObj.PolicyId = nil
 
 		//----------------------------------------------------------------------------
 		// save the Beneficiary
@@ -287,10 +283,10 @@ func UnassignPolicyFromBeneficiary(beneficiaryId uuid.UUID)(utils.RequestResult)
 
 }
 
-//----------------------------------------------------------------------------
+// ----------------------------------------------------------------------------
 // assigns a Customer on a Beneficiary
-//----------------------------------------------------------------------------
-func AssignCustomerToBeneficiary( beneficiaryId uuid.UUID, customerId uuid.UUID )(utils.RequestResult){
+// ----------------------------------------------------------------------------
+func AssignCustomerToBeneficiary(beneficiaryId uuid.UUID, customerId uuid.UUID) utils.RequestResult {
 
 	//----------------------------------------------------------------------------
 	// Obtain the Beneficiary with the matching identifier
@@ -302,7 +298,7 @@ func AssignCustomerToBeneficiary( beneficiaryId uuid.UUID, customerId uuid.UUID 
 		// Need to cast the interface to a model.Beneficiary so the ORM can figure
 		// out which table to deal with
 		//----------------------------------------------------------------------------
-		parentObj,_ := parentRequestResult.Data. (model.Beneficiary)
+		parentObj, _ := parentRequestResult.Data.(model.Beneficiary)
 
 		//----------------------------------------------------------------------------
 		// Pass the reference to the ORM to get
@@ -326,24 +322,24 @@ func AssignCustomerToBeneficiary( beneficiaryId uuid.UUID, customerId uuid.UUID 
 			//----------------------------------------------------------------------------
 			return UpdateBeneficiary(parentObj)
 		} else {
-			msg := fmt.Sprintf( "Failed trying to read %s using ID=%v", "Customer", customerId )
+			msg := fmt.Sprintf("Failed trying to read %s using ID=%v", "Customer", customerId)
 
-            return utils.RequestResult{
-                        Success:    false,
-                        Msg:        msg,
-                        Call:       "assignCustomer",
-                        Data:       childObj,
-            }
+			return utils.RequestResult{
+				Success: false,
+				Msg:     msg,
+				Call:    "assignCustomer",
+				Data:    childObj,
+			}
 		}
 	} else {
 		return parentRequestResult
 	}
 }
 
-//----------------------------------------------------------------------------
+// ----------------------------------------------------------------------------
 // unassigns a Customer on a Beneficiary
-//----------------------------------------------------------------------------
-func UnassignCustomerFromBeneficiary(beneficiaryId uuid.UUID)(utils.RequestResult) {
+// ----------------------------------------------------------------------------
+func UnassignCustomerFromBeneficiary(beneficiaryId uuid.UUID) utils.RequestResult {
 
 	//----------------------------------------------------------------------------
 	// Obtain the Beneficiary with the matching identifier
@@ -355,17 +351,17 @@ func UnassignCustomerFromBeneficiary(beneficiaryId uuid.UUID)(utils.RequestResul
 		// Need to cast the interface to a model.Beneficiary so the ORM can figure
 		// out which table to deal with
 		//----------------------------------------------------------------------------
-		parentObj,_ := parentRequestResult.Data. (model.Beneficiary)
+		parentObj, _ := parentRequestResult.Data.(model.Beneficiary)
 
 		//----------------------------------------------------------------------------
 		// assign an empty Customer to the Customer
 		//----------------------------------------------------------------------------
-		parentObj.Customer = nil;
+		parentObj.Customer = nil
 
 		//----------------------------------------------------------------------------
 		// assign  nil to the Customer
 		//----------------------------------------------------------------------------
-		parentObj.CustomerId = nil;
+		parentObj.CustomerId = nil
 
 		//----------------------------------------------------------------------------
 		// save the Beneficiary
@@ -377,5 +373,3 @@ func UnassignCustomerFromBeneficiary(beneficiaryId uuid.UUID)(utils.RequestResul
 	}
 
 }
-
-
