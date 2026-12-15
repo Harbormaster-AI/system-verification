@@ -1,23 +1,21 @@
-
 package dao
 
 import (
-    "insuranceongolang/internal/model"
-    "insuranceongolang/internal/utils"
-    "fmt"
-    "strings"
-    "github.com/google/uuid"
+	"fmt"
+	"github.com/google/uuid"
+	"insuranceongolang/internal/model"
+	"insuranceongolang/internal/utils"
+	"strings"
 )
 
-
 func init() {
-	fmt.Println( strings.ToTitle( "Initializing AdjusterDAO..." ) )
+	fmt.Println(strings.ToTitle("Initializing AdjusterDAO..."))
 }
 
-//----------------------------------------------------------------------------
+// ----------------------------------------------------------------------------
 // CreateAdjuster - creates a new db entry
-//----------------------------------------------------------------------------
-func CreateAdjuster(obj model.Adjuster)(utils.RequestResult){
+// ----------------------------------------------------------------------------
+func CreateAdjuster(obj model.Adjuster) utils.RequestResult {
 	//----------------------------------------------------------------------------
 	// variable initialization
 	//----------------------------------------------------------------------------
@@ -30,26 +28,25 @@ func CreateAdjuster(obj model.Adjuster)(utils.RequestResult){
 	result := utils.GetDB().Create(&obj).Error
 
 	if result == nil {
-	    createMsg = fmt.Sprintf( "Created a Adjuster with ID=%v", obj.ID )
-	    success = true
+		createMsg = fmt.Sprintf("Created a Adjuster with ID=%v", obj.ID)
+		success = true
 	} else {
-		createMsg = fmt.Sprintf( "Failed trying to create a Adjuster. Result: %s", result )
+		createMsg = fmt.Sprintf("Failed trying to create a Adjuster. Result: %s", result)
 		success = false
 	}
 
-    return utils.RequestResult{
-        Success:    success,
-        Msg:        createMsg,
-        Call:       "CreateAdjuster",
-        Data:       obj,
-    }
+	return utils.RequestResult{
+		Success: success,
+		Msg:     createMsg,
+		Call:    "CreateAdjuster",
+		Data:    obj,
+	}
 }
 
-
-//----------------------------------------------------------------------------
+// ----------------------------------------------------------------------------
 // GetAdjuster - returns the matching the provided identifier
-//----------------------------------------------------------------------------
-func GetAdjuster(id uuid.UUID)(utils.RequestResult){
+// ----------------------------------------------------------------------------
+func GetAdjuster(id uuid.UUID) utils.RequestResult {
 	//----------------------------------------------------------------------------
 	// variable initialization
 	//----------------------------------------------------------------------------
@@ -67,26 +64,26 @@ func GetAdjuster(id uuid.UUID)(utils.RequestResult){
 	result := utils.GetDB().First(&obj, id).Error // find first using identifier
 
 	if result == nil {
-	    getMsg = fmt.Sprintf( "Retrieved a Adjuster using ID=%v", id )
-	    success = true
+		getMsg = fmt.Sprintf("Retrieved a Adjuster using ID=%v", id)
+		success = true
 	} else {
-		getMsg = fmt.Sprintf( "Failed trying to retrieve a Adjuster using ID=%v", id )
+		getMsg = fmt.Sprintf("Failed trying to retrieve a Adjuster using ID=%v", id)
 		success = false
 	}
 
-    return utils.RequestResult{
-        Success:    success,
-        Msg:        getMsg,
-        Call:       "GetAdjuster",
-        Data:       obj,
-    }
+	return utils.RequestResult{
+		Success: success,
+		Msg:     getMsg,
+		Call:    "GetAdjuster",
+		Data:    obj,
+	}
 
 }
 
-//----------------------------------------------------------------------------
+// ----------------------------------------------------------------------------
 // GetAllAdjuster - returns all
-//----------------------------------------------------------------------------
-func GetAllAdjuster()(requestResult utils.RequestResult){
+// ----------------------------------------------------------------------------
+func GetAllAdjuster() (requestResult utils.RequestResult) {
 	//----------------------------------------------------------------------------
 	// variable initialization
 	//----------------------------------------------------------------------------
@@ -100,26 +97,26 @@ func GetAllAdjuster()(requestResult utils.RequestResult){
 	result := utils.GetDB().Find(&objs).Error // find all
 
 	if result == nil {
-	    getAllMsg = "Retrieved all Adjuster"
-	    success = true
+		getAllMsg = "Retrieved all Adjuster"
+		success = true
 	} else {
-		getAllMsg = fmt.Sprintf( "Failed trying to retrieve all Adjuster. Result: %s", result )
+		getAllMsg = fmt.Sprintf("Failed trying to retrieve all Adjuster. Result: %s", result)
 		success = false
 	}
 
-    return utils.RequestResult{
-        Success:    success,
-        Msg:        getAllMsg,
-        Call:       "GetAllAdjuster",
-        Data:       objs,
-    }
+	return utils.RequestResult{
+		Success: success,
+		Msg:     getAllMsg,
+		Call:    "GetAllAdjuster",
+		Data:    objs,
+	}
 
 }
 
-//----------------------------------------------------------------------------
+// ----------------------------------------------------------------------------
 // UpdateAdjuster - updates matching the provided identifier
-//----------------------------------------------------------------------------
-func UpdateAdjuster(obj model.Adjuster)(requestResult utils.RequestResult){
+// ----------------------------------------------------------------------------
+func UpdateAdjuster(obj model.Adjuster) (requestResult utils.RequestResult) {
 	//----------------------------------------------------------------------------
 	// variable initialization
 	//----------------------------------------------------------------------------
@@ -132,26 +129,26 @@ func UpdateAdjuster(obj model.Adjuster)(requestResult utils.RequestResult){
 	result := utils.GetDB().Save(&obj).Error
 
 	if result == nil {
-	    updateMsg = fmt.Sprintf( "Updated a Adjuster using ID=%v", obj.ID )
-	    success = true
+		updateMsg = fmt.Sprintf("Updated a Adjuster using ID=%v", obj.ID)
+		success = true
 	} else {
-		updateMsg = fmt.Sprintf( "Failed trying to update a Adjuster using ID=%v", obj.ID )
+		updateMsg = fmt.Sprintf("Failed trying to update a Adjuster using ID=%v", obj.ID)
 		success = false
 	}
 
 	return utils.RequestResult{
-        Success:    success,
-        Msg:        updateMsg,
-        Call:       "UpdateAdjuster",
-        Data:       obj,
-    }
+		Success: success,
+		Msg:     updateMsg,
+		Call:    "UpdateAdjuster",
+		Data:    obj,
+	}
 
 }
 
-//----------------------------------------------------------------------------
+// ----------------------------------------------------------------------------
 // DeleteAdjuster - deletes matching the provided identifier
-//----------------------------------------------------------------------------
-func DeleteAdjuster(id uuid.UUID)(requestResult utils.RequestResult){
+// ----------------------------------------------------------------------------
+func DeleteAdjuster(id uuid.UUID) (requestResult utils.RequestResult) {
 	//----------------------------------------------------------------------------
 	// variable initialization
 	//----------------------------------------------------------------------------
@@ -168,7 +165,7 @@ func DeleteAdjuster(id uuid.UUID)(requestResult utils.RequestResult){
 		// Need to cast the interface to a model.Adjuster so the ORM can figure
 		// out which table to deal with
 		//----------------------------------------------------------------------------
-		obj,_ := requestResult.Data.(model.Adjuster)
+		obj, _ := requestResult.Data.(model.Adjuster)
 
 		//----------------------------------------------------------------------------
 		// Make call to the ORM to delete
@@ -176,31 +173,29 @@ func DeleteAdjuster(id uuid.UUID)(requestResult utils.RequestResult){
 		result := utils.GetDB().Delete(&obj).Error // pass pointer of data to Delete
 
 		if result == nil {
-		    deleteMsg = fmt.Sprintf( "Deleted a Adjuster using ID=%v", id )
-		    success = true
+			deleteMsg = fmt.Sprintf("Deleted a Adjuster using ID=%v", id)
+			success = true
 		} else {
-			deleteMsg = fmt.Sprintf( "Failed trying to delete a Adjuster using ID=%v", id )
+			deleteMsg = fmt.Sprintf("Failed trying to delete a Adjuster using ID=%v", id)
 			success = false
 		}
 
-        requestResult = utils.RequestResult{
-            Success:    success,
-            Msg:        deleteMsg,
-            Call:       "DeleteAdjuster",
-            Data:       requestResult.Data,
-        }
+		requestResult = utils.RequestResult{
+			Success: success,
+			Msg:     deleteMsg,
+			Call:    "DeleteAdjuster",
+			Data:    requestResult.Data,
+		}
 
 	}
 
 	return requestResult
 }
 
-
-
-//----------------------------------------------------------------------------
+// ----------------------------------------------------------------------------
 // adds one or more claimsIds as a Claims to a Adjuster
-//----------------------------------------------------------------------------
-func AddClaimsToAdjuster ( adjusterId uuid.UUID, claimsIds []uuid.UUID )(utils.RequestResult) {
+// ----------------------------------------------------------------------------
+func AddClaimsToAdjuster(adjusterId uuid.UUID, claimsIds []uuid.UUID) utils.RequestResult {
 
 	//----------------------------------------------------------------------------
 	// Obtain the Adjuster with the matching identifier
@@ -212,9 +207,9 @@ func AddClaimsToAdjuster ( adjusterId uuid.UUID, claimsIds []uuid.UUID )(utils.R
 		// Need to cast the interface to a model.Adjuster so the ORM can figure
 		// out which table to deal with
 		//----------------------------------------------------------------------------
-		parentObj,_ := parentRequestResult.Data. (model.Adjuster)
+		parentObj, _ := parentRequestResult.Data.(model.Adjuster)
 
-		for _, claimsId:= range claimsIds {
+		for _, claimsId := range claimsIds {
 			//----------------------------------------------------------------------------
 			// Pass the reference to the ORM to get
 			//----------------------------------------------------------------------------
@@ -224,29 +219,29 @@ func AddClaimsToAdjuster ( adjusterId uuid.UUID, claimsIds []uuid.UUID )(utils.R
 			// Retrieve the 1st occurrence from the ORM of a Claim
 			// with a matching claimsId
 			//----------------------------------------------------------------------------
-			childRequestResult := utils.GetDB().First(&childObj , claimsId).Error // find first using identifier
+			childRequestResult := utils.GetDB().First(&childObj, claimsId).Error // find first using identifier
 
 			if childRequestResult == nil {
 				//----------------------------------------------------------------------------
 				// append to the Claims using the gorm mechanism
 				//----------------------------------------------------------------------------
-                if err := utils.GetDB().Model(&parentObj).Association("Claims").Append(&childObj); err != nil {
-                    return utils.RequestResult {
-                        Success: false,
-                        Msg:     err.Error(),
-                        Call:    "addClaimsToAdjuster",
-                        Data:    nil,
-                    }
-                }
+				if err := utils.GetDB().Model(&parentObj).Association("Claims").Append(&childObj); err != nil {
+					return utils.RequestResult{
+						Success: false,
+						Msg:     err.Error(),
+						Call:    "addClaimsToAdjuster",
+						Data:    nil,
+					}
+				}
 			} else {
-				msg := fmt.Sprintf( "Failed trying to read %s using ID=%v", "Claims", claimsId )
+				msg := fmt.Sprintf("Failed trying to read %s using ID=%v", "Claims", claimsId)
 
-                return utils.RequestResult{
-                    Success:    false,
-                    Msg:        msg,
-                    Call:       "addClaimsToAdjuster",
-                    Data:       childObj,
-                }
+				return utils.RequestResult{
+					Success: false,
+					Msg:     msg,
+					Call:    "addClaimsToAdjuster",
+					Data:    childObj,
+				}
 			}
 		}
 
@@ -260,10 +255,10 @@ func AddClaimsToAdjuster ( adjusterId uuid.UUID, claimsIds []uuid.UUID )(utils.R
 	}
 }
 
-//----------------------------------------------------------------------------
+// ----------------------------------------------------------------------------
 // removes one or more claimsIds as a Claims from a Adjuster
-//----------------------------------------------------------------------------
-func RemoveClaimsFromAdjuster( adjusterId uuid.UUID, claimsIds []uuid.UUID )(utils.RequestResult) {
+// ----------------------------------------------------------------------------
+func RemoveClaimsFromAdjuster(adjusterId uuid.UUID, claimsIds []uuid.UUID) utils.RequestResult {
 	//----------------------------------------------------------------------------
 	// Obtain the Adjuster with the matching identifier
 	//----------------------------------------------------------------------------
@@ -274,9 +269,9 @@ func RemoveClaimsFromAdjuster( adjusterId uuid.UUID, claimsIds []uuid.UUID )(uti
 		// Need to cast the interface to a model.Adjuster so the ORM can figure
 		// out which table to deal with
 		//----------------------------------------------------------------------------
-		parentObj,_ := parentRequestResult.Data. (model.Adjuster)
+		parentObj, _ := parentRequestResult.Data.(model.Adjuster)
 
-		for _, claimsId:= range claimsIds {
+		for _, claimsId := range claimsIds {
 			//----------------------------------------------------------------------------
 			// Pass the reference to the ORM to get
 			//----------------------------------------------------------------------------
@@ -286,29 +281,29 @@ func RemoveClaimsFromAdjuster( adjusterId uuid.UUID, claimsIds []uuid.UUID )(uti
 			// Retrieve the 1st occurrence from the ORM of a Claim
 			// with a matching claimsId
 			//----------------------------------------------------------------------------
-			childRequestResult := utils.GetDB().First(&childObj , claimsId).Error // find first using identifier
+			childRequestResult := utils.GetDB().First(&childObj, claimsId).Error // find first using identifier
 
 			if childRequestResult == nil {
 				//----------------------------------------------------------------------------
 				// remove ClaimObj from the Claims array, but wont delete it from db
 				//----------------------------------------------------------------------------
 				if err := utils.GetDB().Model(&parentObj).Association("Claims").Delete(&childObj); err != nil {
-                    return utils.RequestResult {
-                        Success: false,
-                        Msg:     err.Error(),
-                        Call:    "removeClaimsFromAdjuster",
-                        Data:    nil,
-                    }
-                }
+					return utils.RequestResult{
+						Success: false,
+						Msg:     err.Error(),
+						Call:    "removeClaimsFromAdjuster",
+						Data:    nil,
+					}
+				}
 			} else {
-				msg := fmt.Sprintf( "Failed trying to read %s using ID=%v", "Claims", claimsId )
+				msg := fmt.Sprintf("Failed trying to read %s using ID=%v", "Claims", claimsId)
 
-                return utils.RequestResult{
-                    Success:    false,
-                    Msg:        msg,
-                    Call:       "removeClaimsFromAdjuster",
-                    Data:       childObj,
-                }
+				return utils.RequestResult{
+					Success: false,
+					Msg:     msg,
+					Call:    "removeClaimsFromAdjuster",
+					Data:    childObj,
+				}
 			}
 		}
 
@@ -322,10 +317,10 @@ func RemoveClaimsFromAdjuster( adjusterId uuid.UUID, claimsIds []uuid.UUID )(uti
 	}
 }
 
-//----------------------------------------------------------------------------
+// ----------------------------------------------------------------------------
 // adds one or more serviceProvidersIds as a ServiceProviders to a Adjuster
-//----------------------------------------------------------------------------
-func AddServiceProvidersToAdjuster ( adjusterId uuid.UUID, serviceProvidersIds []uuid.UUID )(utils.RequestResult) {
+// ----------------------------------------------------------------------------
+func AddServiceProvidersToAdjuster(adjusterId uuid.UUID, serviceProvidersIds []uuid.UUID) utils.RequestResult {
 
 	//----------------------------------------------------------------------------
 	// Obtain the Adjuster with the matching identifier
@@ -337,9 +332,9 @@ func AddServiceProvidersToAdjuster ( adjusterId uuid.UUID, serviceProvidersIds [
 		// Need to cast the interface to a model.Adjuster so the ORM can figure
 		// out which table to deal with
 		//----------------------------------------------------------------------------
-		parentObj,_ := parentRequestResult.Data. (model.Adjuster)
+		parentObj, _ := parentRequestResult.Data.(model.Adjuster)
 
-		for _, serviceProvidersId:= range serviceProvidersIds {
+		for _, serviceProvidersId := range serviceProvidersIds {
 			//----------------------------------------------------------------------------
 			// Pass the reference to the ORM to get
 			//----------------------------------------------------------------------------
@@ -349,29 +344,29 @@ func AddServiceProvidersToAdjuster ( adjusterId uuid.UUID, serviceProvidersIds [
 			// Retrieve the 1st occurrence from the ORM of a ServiceProvisioner
 			// with a matching serviceProvidersId
 			//----------------------------------------------------------------------------
-			childRequestResult := utils.GetDB().First(&childObj , serviceProvidersId).Error // find first using identifier
+			childRequestResult := utils.GetDB().First(&childObj, serviceProvidersId).Error // find first using identifier
 
 			if childRequestResult == nil {
 				//----------------------------------------------------------------------------
 				// append to the ServiceProviders using the gorm mechanism
 				//----------------------------------------------------------------------------
-                if err := utils.GetDB().Model(&parentObj).Association("ServiceProviders").Append(&childObj); err != nil {
-                    return utils.RequestResult {
-                        Success: false,
-                        Msg:     err.Error(),
-                        Call:    "addServiceProvidersToAdjuster",
-                        Data:    nil,
-                    }
-                }
+				if err := utils.GetDB().Model(&parentObj).Association("ServiceProviders").Append(&childObj); err != nil {
+					return utils.RequestResult{
+						Success: false,
+						Msg:     err.Error(),
+						Call:    "addServiceProvidersToAdjuster",
+						Data:    nil,
+					}
+				}
 			} else {
-				msg := fmt.Sprintf( "Failed trying to read %s using ID=%v", "ServiceProviders", serviceProvidersId )
+				msg := fmt.Sprintf("Failed trying to read %s using ID=%v", "ServiceProviders", serviceProvidersId)
 
-                return utils.RequestResult{
-                    Success:    false,
-                    Msg:        msg,
-                    Call:       "addServiceProvidersToAdjuster",
-                    Data:       childObj,
-                }
+				return utils.RequestResult{
+					Success: false,
+					Msg:     msg,
+					Call:    "addServiceProvidersToAdjuster",
+					Data:    childObj,
+				}
 			}
 		}
 
@@ -385,10 +380,10 @@ func AddServiceProvidersToAdjuster ( adjusterId uuid.UUID, serviceProvidersIds [
 	}
 }
 
-//----------------------------------------------------------------------------
+// ----------------------------------------------------------------------------
 // removes one or more serviceProvidersIds as a ServiceProviders from a Adjuster
-//----------------------------------------------------------------------------
-func RemoveServiceProvidersFromAdjuster( adjusterId uuid.UUID, serviceProvidersIds []uuid.UUID )(utils.RequestResult) {
+// ----------------------------------------------------------------------------
+func RemoveServiceProvidersFromAdjuster(adjusterId uuid.UUID, serviceProvidersIds []uuid.UUID) utils.RequestResult {
 	//----------------------------------------------------------------------------
 	// Obtain the Adjuster with the matching identifier
 	//----------------------------------------------------------------------------
@@ -399,9 +394,9 @@ func RemoveServiceProvidersFromAdjuster( adjusterId uuid.UUID, serviceProvidersI
 		// Need to cast the interface to a model.Adjuster so the ORM can figure
 		// out which table to deal with
 		//----------------------------------------------------------------------------
-		parentObj,_ := parentRequestResult.Data. (model.Adjuster)
+		parentObj, _ := parentRequestResult.Data.(model.Adjuster)
 
-		for _, serviceProvidersId:= range serviceProvidersIds {
+		for _, serviceProvidersId := range serviceProvidersIds {
 			//----------------------------------------------------------------------------
 			// Pass the reference to the ORM to get
 			//----------------------------------------------------------------------------
@@ -411,29 +406,29 @@ func RemoveServiceProvidersFromAdjuster( adjusterId uuid.UUID, serviceProvidersI
 			// Retrieve the 1st occurrence from the ORM of a ServiceProvisioner
 			// with a matching serviceProvidersId
 			//----------------------------------------------------------------------------
-			childRequestResult := utils.GetDB().First(&childObj , serviceProvidersId).Error // find first using identifier
+			childRequestResult := utils.GetDB().First(&childObj, serviceProvidersId).Error // find first using identifier
 
 			if childRequestResult == nil {
 				//----------------------------------------------------------------------------
 				// remove ServiceProvisionerObj from the ServiceProviders array, but wont delete it from db
 				//----------------------------------------------------------------------------
 				if err := utils.GetDB().Model(&parentObj).Association("ServiceProviders").Delete(&childObj); err != nil {
-                    return utils.RequestResult {
-                        Success: false,
-                        Msg:     err.Error(),
-                        Call:    "removeServiceProvidersFromAdjuster",
-                        Data:    nil,
-                    }
-                }
+					return utils.RequestResult{
+						Success: false,
+						Msg:     err.Error(),
+						Call:    "removeServiceProvidersFromAdjuster",
+						Data:    nil,
+					}
+				}
 			} else {
-				msg := fmt.Sprintf( "Failed trying to read %s using ID=%v", "ServiceProviders", serviceProvidersId )
+				msg := fmt.Sprintf("Failed trying to read %s using ID=%v", "ServiceProviders", serviceProvidersId)
 
-                return utils.RequestResult{
-                    Success:    false,
-                    Msg:        msg,
-                    Call:       "removeServiceProvidersFromAdjuster",
-                    Data:       childObj,
-                }
+				return utils.RequestResult{
+					Success: false,
+					Msg:     msg,
+					Call:    "removeServiceProvidersFromAdjuster",
+					Data:    childObj,
+				}
 			}
 		}
 
@@ -446,4 +441,3 @@ func RemoveServiceProvidersFromAdjuster( adjusterId uuid.UUID, serviceProvidersI
 		return parentRequestResult
 	}
 }
-

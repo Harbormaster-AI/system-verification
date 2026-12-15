@@ -1,23 +1,21 @@
-
 package dao
 
 import (
-    "insuranceongolang/internal/model"
-    "insuranceongolang/internal/utils"
-    "fmt"
-    "strings"
-    "github.com/google/uuid"
+	"fmt"
+	"github.com/google/uuid"
+	"insuranceongolang/internal/model"
+	"insuranceongolang/internal/utils"
+	"strings"
 )
 
-
 func init() {
-	fmt.Println( strings.ToTitle( "Initializing DistributorDAO..." ) )
+	fmt.Println(strings.ToTitle("Initializing DistributorDAO..."))
 }
 
-//----------------------------------------------------------------------------
+// ----------------------------------------------------------------------------
 // CreateDistributor - creates a new db entry
-//----------------------------------------------------------------------------
-func CreateDistributor(obj model.Distributor)(utils.RequestResult){
+// ----------------------------------------------------------------------------
+func CreateDistributor(obj model.Distributor) utils.RequestResult {
 	//----------------------------------------------------------------------------
 	// variable initialization
 	//----------------------------------------------------------------------------
@@ -30,26 +28,25 @@ func CreateDistributor(obj model.Distributor)(utils.RequestResult){
 	result := utils.GetDB().Create(&obj).Error
 
 	if result == nil {
-	    createMsg = fmt.Sprintf( "Created a Distributor with ID=%v", obj.ID )
-	    success = true
+		createMsg = fmt.Sprintf("Created a Distributor with ID=%v", obj.ID)
+		success = true
 	} else {
-		createMsg = fmt.Sprintf( "Failed trying to create a Distributor. Result: %s", result )
+		createMsg = fmt.Sprintf("Failed trying to create a Distributor. Result: %s", result)
 		success = false
 	}
 
-    return utils.RequestResult{
-        Success:    success,
-        Msg:        createMsg,
-        Call:       "CreateDistributor",
-        Data:       obj,
-    }
+	return utils.RequestResult{
+		Success: success,
+		Msg:     createMsg,
+		Call:    "CreateDistributor",
+		Data:    obj,
+	}
 }
 
-
-//----------------------------------------------------------------------------
+// ----------------------------------------------------------------------------
 // GetDistributor - returns the matching the provided identifier
-//----------------------------------------------------------------------------
-func GetDistributor(id uuid.UUID)(utils.RequestResult){
+// ----------------------------------------------------------------------------
+func GetDistributor(id uuid.UUID) utils.RequestResult {
 	//----------------------------------------------------------------------------
 	// variable initialization
 	//----------------------------------------------------------------------------
@@ -67,26 +64,26 @@ func GetDistributor(id uuid.UUID)(utils.RequestResult){
 	result := utils.GetDB().First(&obj, id).Error // find first using identifier
 
 	if result == nil {
-	    getMsg = fmt.Sprintf( "Retrieved a Distributor using ID=%v", id )
-	    success = true
+		getMsg = fmt.Sprintf("Retrieved a Distributor using ID=%v", id)
+		success = true
 	} else {
-		getMsg = fmt.Sprintf( "Failed trying to retrieve a Distributor using ID=%v", id )
+		getMsg = fmt.Sprintf("Failed trying to retrieve a Distributor using ID=%v", id)
 		success = false
 	}
 
-    return utils.RequestResult{
-        Success:    success,
-        Msg:        getMsg,
-        Call:       "GetDistributor",
-        Data:       obj,
-    }
+	return utils.RequestResult{
+		Success: success,
+		Msg:     getMsg,
+		Call:    "GetDistributor",
+		Data:    obj,
+	}
 
 }
 
-//----------------------------------------------------------------------------
+// ----------------------------------------------------------------------------
 // GetAllDistributor - returns all
-//----------------------------------------------------------------------------
-func GetAllDistributor()(requestResult utils.RequestResult){
+// ----------------------------------------------------------------------------
+func GetAllDistributor() (requestResult utils.RequestResult) {
 	//----------------------------------------------------------------------------
 	// variable initialization
 	//----------------------------------------------------------------------------
@@ -100,26 +97,26 @@ func GetAllDistributor()(requestResult utils.RequestResult){
 	result := utils.GetDB().Find(&objs).Error // find all
 
 	if result == nil {
-	    getAllMsg = "Retrieved all Distributor"
-	    success = true
+		getAllMsg = "Retrieved all Distributor"
+		success = true
 	} else {
-		getAllMsg = fmt.Sprintf( "Failed trying to retrieve all Distributor. Result: %s", result )
+		getAllMsg = fmt.Sprintf("Failed trying to retrieve all Distributor. Result: %s", result)
 		success = false
 	}
 
-    return utils.RequestResult{
-        Success:    success,
-        Msg:        getAllMsg,
-        Call:       "GetAllDistributor",
-        Data:       objs,
-    }
+	return utils.RequestResult{
+		Success: success,
+		Msg:     getAllMsg,
+		Call:    "GetAllDistributor",
+		Data:    objs,
+	}
 
 }
 
-//----------------------------------------------------------------------------
+// ----------------------------------------------------------------------------
 // UpdateDistributor - updates matching the provided identifier
-//----------------------------------------------------------------------------
-func UpdateDistributor(obj model.Distributor)(requestResult utils.RequestResult){
+// ----------------------------------------------------------------------------
+func UpdateDistributor(obj model.Distributor) (requestResult utils.RequestResult) {
 	//----------------------------------------------------------------------------
 	// variable initialization
 	//----------------------------------------------------------------------------
@@ -132,26 +129,26 @@ func UpdateDistributor(obj model.Distributor)(requestResult utils.RequestResult)
 	result := utils.GetDB().Save(&obj).Error
 
 	if result == nil {
-	    updateMsg = fmt.Sprintf( "Updated a Distributor using ID=%v", obj.ID )
-	    success = true
+		updateMsg = fmt.Sprintf("Updated a Distributor using ID=%v", obj.ID)
+		success = true
 	} else {
-		updateMsg = fmt.Sprintf( "Failed trying to update a Distributor using ID=%v", obj.ID )
+		updateMsg = fmt.Sprintf("Failed trying to update a Distributor using ID=%v", obj.ID)
 		success = false
 	}
 
 	return utils.RequestResult{
-        Success:    success,
-        Msg:        updateMsg,
-        Call:       "UpdateDistributor",
-        Data:       obj,
-    }
+		Success: success,
+		Msg:     updateMsg,
+		Call:    "UpdateDistributor",
+		Data:    obj,
+	}
 
 }
 
-//----------------------------------------------------------------------------
+// ----------------------------------------------------------------------------
 // DeleteDistributor - deletes matching the provided identifier
-//----------------------------------------------------------------------------
-func DeleteDistributor(id uuid.UUID)(requestResult utils.RequestResult){
+// ----------------------------------------------------------------------------
+func DeleteDistributor(id uuid.UUID) (requestResult utils.RequestResult) {
 	//----------------------------------------------------------------------------
 	// variable initialization
 	//----------------------------------------------------------------------------
@@ -168,7 +165,7 @@ func DeleteDistributor(id uuid.UUID)(requestResult utils.RequestResult){
 		// Need to cast the interface to a model.Distributor so the ORM can figure
 		// out which table to deal with
 		//----------------------------------------------------------------------------
-		obj,_ := requestResult.Data.(model.Distributor)
+		obj, _ := requestResult.Data.(model.Distributor)
 
 		//----------------------------------------------------------------------------
 		// Make call to the ORM to delete
@@ -176,31 +173,29 @@ func DeleteDistributor(id uuid.UUID)(requestResult utils.RequestResult){
 		result := utils.GetDB().Delete(&obj).Error // pass pointer of data to Delete
 
 		if result == nil {
-		    deleteMsg = fmt.Sprintf( "Deleted a Distributor using ID=%v", id )
-		    success = true
+			deleteMsg = fmt.Sprintf("Deleted a Distributor using ID=%v", id)
+			success = true
 		} else {
-			deleteMsg = fmt.Sprintf( "Failed trying to delete a Distributor using ID=%v", id )
+			deleteMsg = fmt.Sprintf("Failed trying to delete a Distributor using ID=%v", id)
 			success = false
 		}
 
-        requestResult = utils.RequestResult{
-            Success:    success,
-            Msg:        deleteMsg,
-            Call:       "DeleteDistributor",
-            Data:       requestResult.Data,
-        }
+		requestResult = utils.RequestResult{
+			Success: success,
+			Msg:     deleteMsg,
+			Call:    "DeleteDistributor",
+			Data:    requestResult.Data,
+		}
 
 	}
 
 	return requestResult
 }
 
-
-
-//----------------------------------------------------------------------------
+// ----------------------------------------------------------------------------
 // adds one or more insurersIds as a Insurers to a Distributor
-//----------------------------------------------------------------------------
-func AddInsurersToDistributor ( distributorId uuid.UUID, insurersIds []uuid.UUID )(utils.RequestResult) {
+// ----------------------------------------------------------------------------
+func AddInsurersToDistributor(distributorId uuid.UUID, insurersIds []uuid.UUID) utils.RequestResult {
 
 	//----------------------------------------------------------------------------
 	// Obtain the Distributor with the matching identifier
@@ -212,9 +207,9 @@ func AddInsurersToDistributor ( distributorId uuid.UUID, insurersIds []uuid.UUID
 		// Need to cast the interface to a model.Distributor so the ORM can figure
 		// out which table to deal with
 		//----------------------------------------------------------------------------
-		parentObj,_ := parentRequestResult.Data. (model.Distributor)
+		parentObj, _ := parentRequestResult.Data.(model.Distributor)
 
-		for _, insurersId:= range insurersIds {
+		for _, insurersId := range insurersIds {
 			//----------------------------------------------------------------------------
 			// Pass the reference to the ORM to get
 			//----------------------------------------------------------------------------
@@ -224,29 +219,29 @@ func AddInsurersToDistributor ( distributorId uuid.UUID, insurersIds []uuid.UUID
 			// Retrieve the 1st occurrence from the ORM of a Insurer
 			// with a matching insurersId
 			//----------------------------------------------------------------------------
-			childRequestResult := utils.GetDB().First(&childObj , insurersId).Error // find first using identifier
+			childRequestResult := utils.GetDB().First(&childObj, insurersId).Error // find first using identifier
 
 			if childRequestResult == nil {
 				//----------------------------------------------------------------------------
 				// append to the Insurers using the gorm mechanism
 				//----------------------------------------------------------------------------
-                if err := utils.GetDB().Model(&parentObj).Association("Insurers").Append(&childObj); err != nil {
-                    return utils.RequestResult {
-                        Success: false,
-                        Msg:     err.Error(),
-                        Call:    "addInsurersToDistributor",
-                        Data:    nil,
-                    }
-                }
+				if err := utils.GetDB().Model(&parentObj).Association("Insurers").Append(&childObj); err != nil {
+					return utils.RequestResult{
+						Success: false,
+						Msg:     err.Error(),
+						Call:    "addInsurersToDistributor",
+						Data:    nil,
+					}
+				}
 			} else {
-				msg := fmt.Sprintf( "Failed trying to read %s using ID=%v", "Insurers", insurersId )
+				msg := fmt.Sprintf("Failed trying to read %s using ID=%v", "Insurers", insurersId)
 
-                return utils.RequestResult{
-                    Success:    false,
-                    Msg:        msg,
-                    Call:       "addInsurersToDistributor",
-                    Data:       childObj,
-                }
+				return utils.RequestResult{
+					Success: false,
+					Msg:     msg,
+					Call:    "addInsurersToDistributor",
+					Data:    childObj,
+				}
 			}
 		}
 
@@ -260,10 +255,10 @@ func AddInsurersToDistributor ( distributorId uuid.UUID, insurersIds []uuid.UUID
 	}
 }
 
-//----------------------------------------------------------------------------
+// ----------------------------------------------------------------------------
 // removes one or more insurersIds as a Insurers from a Distributor
-//----------------------------------------------------------------------------
-func RemoveInsurersFromDistributor( distributorId uuid.UUID, insurersIds []uuid.UUID )(utils.RequestResult) {
+// ----------------------------------------------------------------------------
+func RemoveInsurersFromDistributor(distributorId uuid.UUID, insurersIds []uuid.UUID) utils.RequestResult {
 	//----------------------------------------------------------------------------
 	// Obtain the Distributor with the matching identifier
 	//----------------------------------------------------------------------------
@@ -274,9 +269,9 @@ func RemoveInsurersFromDistributor( distributorId uuid.UUID, insurersIds []uuid.
 		// Need to cast the interface to a model.Distributor so the ORM can figure
 		// out which table to deal with
 		//----------------------------------------------------------------------------
-		parentObj,_ := parentRequestResult.Data. (model.Distributor)
+		parentObj, _ := parentRequestResult.Data.(model.Distributor)
 
-		for _, insurersId:= range insurersIds {
+		for _, insurersId := range insurersIds {
 			//----------------------------------------------------------------------------
 			// Pass the reference to the ORM to get
 			//----------------------------------------------------------------------------
@@ -286,29 +281,29 @@ func RemoveInsurersFromDistributor( distributorId uuid.UUID, insurersIds []uuid.
 			// Retrieve the 1st occurrence from the ORM of a Insurer
 			// with a matching insurersId
 			//----------------------------------------------------------------------------
-			childRequestResult := utils.GetDB().First(&childObj , insurersId).Error // find first using identifier
+			childRequestResult := utils.GetDB().First(&childObj, insurersId).Error // find first using identifier
 
 			if childRequestResult == nil {
 				//----------------------------------------------------------------------------
 				// remove InsurerObj from the Insurers array, but wont delete it from db
 				//----------------------------------------------------------------------------
 				if err := utils.GetDB().Model(&parentObj).Association("Insurers").Delete(&childObj); err != nil {
-                    return utils.RequestResult {
-                        Success: false,
-                        Msg:     err.Error(),
-                        Call:    "removeInsurersFromDistributor",
-                        Data:    nil,
-                    }
-                }
+					return utils.RequestResult{
+						Success: false,
+						Msg:     err.Error(),
+						Call:    "removeInsurersFromDistributor",
+						Data:    nil,
+					}
+				}
 			} else {
-				msg := fmt.Sprintf( "Failed trying to read %s using ID=%v", "Insurers", insurersId )
+				msg := fmt.Sprintf("Failed trying to read %s using ID=%v", "Insurers", insurersId)
 
-                return utils.RequestResult{
-                    Success:    false,
-                    Msg:        msg,
-                    Call:       "removeInsurersFromDistributor",
-                    Data:       childObj,
-                }
+				return utils.RequestResult{
+					Success: false,
+					Msg:     msg,
+					Call:    "removeInsurersFromDistributor",
+					Data:    childObj,
+				}
 			}
 		}
 
@@ -322,10 +317,10 @@ func RemoveInsurersFromDistributor( distributorId uuid.UUID, insurersIds []uuid.
 	}
 }
 
-//----------------------------------------------------------------------------
+// ----------------------------------------------------------------------------
 // adds one or more agentsIds as a Agents to a Distributor
-//----------------------------------------------------------------------------
-func AddAgentsToDistributor ( distributorId uuid.UUID, agentsIds []uuid.UUID )(utils.RequestResult) {
+// ----------------------------------------------------------------------------
+func AddAgentsToDistributor(distributorId uuid.UUID, agentsIds []uuid.UUID) utils.RequestResult {
 
 	//----------------------------------------------------------------------------
 	// Obtain the Distributor with the matching identifier
@@ -337,9 +332,9 @@ func AddAgentsToDistributor ( distributorId uuid.UUID, agentsIds []uuid.UUID )(u
 		// Need to cast the interface to a model.Distributor so the ORM can figure
 		// out which table to deal with
 		//----------------------------------------------------------------------------
-		parentObj,_ := parentRequestResult.Data. (model.Distributor)
+		parentObj, _ := parentRequestResult.Data.(model.Distributor)
 
-		for _, agentsId:= range agentsIds {
+		for _, agentsId := range agentsIds {
 			//----------------------------------------------------------------------------
 			// Pass the reference to the ORM to get
 			//----------------------------------------------------------------------------
@@ -349,29 +344,29 @@ func AddAgentsToDistributor ( distributorId uuid.UUID, agentsIds []uuid.UUID )(u
 			// Retrieve the 1st occurrence from the ORM of a Agent
 			// with a matching agentsId
 			//----------------------------------------------------------------------------
-			childRequestResult := utils.GetDB().First(&childObj , agentsId).Error // find first using identifier
+			childRequestResult := utils.GetDB().First(&childObj, agentsId).Error // find first using identifier
 
 			if childRequestResult == nil {
 				//----------------------------------------------------------------------------
 				// append to the Agents using the gorm mechanism
 				//----------------------------------------------------------------------------
-                if err := utils.GetDB().Model(&parentObj).Association("Agents").Append(&childObj); err != nil {
-                    return utils.RequestResult {
-                        Success: false,
-                        Msg:     err.Error(),
-                        Call:    "addAgentsToDistributor",
-                        Data:    nil,
-                    }
-                }
+				if err := utils.GetDB().Model(&parentObj).Association("Agents").Append(&childObj); err != nil {
+					return utils.RequestResult{
+						Success: false,
+						Msg:     err.Error(),
+						Call:    "addAgentsToDistributor",
+						Data:    nil,
+					}
+				}
 			} else {
-				msg := fmt.Sprintf( "Failed trying to read %s using ID=%v", "Agents", agentsId )
+				msg := fmt.Sprintf("Failed trying to read %s using ID=%v", "Agents", agentsId)
 
-                return utils.RequestResult{
-                    Success:    false,
-                    Msg:        msg,
-                    Call:       "addAgentsToDistributor",
-                    Data:       childObj,
-                }
+				return utils.RequestResult{
+					Success: false,
+					Msg:     msg,
+					Call:    "addAgentsToDistributor",
+					Data:    childObj,
+				}
 			}
 		}
 
@@ -385,10 +380,10 @@ func AddAgentsToDistributor ( distributorId uuid.UUID, agentsIds []uuid.UUID )(u
 	}
 }
 
-//----------------------------------------------------------------------------
+// ----------------------------------------------------------------------------
 // removes one or more agentsIds as a Agents from a Distributor
-//----------------------------------------------------------------------------
-func RemoveAgentsFromDistributor( distributorId uuid.UUID, agentsIds []uuid.UUID )(utils.RequestResult) {
+// ----------------------------------------------------------------------------
+func RemoveAgentsFromDistributor(distributorId uuid.UUID, agentsIds []uuid.UUID) utils.RequestResult {
 	//----------------------------------------------------------------------------
 	// Obtain the Distributor with the matching identifier
 	//----------------------------------------------------------------------------
@@ -399,9 +394,9 @@ func RemoveAgentsFromDistributor( distributorId uuid.UUID, agentsIds []uuid.UUID
 		// Need to cast the interface to a model.Distributor so the ORM can figure
 		// out which table to deal with
 		//----------------------------------------------------------------------------
-		parentObj,_ := parentRequestResult.Data. (model.Distributor)
+		parentObj, _ := parentRequestResult.Data.(model.Distributor)
 
-		for _, agentsId:= range agentsIds {
+		for _, agentsId := range agentsIds {
 			//----------------------------------------------------------------------------
 			// Pass the reference to the ORM to get
 			//----------------------------------------------------------------------------
@@ -411,29 +406,29 @@ func RemoveAgentsFromDistributor( distributorId uuid.UUID, agentsIds []uuid.UUID
 			// Retrieve the 1st occurrence from the ORM of a Agent
 			// with a matching agentsId
 			//----------------------------------------------------------------------------
-			childRequestResult := utils.GetDB().First(&childObj , agentsId).Error // find first using identifier
+			childRequestResult := utils.GetDB().First(&childObj, agentsId).Error // find first using identifier
 
 			if childRequestResult == nil {
 				//----------------------------------------------------------------------------
 				// remove AgentObj from the Agents array, but wont delete it from db
 				//----------------------------------------------------------------------------
 				if err := utils.GetDB().Model(&parentObj).Association("Agents").Delete(&childObj); err != nil {
-                    return utils.RequestResult {
-                        Success: false,
-                        Msg:     err.Error(),
-                        Call:    "removeAgentsFromDistributor",
-                        Data:    nil,
-                    }
-                }
+					return utils.RequestResult{
+						Success: false,
+						Msg:     err.Error(),
+						Call:    "removeAgentsFromDistributor",
+						Data:    nil,
+					}
+				}
 			} else {
-				msg := fmt.Sprintf( "Failed trying to read %s using ID=%v", "Agents", agentsId )
+				msg := fmt.Sprintf("Failed trying to read %s using ID=%v", "Agents", agentsId)
 
-                return utils.RequestResult{
-                    Success:    false,
-                    Msg:        msg,
-                    Call:       "removeAgentsFromDistributor",
-                    Data:       childObj,
-                }
+				return utils.RequestResult{
+					Success: false,
+					Msg:     msg,
+					Call:    "removeAgentsFromDistributor",
+					Data:    childObj,
+				}
 			}
 		}
 
@@ -447,10 +442,10 @@ func RemoveAgentsFromDistributor( distributorId uuid.UUID, agentsIds []uuid.UUID
 	}
 }
 
-//----------------------------------------------------------------------------
+// ----------------------------------------------------------------------------
 // adds one or more policiesIds as a Policies to a Distributor
-//----------------------------------------------------------------------------
-func AddPoliciesToDistributor ( distributorId uuid.UUID, policiesIds []uuid.UUID )(utils.RequestResult) {
+// ----------------------------------------------------------------------------
+func AddPoliciesToDistributor(distributorId uuid.UUID, policiesIds []uuid.UUID) utils.RequestResult {
 
 	//----------------------------------------------------------------------------
 	// Obtain the Distributor with the matching identifier
@@ -462,9 +457,9 @@ func AddPoliciesToDistributor ( distributorId uuid.UUID, policiesIds []uuid.UUID
 		// Need to cast the interface to a model.Distributor so the ORM can figure
 		// out which table to deal with
 		//----------------------------------------------------------------------------
-		parentObj,_ := parentRequestResult.Data. (model.Distributor)
+		parentObj, _ := parentRequestResult.Data.(model.Distributor)
 
-		for _, policiesId:= range policiesIds {
+		for _, policiesId := range policiesIds {
 			//----------------------------------------------------------------------------
 			// Pass the reference to the ORM to get
 			//----------------------------------------------------------------------------
@@ -474,29 +469,29 @@ func AddPoliciesToDistributor ( distributorId uuid.UUID, policiesIds []uuid.UUID
 			// Retrieve the 1st occurrence from the ORM of a Policy
 			// with a matching policiesId
 			//----------------------------------------------------------------------------
-			childRequestResult := utils.GetDB().First(&childObj , policiesId).Error // find first using identifier
+			childRequestResult := utils.GetDB().First(&childObj, policiesId).Error // find first using identifier
 
 			if childRequestResult == nil {
 				//----------------------------------------------------------------------------
 				// append to the Policies using the gorm mechanism
 				//----------------------------------------------------------------------------
-                if err := utils.GetDB().Model(&parentObj).Association("Policies").Append(&childObj); err != nil {
-                    return utils.RequestResult {
-                        Success: false,
-                        Msg:     err.Error(),
-                        Call:    "addPoliciesToDistributor",
-                        Data:    nil,
-                    }
-                }
+				if err := utils.GetDB().Model(&parentObj).Association("Policies").Append(&childObj); err != nil {
+					return utils.RequestResult{
+						Success: false,
+						Msg:     err.Error(),
+						Call:    "addPoliciesToDistributor",
+						Data:    nil,
+					}
+				}
 			} else {
-				msg := fmt.Sprintf( "Failed trying to read %s using ID=%v", "Policies", policiesId )
+				msg := fmt.Sprintf("Failed trying to read %s using ID=%v", "Policies", policiesId)
 
-                return utils.RequestResult{
-                    Success:    false,
-                    Msg:        msg,
-                    Call:       "addPoliciesToDistributor",
-                    Data:       childObj,
-                }
+				return utils.RequestResult{
+					Success: false,
+					Msg:     msg,
+					Call:    "addPoliciesToDistributor",
+					Data:    childObj,
+				}
 			}
 		}
 
@@ -510,10 +505,10 @@ func AddPoliciesToDistributor ( distributorId uuid.UUID, policiesIds []uuid.UUID
 	}
 }
 
-//----------------------------------------------------------------------------
+// ----------------------------------------------------------------------------
 // removes one or more policiesIds as a Policies from a Distributor
-//----------------------------------------------------------------------------
-func RemovePoliciesFromDistributor( distributorId uuid.UUID, policiesIds []uuid.UUID )(utils.RequestResult) {
+// ----------------------------------------------------------------------------
+func RemovePoliciesFromDistributor(distributorId uuid.UUID, policiesIds []uuid.UUID) utils.RequestResult {
 	//----------------------------------------------------------------------------
 	// Obtain the Distributor with the matching identifier
 	//----------------------------------------------------------------------------
@@ -524,9 +519,9 @@ func RemovePoliciesFromDistributor( distributorId uuid.UUID, policiesIds []uuid.
 		// Need to cast the interface to a model.Distributor so the ORM can figure
 		// out which table to deal with
 		//----------------------------------------------------------------------------
-		parentObj,_ := parentRequestResult.Data. (model.Distributor)
+		parentObj, _ := parentRequestResult.Data.(model.Distributor)
 
-		for _, policiesId:= range policiesIds {
+		for _, policiesId := range policiesIds {
 			//----------------------------------------------------------------------------
 			// Pass the reference to the ORM to get
 			//----------------------------------------------------------------------------
@@ -536,29 +531,29 @@ func RemovePoliciesFromDistributor( distributorId uuid.UUID, policiesIds []uuid.
 			// Retrieve the 1st occurrence from the ORM of a Policy
 			// with a matching policiesId
 			//----------------------------------------------------------------------------
-			childRequestResult := utils.GetDB().First(&childObj , policiesId).Error // find first using identifier
+			childRequestResult := utils.GetDB().First(&childObj, policiesId).Error // find first using identifier
 
 			if childRequestResult == nil {
 				//----------------------------------------------------------------------------
 				// remove PolicyObj from the Policies array, but wont delete it from db
 				//----------------------------------------------------------------------------
 				if err := utils.GetDB().Model(&parentObj).Association("Policies").Delete(&childObj); err != nil {
-                    return utils.RequestResult {
-                        Success: false,
-                        Msg:     err.Error(),
-                        Call:    "removePoliciesFromDistributor",
-                        Data:    nil,
-                    }
-                }
+					return utils.RequestResult{
+						Success: false,
+						Msg:     err.Error(),
+						Call:    "removePoliciesFromDistributor",
+						Data:    nil,
+					}
+				}
 			} else {
-				msg := fmt.Sprintf( "Failed trying to read %s using ID=%v", "Policies", policiesId )
+				msg := fmt.Sprintf("Failed trying to read %s using ID=%v", "Policies", policiesId)
 
-                return utils.RequestResult{
-                    Success:    false,
-                    Msg:        msg,
-                    Call:       "removePoliciesFromDistributor",
-                    Data:       childObj,
-                }
+				return utils.RequestResult{
+					Success: false,
+					Msg:     msg,
+					Call:    "removePoliciesFromDistributor",
+					Data:    childObj,
+				}
 			}
 		}
 
@@ -571,4 +566,3 @@ func RemovePoliciesFromDistributor( distributorId uuid.UUID, policiesIds []uuid.
 		return parentRequestResult
 	}
 }
-
