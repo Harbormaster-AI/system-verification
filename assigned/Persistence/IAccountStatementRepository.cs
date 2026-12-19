@@ -1,0 +1,15 @@
+using assigned.Domain;
+using assigned.Contracts;
+
+namespace assigned.Persistence;
+
+public interface IAccountStatementRepository
+{
+    Task<AccountStatement?> GetByIdAsync(Guid id, CancellationToken cancellationToken);
+    Task<IReadOnlyList<AccountStatement>> GetAllAsync(CancellationToken cancellationToken);
+    Task AddAsync(AccountStatement accountStatement, CancellationToken cancellationToken);
+    Task UpdateAsync(AccountStatement accountStatement, CancellationToken cancellationToken);
+    Task DeleteAsync(AccountStatement accountStatement, CancellationToken cancellationToken);
+
+
+}

@@ -1,0 +1,5 @@
+@assigned.Api_HostAddress = 
+
+GET {{assigned.Api_HostAddress}}/
+Accept: application/json
+
