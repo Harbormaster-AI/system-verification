@@ -280,5 +280,5 @@ jobs:
 
         run: |
           source .github/actions/common/report.sh
-          
+
           post_terminate_publish false
