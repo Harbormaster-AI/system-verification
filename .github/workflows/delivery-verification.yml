@@ -318,7 +318,7 @@ jobs:
                   "DELIVERY" \
                   "DOCKER_BUILD" \
                   20 \
-                  "Docker image built successfully." \
+                  "Docker image built successfully for verification workflow usage." \
                   "DOCKER_BUILD: ${{ inputs.dockerRepository }}:${{ inputs.dockerTag }}"
           
           else
@@ -357,7 +357,7 @@ jobs:
                   "DELIVERY" \
                   "VERIFY_IMAGE" \
                   10 \
-                  "Docker image verified." \
+                  "Local Docker image verified." \
                   "VERIFY_IMAGE: ${IMAGE}"
           
           else
