@@ -691,23 +691,32 @@ jobs:
           # index.html
           ###########################################################################
 
+          echo "Build directory: ${BUILD_DIRECTORY}"
+          
           INDEX_FILE=$(find "${BUILD_DIRECTORY}" \
-              -maxdepth 2 \
-              -type f \
-              -name "index.html" \
-              | head -1)
-
+          -type f \
+          -name "index.html" \
+          -print \
+          -quit)
+          
           if [ -z "$INDEX_FILE" ]; then
-
-              post_fail \
-                  "BUILD" \
-                  "BUILD_ARTIFACT" \
-                  0 \
-                  "No index.html found in Angular build output."
-
-              post_terminate_build
-
+          
+          echo "Contents of build directory:"
+          ls -laR "${BUILD_DIRECTORY}"
+          
+          post_fail \
+          "BUILD" \
+          "BUILD_ARTIFACT" \
+          0 \
+          "No index.html found in Angular build output."
+          
+          post_terminate_build
+          
+          exit 1
+          
           fi
+
+          echo "Angular build artifact found: ${INDEX_FILE}"
 
 
           ###########################################################################
