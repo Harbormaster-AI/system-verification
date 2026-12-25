@@ -316,7 +316,7 @@ jobs:
 
           if find . -type d -path "*/src/main/java" | grep -q .; then
 
-              SCORE=$((SCORE + 6))
+              SCORE=$((SCORE + 7))
 
           else
 
@@ -361,24 +361,6 @@ jobs:
                   "SRC_TEST" \
                   0 \
                   "Missing src/test directory."
-
-          fi
-
-          ###########################################################################
-          # src/main/kotlin (optional)
-          ###########################################################################
-
-          if find . -type d -path "*/src/main/kotlin" | grep -q .; then
-
-              SCORE=$((SCORE + 1))
-
-          else
-
-              post_warning \
-                  "BUILD" \
-                  "SRC_MAIN_KOTLIN" \
-                  0 \
-                  "Optional Kotlin source directory not found."
 
           fi
 
