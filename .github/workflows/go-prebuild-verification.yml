@@ -509,7 +509,7 @@ jobs:
             "PRE_BUILD" \
             "STATICCHECK" \
             15 \
-            "staticcheck completed successfully."
+            "static check completed successfully."
 
       ###########################################################################
       # Security Check
