@@ -1,0 +1,19 @@
+ââââââââââââââââââââââââââââââââââââââââââââââââââââââââââ
+                 SYSTEM PROVENANCE
+
+Generator            Harbormaster
+Generator Version    2.1.0
+
+Blueprint            Spring Boot 4.0
+Blueprint Version    1.8
+
+Domain Model         Banking Industry Domain Model
+Model Version        1.0.0
+
+Verification         Blueprint - NONE
+                     Domain Model - Certified
+                     Certification ID -43da1167-e47b-4010-8b5d-7ee893ec1470
+
+Generated            2026-12-25 21:07
+
+Cloud                
