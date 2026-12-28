@@ -729,7 +729,9 @@ jobs:
             MESSAGE=$(tail -30 trivy-security.log | tr '\n' ' ')
           
             post_fail \
-              "Security Check" \
+              "PRE_BUILD" \
+              "SECURITY_SCAN" \
+              0 \
               "Trivy vulnerability scan failed: ${MESSAGE}"
           
             post_terminate_prebuild
