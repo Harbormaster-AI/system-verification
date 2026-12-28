@@ -134,6 +134,12 @@ on:
         default: ""
         type: string
 
+      publishRepo:
+        description: Whether or not to publish the source code
+        required: false
+        default: true
+        type: boolean
+
 env:
   RESULT_URL: ${{ inputs.resultUrl }}
   ACTION_TO_CALL: ${{ inputs.actionToCall }}
@@ -632,6 +638,7 @@ jobs:
     if: >-
       ${{
         !cancelled() &&
+        inputs.publishRepo == true &&
         (
           needs.spring-runtime.result == 'success' ||
           needs.aspdotnet-runtime.result == 'success' ||
