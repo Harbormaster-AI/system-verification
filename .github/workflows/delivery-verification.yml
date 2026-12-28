@@ -495,22 +495,25 @@ jobs:
           
           done
           
-          LOG=$(docker logs ${CONTAINER_NAME} | tail -20 | tr '\n' ' ')
-          sleep 60
-          docker logs ${CONTAINER_NAME}
-
-          echo "===== If failed,  test health url inside the docker container====="          
-          docker exec ${CONTAINER_NAME} wget -S -O - http://localhost:8080/health
-                    
+          echo "===== Container logs ====="
+          
+          docker logs "${CONTAINER_NAME}" 2>&1 || true
+          
+          echo "===== Testing health URL inside the container ====="
+          
+          docker exec "${CONTAINER_NAME}" \
+          wget -S -O - http://localhost:8080/health || true
+          
+          LOG=$(docker logs "${CONTAINER_NAME}" 2>&1 | tail -40 | tr '\n' ' ' || true)
+          
           post_fail \
-              "DELIVERY" \
-              "CONTAINER_HEALTH" \
-              0 \
-              "Container failed health check." \
-              "${LOG}"
+            "DELIVERY" \
+            "CONTAINER_HEALTH" \
+            0 \
+            "Container failed health check." \
+            "${LOG}"
           
           post_terminate_delivery
-
 
       ###########################################################################
       # Push Image
