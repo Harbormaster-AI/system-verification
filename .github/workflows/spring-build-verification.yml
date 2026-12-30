@@ -491,11 +491,29 @@ jobs:
           if "${COMMAND[@]}" > unit-test.log 2>&1; then
               tail -20 unit-test.log
           else
-              tail -30 unit-test.log
-              MESSAGE=$(tail -30 unit-test.log | tr '\n' ' ')
-              post_fail "BUILD" "$STEP" 0 "Unit testing failed." "$MESSAGE"
-              post_terminate_build
-              exit 1
+            echo "===== ROOT CAUSE EXCEPTIONS ====="
+
+            grep -m 15 "Caused by:" unit-test.log || true
+
+            echo "===== TEST EXECUTION SUMMARY ====="
+
+            tail -30 unit-test.log
+
+            MESSAGE=$(grep -m 15 "Caused by:" unit-test.log || true)
+
+            if [ -z "$MESSAGE" ]; then
+                MESSAGE=$(tail -30 unit-test.log)
+            fi
+
+            post_fail \
+                "BUILD" \
+                "$STEP" \
+                0 \
+                "Unit testing failed." \
+                "$MESSAGE"
+
+            post_terminate_build
+            exit 1
           fi
 
           # Use XML rather than relying on framework-specific console output.
@@ -550,6 +568,21 @@ jobs:
               post_terminate_build
               exit 1
           fi
+
+      ###############################################################################
+      # Upload unit test reports - 0 points
+      ###############################################################################
+      - name: Upload Unit Test Reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+            name: unit-test-reports
+            path: |
+            unit-test.log
+            **/target/surefire-reports/
+            **/build/test-results/test/
+            if-no-files-found: ignore
+            retention-days: 3
 
       ###############################################################################
       # Dependency Validation - 10 points
