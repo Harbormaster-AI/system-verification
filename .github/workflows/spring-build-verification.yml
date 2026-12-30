@@ -474,7 +474,7 @@ jobs:
 
           if [ "$BUILD_SYSTEM" = "maven" ]; then
               STEP="MAVEN_UNIT_TEST"
-              COMMAND=(mvn -B test -DskipTests=false -Dmaven.test.skip=false)
+              COMMAND=(mvn -B -ntp test)
           elif [ "$BUILD_SYSTEM" = "gradle" ]; then
               STEP="GRADLE_UNIT_TEST"
               if [ -f "./gradlew" ]; then
