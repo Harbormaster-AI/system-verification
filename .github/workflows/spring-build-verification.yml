@@ -578,9 +578,9 @@ jobs:
         with:
             name: unit-test-reports
             path: |
-            unit-test.log
-            **/target/surefire-reports/
-            **/build/test-results/test/
+              unit-test.log
+              **/target/surefire-reports/
+              **/build/test-results/test/
             if-no-files-found: ignore
             retention-days: 3
 
