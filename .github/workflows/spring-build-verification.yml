@@ -105,19 +105,20 @@ jobs:
         shell: bash
 
         run: |
-          
+
           source .github/actions/common/report.sh
-          
+
           if [ ! -d ".git" ]; then
-          
+
               post_fail \
                   "BUILD" \
                   "CHECKOUT_SOURCE" \
                   0 \
                   "Repository checkout failed."
-          
+
               post_terminate_build
-          
+              exit 1
+
           fi
 
         ###########################################################################
@@ -130,23 +131,24 @@ jobs:
         run: |
 
           source .github/actions/common/report.sh
-          
+
           if [ -f "pom.xml" ]; then
 
               echo "BUILD_SYSTEM=maven" >> $GITHUB_ENV
               echo "BUILD_DIRECTORY=target" >> $GITHUB_ENV
               BUILD_DIRECTORY="target"
-          
+
           elif [ -f "build.gradle" ] || [ -f "build.gradle.kts" ]; then
 
               echo "BUILD_SYSTEM=gradle" >> $GITHUB_ENV
               echo "BUILD_DIRECTORY=build/libs" >> $GITHUB_ENV
               BUILD_DIRECTORY="build/libs"
-                      
+
           else
 
               echo "Unknown build system."
               post_terminate_build
+              exit 1
 
           fi
       ####################################################################
@@ -188,7 +190,7 @@ jobs:
         with:
           distribution: temurin
           java-version: ${{ env.JAVA_VERSION }}
-          cache: maven
+          cache: ${{ env.BUILD_SYSTEM }}
 
       - name: Verify Java Version
         run: |
@@ -204,93 +206,93 @@ jobs:
         shell: bash
 
         run: |
-          
+
           source .github/actions/common/report.sh
-          
+
           SCORE=0
-          
+
           ###########################################################################
           # Build File
           ###########################################################################
-          
+
           if [[ -f pom.xml || -f build.gradle || -f build.gradle.kts ]]; then
-          
+
               SCORE=$((SCORE + 3))
-          
+
           else
-          
+
               post_fail \
                   "BUILD" \
                   "BUILD_FILE" \
                   0 \
                   "No pom.xml, build.gradle or build.gradle.kts found."
-          
+
           fi
-          
+
           ###########################################################################
           # Dockerfile
           ###########################################################################
-          
+
           if [[ -f Dockerfile ]]; then
-          
+
               SCORE=$((SCORE + 2))
-                    
+
           else
-          
+
               post_fail \
                   "BUILD" \
                   "DOCKERFILE" \
                   0 \
                   "Dockerfile not found."
-          
+
           fi
-          
+
           ###########################################################################
           # Spring Boot Configuration
           ###########################################################################
-          
+
           if [[ \
               -f src/main/resources/application.properties || \
               -f src/main/resources/application.yml || \
               -f src/main/resources/application.yaml \
              ]]; then
-          
+
               SCORE=$((SCORE + 2))
-                    
+
           else
-          
+
               post_fail \
                   "BUILD" \
                   "SPRING_CONFIGURATION" \
                   0 \
                   "No Spring Boot configuration found."
-          
+
           fi
-          
+
           ###########################################################################
           # Java Sources
           ###########################################################################
           echo "Current directory:"
           pwd
-          
+
           if [ -n "$(find src/main/java -type f -name '*.java' -print -quit)" ]; then
-          
+
               SCORE=$((SCORE + 3))
-                    
+
           else
-          
+
               post_fail \
                   "BUILD" \
                   "JAVA_SOURCE" \
                   0 \
                   "No Java source files found."
-          
+
           fi
-          
+
           ###########################################################################
           # Summary
           ###########################################################################
-          
+
           post_pass \
               "BUILD" \
               "EXPECTED_FILES" \
@@ -315,7 +317,7 @@ jobs:
           # src/main/java
           ###########################################################################
 
-          if find . -type d -path "*/src/main/java" | grep -q .; then
+          if [ -n "$(find . -type d -path "*/src/main/java" -print -quit)" ]; then
 
               SCORE=$((SCORE + 7))
 
@@ -333,7 +335,7 @@ jobs:
           # src/main/resources
           ###########################################################################
 
-          if find . -type d -path "*/src/main/resources" | grep -q .; then
+          if [ -n "$(find . -type d -path "*/src/main/resources" -print -quit)" ]; then
 
               SCORE=$((SCORE + 2))
 
@@ -351,7 +353,7 @@ jobs:
           # src/test
           ###########################################################################
 
-          if find . -type d -path "*/src/test" | grep -q .; then
+          if [ -n "$(find . -type d -path "*/src/test" -print -quit)" ]; then
 
               SCORE=$((SCORE + 1))
 
@@ -376,7 +378,11 @@ jobs:
               "Directory structure validation complete (${SCORE}/10)."
 
       ###############################################################################
-      # Build Validation
+      # BUILD scoring (full success = 100)
+      # Expected files 10 + directory structure 10 + build validation 10
+      # + compilation 15 + unit testing 20 + dependency validation 10
+      # + packaging 10 + package validation 15 = 100.
+      # Maven and Gradle are alternative branches, never cumulative.
       ###############################################################################
 
       - name: Build Validation
@@ -384,104 +390,170 @@ jobs:
         shell: bash
 
         run: |
-
           source .github/actions/common/report.sh
 
-          ###########################################################################
-          # Maven Project
-          ###########################################################################
-
-          if [ -f "pom.xml" ]; then
-
-              echo "Detected Maven project."
-
-              mvn validate -e
-  
-              mvn -B validate > build-validation.log 2>&1
-          
-              tail -10 build-validation.log
-  
-              if [ $? -eq 0 ]; then
-
-                  post_pass \
-                      "BUILD" \
-                      "MAVEN_VALIDATE" \
-                      20 \
-                      "Maven validate completed successfully."
-
-              else
-                 
-                  tail -10 build-validation.log
-          
-                  MESSAGE=$(tail -10 build-validation.log | tr '\n' ' ')
-                  post_fail \
-                      "BUILD" \
-                      "MAVEN_VALIDATE" \
-                      0 \
-                       "${MESSAGE}"
-
-                  post_terminate_build
-
-              fi
-
-          ###########################################################################
-          # Gradle Project
-          ###########################################################################
-
-          elif [ -f "build.gradle" ] || [ -f "build.gradle.kts" ]; then
-
-              echo "Detected Gradle project."
-
+          if [ "$BUILD_SYSTEM" = "maven" ]; then
+              STEP="MAVEN_VALIDATE"
+              COMMAND=(mvn -B validate)
+          elif [ "$BUILD_SYSTEM" = "gradle" ]; then
+              STEP="GRADLE_VALIDATE"
               if [ -f "./gradlew" ]; then
-
                   chmod +x ./gradlew
-
-                  BUILD_CMD="./gradlew"
-
+                  COMMAND=(./gradlew help)
               else
-
-                  BUILD_CMD="gradle"
-
+                  COMMAND=(gradle help)
               fi
-
-              if ${BUILD_CMD} help --scan; then
-
-                  post_pass \
-                      "BUILD" \
-                      "GRADLE_VALIDATE" \
-                      20 \
-                      "Gradle validation completed successfully."
-
-              else
-
-                  post_fail \
-                      "BUILD" \
-                      "GRADLE_VALIDATE" \
-                      0 \
-                      "Gradle validation failed."
-
-                  post_terminate_build
-
-              fi
-
-          ###########################################################################
-          # Unknown Build System
-          ###########################################################################
-
           else
-
-              post_fail \
-                  "BUILD" \
-                  "BUILD_VALIDATION" \
-                  0 \
-                  "Unable to determine build system."
-
+              post_fail "BUILD" "BUILD_VALIDATION" 0 "Unable to determine build system."
               post_terminate_build
+              exit 1
+          fi
 
+          if "${COMMAND[@]}" > build-validation.log 2>&1; then
+              tail -20 build-validation.log
+              post_pass "BUILD" "$STEP" 10 "Build validation completed successfully."
+          else
+              tail -20 build-validation.log
+              MESSAGE=$(tail -20 build-validation.log | tr '\n' ' ')
+              post_fail "BUILD" "$STEP" 0 "Build validation failed." "$MESSAGE"
+              post_terminate_build
+              exit 1
           fi
 
       ###############################################################################
-      # Dependency Validation
+      # Compile Application - 15 points
+      ###############################################################################
+
+      - name: Compile Application
+
+        shell: bash
+
+        run: |
+          source .github/actions/common/report.sh
+
+          if [ "$BUILD_SYSTEM" = "maven" ]; then
+              STEP="MAVEN_COMPILE"
+              COMMAND=(mvn -B clean compile)
+          elif [ "$BUILD_SYSTEM" = "gradle" ]; then
+              STEP="GRADLE_COMPILE"
+              if [ -f "./gradlew" ]; then
+                  COMMAND=(./gradlew --no-build-cache clean classes)
+              else
+                  COMMAND=(gradle --no-build-cache clean classes)
+              fi
+          else
+              post_fail "BUILD" "APPLICATION_COMPILE" 0 "Unable to determine build system."
+              post_terminate_build
+              exit 1
+          fi
+
+          if "${COMMAND[@]}" > compile.log 2>&1; then
+              tail -20 compile.log
+              post_pass "BUILD" "$STEP" 15 "Application compiled successfully."
+          else
+              tail -20 compile.log
+              MESSAGE=$(tail -20 compile.log | tr '\n' ' ')
+              post_fail "BUILD" "$STEP" 0 "Application compilation failed." "$MESSAGE"
+              post_terminate_build
+              exit 1
+          fi
+
+      ###############################################################################
+      # Unit Testing - 20 points
+      # A successful command alone does not prove that tests were executed.
+      # Require freshly generated standard Surefire/Gradle XML test evidence,
+      # at least one passing test and zero failures/errors.
+      ###############################################################################
+
+      - name: Unit Testing
+
+        shell: bash
+
+        run: |
+          source .github/actions/common/report.sh
+
+          if [ "$BUILD_SYSTEM" = "maven" ]; then
+              STEP="MAVEN_UNIT_TEST"
+              COMMAND=(mvn -B test -DskipTests=false -Dmaven.test.skip=false)
+          elif [ "$BUILD_SYSTEM" = "gradle" ]; then
+              STEP="GRADLE_UNIT_TEST"
+              if [ -f "./gradlew" ]; then
+                  COMMAND=(./gradlew --no-build-cache test)
+              else
+                  COMMAND=(gradle --no-build-cache test)
+              fi
+          else
+              post_fail "BUILD" "UNIT_TEST" 0 "Unable to determine build system."
+              post_terminate_build
+              exit 1
+          fi
+
+          if "${COMMAND[@]}" > unit-test.log 2>&1; then
+              tail -20 unit-test.log
+          else
+              tail -30 unit-test.log
+              MESSAGE=$(tail -30 unit-test.log | tr '\n' ' ')
+              post_fail "BUILD" "$STEP" 0 "Unit testing failed." "$MESSAGE"
+              post_terminate_build
+              exit 1
+          fi
+
+          # Use XML rather than relying on framework-specific console output.
+          # The preceding clean compilation removes ordinary stale reports.
+          if TEST_SUMMARY=$(python3 - "$BUILD_SYSTEM" 2>&1 <<'PYTHON'
+          import sys
+          import xml.etree.ElementTree as ET
+          from pathlib import Path
+
+          pattern = (
+              "**/target/surefire-reports/TEST-*.xml"
+              if sys.argv[1] == "maven"
+              else "**/build/test-results/test/TEST-*.xml"
+          )
+          reports = sorted(Path(".").glob(pattern))
+          reports = [p for p in reports if not any(
+              part in {".git", ".hm-verification-overlay"} for part in p.parts
+          )]
+          if not reports:
+              sys.exit("No standard unit-test XML reports were found.")
+
+          totals = dict(tests=0, failures=0, errors=0, skipped=0)
+          try:
+              for report in reports:
+                  root = ET.parse(report).getroot()
+                  if root.tag != "testsuite":
+                      raise ValueError(f"Unexpected report format: {report}")
+                  for key in totals:
+                      value = int(root.attrib[key] if key == "tests" else root.get(key, "0"))
+                      if value < 0:
+                          raise ValueError(f"Invalid {key} count in {report}")
+                      totals[key] += value
+          except (OSError, ET.ParseError, ValueError, KeyError) as exc:
+              sys.exit(f"Unable to read unit-test evidence: {exc}")
+
+          passed = totals["tests"] - totals["failures"] - totals["errors"] - totals["skipped"]
+          summary = (
+              f"Tests: {totals['tests']}; Passed: {passed}; "
+              f"Failures: {totals['failures']}; Errors: {totals['errors']}; "
+              f"Skipped: {totals['skipped']}; Reports: {len(reports)}."
+          )
+          print(summary)
+          if passed <= 0 or totals["failures"] or totals["errors"]:
+              sys.exit(1)
+          PYTHON
+          ); then
+              echo "$TEST_SUMMARY"
+              post_pass "BUILD" "$STEP" 20 "Unit testing completed successfully." "$TEST_SUMMARY"
+          else
+              echo "$TEST_SUMMARY"
+              post_fail "BUILD" "$STEP" 0 "Unit-test evidence did not satisfy verification." "$TEST_SUMMARY"
+              post_terminate_build
+              exit 1
+          fi
+
+      ###############################################################################
+      # Dependency Validation - 10 points
+      # After unit testing so Maven can analyze already-compiled test classes.
       ###############################################################################
 
       - name: Dependency Validation
@@ -489,182 +561,73 @@ jobs:
         shell: bash
 
         run: |
-
           source .github/actions/common/report.sh
 
-          ###########################################################################
-          # Maven
-          ###########################################################################
-
-          if [ -f "pom.xml" ]; then
-
-              echo "Detected Maven project."
-
-              if mvn -B dependency:analyze > dependency-validation.log 2>&1; then
-
-                  post_pass \
-                      "BUILD" \
-                      "MAVEN_DEPENDENCY_ANALYZE" \
-                      20 \
-                      "Dependency analysis completed successfully."
-
-              else
-
-                  MESSAGE=$(tail -20 dependency-validation.log | tr '\n' ' ')
-
-                  post_fail \
-                      "BUILD" \
-                      "MAVEN_DEPENDENCY_ANALYZE" \
-                      0 \
-                      "${MESSAGE}"
-
-                  post_terminate_build
-
-              fi
-
-          ###########################################################################
-          # Gradle
-          ###########################################################################
-
-          elif [ -f "build.gradle" ] || [ -f "build.gradle.kts" ]; then
-
-              echo "Detected Gradle project."
-
+          if [ "$BUILD_SYSTEM" = "maven" ]; then
+              STEP="MAVEN_DEPENDENCY_ANALYZE"
+              COMMAND=(mvn -B dependency:analyze-only)
+          elif [ "$BUILD_SYSTEM" = "gradle" ]; then
+              STEP="GRADLE_DEPENDENCY_VERIFY"
               if [ -f "./gradlew" ]; then
-
-                  chmod +x ./gradlew
-                  BUILD_CMD="./gradlew"
+                  COMMAND=(./gradlew --write-verification-metadata sha256 help)
               else
-                  BUILD_CMD="gradle"
+                  COMMAND=(gradle --write-verification-metadata sha256 help)
               fi
-
-              ${BUILD_CMD} \
-                  --write-verification-metadata sha256 \
-                  help > dependency-validation.log 2>&1
-
-              if [ $? -eq 0 ]; then
-
-                  post_pass \
-                      "BUILD" \
-                      "GRADLE_DEPENDENCY_VERIFY" \
-                      20 \
-                      "Dependency verification completed successfully."
-
-              else
-
-                  MESSAGE=$(tail -20 dependency-validation.log | tr '\n' ' ')
-
-                  post_fail \
-                      "BUILD" \
-                      "GRADLE_DEPENDENCY_VERIFY" \
-                      0 \
-                      "${MESSAGE}"
-
-                  post_terminate_build
-
-              fi
-
-          ###########################################################################
-          # Unknown Build System
-          ###########################################################################
-
           else
-
-              post_fail \
-                  "BUILD" \
-                  "DEPENDENCY_VALIDATION" \
-                  0 \
-                  "Unable to determine build system."
-
+              post_fail "BUILD" "DEPENDENCY_VALIDATION" 0 "Unable to determine build system."
               post_terminate_build
+              exit 1
+          fi
 
+          if "${COMMAND[@]}" > dependency-validation.log 2>&1; then
+              tail -20 dependency-validation.log
+              post_pass "BUILD" "$STEP" 10 "Dependency validation completed successfully."
+          else
+              tail -20 dependency-validation.log
+              MESSAGE=$(tail -20 dependency-validation.log | tr '\n' ' ')
+              post_fail "BUILD" "$STEP" 0 "Dependency validation failed." "$MESSAGE"
+              post_terminate_build
+              exit 1
           fi
 
       ###############################################################################
-      # Execute Build
+      # Package Application - 10 points
+      # The unit tests have already passed on this checkout. Do not clean or
+      # execute the unit tests again; retain the compiled classes and reports.
       ###############################################################################
 
-      - name: Execute Build
+      - name: Package Application
 
         shell: bash
 
         run: |
-
           source .github/actions/common/report.sh
 
-          ###########################################################################
-          # Maven
-          ###########################################################################
-
-          if [ -f "pom.xml" ]; then 
-
-              if mvn -B clean package -DskipTests > build.log 2>&1; then
-
-                  post_pass \
-                      "BUILD" \
-                      "MAVEN_PACKAGE" \
-                      20 \
-                      "Application built successfully."
-
-              else
-
-                  MESSAGE=$(tail -20 build.log | tr '\n' ' ')
-
-                  post_fail \
-                      "BUILD" \
-                      "MAVEN_PACKAGE" \
-                      0 \
-                      "${MESSAGE}"
-
-                  post_terminate_build
-
-              fi
-
-          ###########################################################################
-          # Gradle
-          ###########################################################################
-
-          elif [ -f "build.gradle" ] || [ -f "build.gradle.kts" ]; then
-
+          if [ "$BUILD_SYSTEM" = "maven" ]; then
+              STEP="MAVEN_PACKAGE"
+              COMMAND=(mvn -B package -DskipTests)
+          elif [ "$BUILD_SYSTEM" = "gradle" ]; then
+              STEP="GRADLE_BUILD"
               if [ -f "./gradlew" ]; then
-                  chmod +x ./gradlew
-                  BUILD_CMD="./gradlew"
+                  COMMAND=(./gradlew build -x test)
               else
-                  BUILD_CMD="gradle"
+                  COMMAND=(gradle build -x test)
               fi
-
-              if ${BUILD_CMD} build > build.log 2>&1; then          
-
-                  post_pass \
-                      "BUILD" \
-                      "GRADLE_BUILD" \
-                      20 \
-                      "Application built successfully."
-
-              else
-
-                  MESSAGE=$(tail -20 build.log | tr '\n' ' ')
-
-                  post_fail \
-                      "BUILD" \
-                      "GRADLE_BUILD" \
-                      0 \
-                      "${MESSAGE}"
-
-                  post_terminate_build
-
-              fi
-
           else
-
-              post_fail \
-                  "BUILD" \
-                  "EXECUTE_BUILD" \
-                  0 \
-                  "Unable to determine build system."
-
+              post_fail "BUILD" "EXECUTE_BUILD" 0 "Unable to determine build system."
               post_terminate_build
+              exit 1
+          fi
 
+          if "${COMMAND[@]}" > build.log 2>&1; then
+              tail -20 build.log
+              post_pass "BUILD" "$STEP" 10 "Application packaged successfully."
+          else
+              tail -20 build.log
+              MESSAGE=$(tail -20 build.log | tr '\n' ' ')
+              post_fail "BUILD" "$STEP" 0 "Application packaging failed." "$MESSAGE"
+              post_terminate_build
+              exit 1
           fi
 
       ###############################################################################
@@ -678,12 +641,12 @@ jobs:
         run: |
 
           source .github/actions/common/report.sh
-          
+
           echo "PWD=$(pwd)"
           echo "BUILD_DIRECTORY='${BUILD_DIRECTORY}'"
-          
+
           ls -la
-          
+
           if [ -d "${BUILD_DIRECTORY}" ]; then
           echo "Contents of ${BUILD_DIRECTORY}:"
           ls -la "${BUILD_DIRECTORY}"
@@ -691,19 +654,22 @@ jobs:
           echo "${BUILD_DIRECTORY} does not exist."
           fi
 
-          PACKAGE=$(find "${BUILD_DIRECTORY}" \
-              -type f \
-              -name "*.jar" \
-              ! -name "*.original" \
-              ! -name "*-plain.jar" \
-              ! -name "*sources.jar" \
-              ! -name "*javadoc.jar" \
-              | head -1)
-          
+          PACKAGE=""
+          if [ -d "${BUILD_DIRECTORY}" ]; then
+              PACKAGE=$(find "${BUILD_DIRECTORY}" \
+                  -type f \
+                  -name "*.jar" \
+                  ! -name "*.original" \
+                  ! -name "*-plain.jar" \
+                  ! -name "*sources.jar" \
+                  ! -name "*javadoc.jar" \
+                  -print -quit)
+          fi
+
           ###########################################################################
           # declare as env var to use in later steps
           ###########################################################################
-          
+
           echo "PACKAGE=${PACKAGE}" >> "$GITHUB_ENV"
 
           ###########################################################################
@@ -718,8 +684,9 @@ jobs:
                   0 \
                   "No packaged artifact found." \
                   "PACKAGE_VALIDATION: No JAR file exists in the expected output directory."
-              
+
               post_terminate_build
+              exit 1
 
           fi
 
@@ -737,9 +704,10 @@ jobs:
                   "PACKAGE_VALIDATION: ${PACKAGE} exists but has a size of zero bytes."
 
               post_terminate_build
+              exit 1
 
           fi
-          
+
           ###########################################################################
           # Gather Information
           ###########################################################################
@@ -747,25 +715,46 @@ jobs:
           FILE_NAME=$(basename "$PACKAGE")
           FILE_SIZE=$(stat -c%s "$PACKAGE")
 
-          post_pass \
-              "BUILD" \
-              "PACKAGE_VALIDATION" \
-              20 \
-              "Packaged artifact successfully validated." \
-              "PACKAGE_VALIDATION: ${FILE_NAME} (${FILE_SIZE} bytes) was successfully created."
-          
+          echo "Validated ${FILE_NAME} (${FILE_SIZE} bytes)."
+          # Award PACKAGE_VALIDATION points only after the validated JAR is uploaded.
+
       ###############################################################################
       # Upload Packages - to be used by subsequent validation workflows
       ###############################################################################
 
       - name: Upload Build Artifact
+        id: upload_build_artifact
         uses: actions/upload-artifact@v4
         with:
           name: packaged-application
-          path: |
-            target/*.jar
+          path: ${{ env.PACKAGE }}
+          if-no-files-found: error
           retention-days: 1
-            
+
+
+      - name: Report Artifact Upload Failure
+        if: ${{ failure() && steps.upload_build_artifact.outcome == 'failure' }}
+        shell: bash
+        run: |
+          source .github/actions/common/report.sh
+          post_fail "BUILD" "PACKAGE_VALIDATION" 0 "Packaged artifact upload failed."
+          post_terminate_build
+          exit 1
+
+      - name: Report Package Validation
+        shell: bash
+        run: |
+          source .github/actions/common/report.sh
+
+          FILE_NAME=$(basename "$PACKAGE")
+          FILE_SIZE=$(stat -c%s "$PACKAGE")
+
+          post_pass \
+              "BUILD" \
+              "PACKAGE_VALIDATION" \
+              15 \
+              "Packaged artifact successfully validated and uploaded." \
+              "PACKAGE_VALIDATION: ${FILE_NAME} (${FILE_SIZE} bytes) was successfully created and uploaded."
 
       ###############################################################################
       # Terminate Verification
@@ -777,6 +766,6 @@ jobs:
 
         run: |
           source .github/actions/common/report.sh
-          
+
           post_terminate_build false
-          
+
