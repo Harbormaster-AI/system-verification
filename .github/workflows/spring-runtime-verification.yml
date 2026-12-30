@@ -50,7 +50,23 @@ on:
         default: "11"
         type: string
 
+      # Passed explicitly by the calling verification workflow for MongoDB systems.
+      # Empty preserves the non-MongoDB behavior of existing callers.
+      databaseType:
+        description: Persistence technology selected for verification (mongodb enables MongoDB)
+        required: false
+        default: ""
+        type: string
+
+      mongoImage:
+        description: MongoDB Docker image for isolated verification
+        required: false
+        default: "mongo:8.0"
+        type: string
+
+
 env:
+  HM_DATABASE_TYPE: ${{ inputs.databaseType }}
   RESULT_URL: ${{ inputs.resultUrl }}
   ACTION_TO_CALL: ${{ inputs.actionToCall }}
   CERTIFICATION_IDENTIFIER: ${{ inputs.certificationIdentifier }}
@@ -63,11 +79,18 @@ jobs:
 
     runs-on: ${{ inputs.runner }}
 
+    env:
+      HM_MONGODB_CONTAINER_ID: ""
+      APP_PID: ""
+      APP_START_TICKS: ""
+
     services:
 
       mysql:
 
-        image: mysql:8.4
+        # Retain the existing MySQL service for non-MongoDB callers.
+        # An empty service image disables MySQL for MongoDB systems.
+        image: ${{ inputs.databaseType != 'mongodb' && 'mysql:8.4' || '' }}
 
         env:
           MYSQL_ROOT_PASSWORD: root
@@ -80,7 +103,7 @@ jobs:
           --health-cmd="mysqladmin ping -h localhost -proot"
           --health-interval=10s
           --health-timeout=5s
-          --health-retries=5      
+          --health-retries=5
 
     steps:
 
@@ -128,7 +151,7 @@ jobs:
         shell: bash
 
         run: |
-          
+
           find -name "*.jar"
 
       ####################################################################
@@ -177,7 +200,7 @@ jobs:
           javac -version
 
       ###########################################################################
-      #   Announce start of runtime verification
+      #   Announce start of runtime verification (0 points)
       ###########################################################################
 
       - name: Runtime Verification Starting
@@ -185,15 +208,15 @@ jobs:
         shell: bash
 
         run: |
-          
+
           source .github/actions/common/report.sh
-          
+
           post_pass \
                         "RUNTIME" \
                         "STARTING_RUNTIME" \
                         0 \
                         "Runtime verification starting..." \
-                        "" 
+                        ""
 
       ###########################################################################
       #   Locate the JAR.
@@ -204,37 +227,132 @@ jobs:
         shell: bash
 
         run: |
-          
           source .github/actions/common/report.sh
 
-          PACKAGE=$(find  \
+          PACKAGE=$(find . \
               -type f \
               -name "*.jar" \
               ! -name "*.original" \
               ! -name "*-plain.jar" \
               ! -name "*sources.jar" \
               ! -name "*javadoc.jar" \
-              | head -1)
-          
-          if [ -z "$PACKAGE" ]; then
-          
+              -print -quit)
+
+          if [ -z "$PACKAGE" ] || [ ! -s "$PACKAGE" ]; then
               post_fail \
                   "RUNTIME" \
                   "VERIFY_ARTIFACT" \
                   0 \
                   "No application artifact found." \
-                  "VERIFY_ARTIFACT: Unable to locate downloaded jar."
-          
-              post_terminate_runtime "RUNTIME"
-          
+                  "VERIFY_ARTIFACT: Unable to locate a nonempty downloaded jar."
+
+              post_terminate_runtime
+              exit 1
           fi
-          
+
+          echo "PACKAGE=${PACKAGE}" >> "$GITHUB_ENV"
+
           post_pass \
               "RUNTIME" \
               "VERIFY_ARTIFACT" \
               10 \
               "Artifact located." \
-              "VERIFY_ARTIFACT: $(basename "$JAR")"    
+              "VERIFY_ARTIFACT: $(basename "$PACKAGE")"
+
+      ###############################################################################
+      # MongoDB provisioning - prerequisite, 0 points
+      # Start only for explicitly selected MongoDB systems. The database is
+      # ephemeral, uses a dynamically assigned loopback port and is not production data.
+      ###############################################################################
+
+      - name: Start MongoDB
+        if: inputs.databaseType == 'mongodb'
+        shell: bash
+        env:
+          MONGO_IMAGE: ${{ inputs.mongoImage }}
+        run: |
+          source .github/actions/common/report.sh
+
+          fail_mongodb() {
+              local detail="$1"
+
+              echo "$detail"
+
+              if [ -n "${HM_MONGODB_CONTAINER_ID:-}" ]; then
+                  docker logs --tail 30 "$HM_MONGODB_CONTAINER_ID" || true
+              fi
+
+              post_fail "RUNTIME" "MONGODB_PROVISIONING" 0 "MongoDB provisioning failed." "$detail"
+              post_terminate_runtime
+              exit 1
+          }
+
+          if [ -z "$MONGO_IMAGE" ]; then
+              fail_mongodb "A MongoDB image must be selected."
+          fi
+
+          # Publish only on runner loopback; avoid shared/fixed host ports.
+          # Anonymous data volumes are removed by the cleanup step.
+          if ! HM_MONGODB_CONTAINER_ID=$(docker create \
+              --publish 127.0.0.1::27017/tcp \
+              --label "harbormaster.certification=${CERTIFICATION_IDENTIFIER}" \
+              -- "$MONGO_IMAGE"); then
+              fail_mongodb "Unable to create the MongoDB container."
+          fi
+
+          # Record the container immediately, so always() cleanup runs even
+          # if port discovery, readiness or a subsequent build step fails.
+          if ! printf 'HM_MONGODB_CONTAINER_ID=%s\n' "$HM_MONGODB_CONTAINER_ID" >> "$GITHUB_ENV"; then
+              docker rm -f -v "$HM_MONGODB_CONTAINER_ID" || true
+              fail_mongodb "Unable to register the MongoDB container for cleanup."
+          fi
+
+          if ! docker start "$HM_MONGODB_CONTAINER_ID" >/dev/null; then
+              fail_mongodb "Unable to start the MongoDB container."
+          fi
+
+          if ! MONGO_BINDING=$(docker port "$HM_MONGODB_CONTAINER_ID" 27017/tcp); then
+              fail_mongodb "Unable to discover the mapped MongoDB port."
+          fi
+
+          MONGO_PORT="${MONGO_BINDING##*:}"
+          if [[ ! "$MONGO_BINDING" =~ ^127\.0\.0\.1:[0-9]+$ ]] ||
+             [[ ! "$MONGO_PORT" =~ ^[0-9]+$ ]]; then
+              fail_mongodb "MongoDB did not receive the expected loopback port binding."
+          fi
+
+          # Wait for an actual database ping instead of using a fixed delay.
+          MONGO_READY=false
+          for attempt in {1..60}; do
+              if timeout 5s docker exec "$HM_MONGODB_CONTAINER_ID" mongosh \
+                  "mongodb://127.0.0.1:27017/admin?serverSelectionTimeoutMS=2000" \
+                  --quiet --eval 'quit(db.adminCommand({ping: 1}).ok === 1 ? 0 : 1)' \
+                  >/dev/null 2>&1; then
+                  MONGO_READY=true
+                  break
+              fi
+
+              sleep 2
+          done
+
+          if [ "$MONGO_READY" != "true" ]; then
+              fail_mongodb "MongoDB failed to respond to an administrative ping."
+          fi
+
+          MONGO_URI="mongodb://127.0.0.1:${MONGO_PORT}/verification"
+
+          # Spring Boot 3.x and 4.x use different MongoDB property namespaces.
+          # These overrides apply to verification only (not generated files).
+          if ! {
+              printf 'SPRING_DATA_MONGODB_URI=%s\n' "$MONGO_URI"
+              printf 'SPRING_MONGODB_URI=%s\n' "$MONGO_URI"
+          } >> "$GITHUB_ENV"; then
+              fail_mongodb "Unable to configure the MongoDB verification connection."
+          fi
+
+          post_pass "RUNTIME" "MONGODB_PROVISIONING" 0 \
+              "MongoDB verification database is ready." \
+              "MongoDB ping passed on an isolated runner-local port."
 
       ###########################################################################
       #   Launch Spring Boot
@@ -245,75 +363,91 @@ jobs:
         shell: bash
 
         run: |
-          
           source .github/actions/common/report.sh
 
-          PACKAGE=$(find  \
-              -type f \
-              -name "*.jar" \
-              ! -name "*.original" \
-              ! -name "*-plain.jar" \
-              ! -name "*sources.jar" \
-              ! -name "*javadoc.jar" \
-              | head -1)
+          DATABASE_ARGS=()
 
-          until mysqladmin ping \
-            -h127.0.0.1 \
-            -P3307 \
-            -uroot \
-            -proot \
-            --silent
-            do
-            echo "Waiting for MySQL..."
-            sleep 2
-          done
-          
-          ###########################################################################
-          # declare as env var to use in later steps
-          ###########################################################################          
-          echo "PACKAGE=${PACKAGE}" >> "$GITHUB_ENV"
-          
+          if [ "${HM_DATABASE_TYPE,,}" = "mongodb" ]; then
+              # Never pass relational datasource overrides to a MongoDB system.
+              if [ -z "${SPRING_DATA_MONGODB_URI:-}" ] || [ -z "${SPRING_MONGODB_URI:-}" ]; then
+                  post_fail "RUNTIME" "START_APPLICATION" 0 \
+                      "MongoDB connection was not configured."
+                  post_terminate_runtime
+                  exit 1
+              fi
+
+              DATABASE_ARGS=(
+                  "-Dspring.data.mongodb.uri=$SPRING_DATA_MONGODB_URI"
+                  "-Dspring.mongodb.uri=$SPRING_MONGODB_URI"
+              )
+          else
+              # Preserve the existing MySQL connection for non-MongoDB callers.
+              MYSQL_READY=false
+              for attempt in {1..60}; do
+                  if mysqladmin ping -h127.0.0.1 -P3307 -uroot -proot --silent; then
+                      MYSQL_READY=true
+                      break
+                  fi
+                  echo "Waiting for MySQL..."
+                  sleep 2
+              done
+
+              if [ "$MYSQL_READY" != "true" ]; then
+                  post_fail "RUNTIME" "START_APPLICATION" 0 "MySQL failed to become ready."
+                  post_terminate_runtime
+                  exit 1
+              fi
+
+              DATABASE_ARGS=(
+                  "-Dspring.datasource.url=jdbc:mysql://localhost:3307/harbormaster"
+                  "-Dspring.datasource.username=root"
+                  "-Dspring.datasource.password=root"
+              )
+          fi
+
           echo "Starting $PACKAGE"
 
           export JAVA_TOOL_OPTIONS="-Xmx4g"
-  
+
           java \
             -XX:+HeapDumpOnOutOfMemoryError \
             -XX:HeapDumpPath=./heapdump.hprof \
-            -Ddebug  \
+            -Ddebug \
             -Dserver.port=8080 \
-            -Dspring.datasource.url=jdbc:mysql://localhost:3307/harbormaster \
-            -Dspring.datasource.username=root \
-            -Dspring.datasource.password=root \
+            "${DATABASE_ARGS[@]}" \
             -Dhm.security.authentication=none \
             -jar \
             "$PACKAGE" > runtime.log 2>&1 &
           APP_PID=$!
-          
-          echo "APP_PID=${APP_PID}" >> "$GITHUB_ENV"
-          
+
+          # Keep the PID and Linux start time to stop only this job's process.
+          APP_START_TICKS=$(awk '{print $22}' "/proc/$APP_PID/stat" 2>/dev/null || true)
+          printf 'APP_PID=%s\nAPP_START_TICKS=%s\n' "$APP_PID" "$APP_START_TICKS" >> "$GITHUB_ENV"
+
           sleep 30
-          
-          if ps -p "${APP_PID}" > /dev/null 2>&1; then
-          
+
+          if kill -0 "$APP_PID" 2>/dev/null; then
+
               post_pass \
                   "RUNTIME" \
                   "START_APPLICATION" \
                   40 \
                   "Application started." \
                   "START_APPLICATION: PID ${APP_PID}"
-          
+
           else
-             cat runtime.log
+              cat runtime.log
+
               post_fail \
                   "RUNTIME" \
                   "START_APPLICATION" \
                   0 \
                   "Application failed to start." \
                   "$(tail -20 runtime.log)"
-          
+
               post_terminate_runtime
-          
+              exit 1
+
           fi
 
       ###########################################################################
@@ -325,53 +459,48 @@ jobs:
         shell: bash
 
         run: |
-          
           source .github/actions/common/report.sh
 
-          post_pass \
-              "RUNTIME" \
-              "WAITING_FOR_APP" \
-              0 \
-              "Waiting for system to start." \
-              ""
-          
+          post_pass "RUNTIME" "WAITING_FOR_APP" 0 "Waiting for system to start." ""
+
           MAX_ATTEMPTS=30
           ATTEMPT=1
-          
-          while [ "$ATTEMPT" -le "$MAX_ATTEMPTS" ]; do
-          
-            if curl --fail --silent \
-              http://localhost:8080/actuator/health > /tmp/health.json 2>/dev/null; then
-              
-              echo "Runtime verification passed."
-              cat /tmp/health.json
 
-              exit 0
-            fi
-            
-            if ! kill -0 "$APP_PID" 2>/dev/null; then
-              echo "Application terminated during startup."
-              cat runtime.log
-              exit 1
-            fi
-            
-            sleep 2
-            ATTEMPT=$((ATTEMPT + 1))
-          
+          while [ "$ATTEMPT" -le "$MAX_ATTEMPTS" ]; do
+
+              if ! kill -0 "$APP_PID" 2>/dev/null; then
+                  echo "Application terminated during startup."
+                  cat runtime.log
+                  post_fail "RUNTIME" "APPLICATION_START" 0 \
+                      "Application terminated during startup." "$(tail -20 runtime.log)"
+                  post_terminate_runtime
+                  exit 1
+              fi
+
+              if curl --fail --silent --connect-timeout 3 --max-time 5 \
+                  http://localhost:8080/actuator/health > runtime-health.json 2>/dev/null; then
+                  echo "Application health check passed."
+                  cat runtime-health.json
+                  exit 0
+              fi
+
+              sleep 2
+              ATTEMPT=$((ATTEMPT + 1))
+
           done
-          
+
           echo "Application did not become healthy."
           cat runtime.log
-                    
+
           post_fail \
               "RUNTIME" \
               "APPLICATION_START" \
               0 \
-              "Application failed to start." \
-              "${MESSAGE}"
-          
-          post_terminate_runtime
+              "Application failed to become healthy." \
+              "$(tail -20 runtime.log)"
 
+          post_terminate_runtime
+          exit 1
 
       ###############################################################################
       # Smoke Test
@@ -382,14 +511,20 @@ jobs:
         shell: bash
 
         run: |
-
           source .github/actions/common/report.sh
 
-          RESPONSE=$(curl \
+          : > smoke.out
+          if RESPONSE=$(curl \
               --silent \
+              --connect-timeout 5 \
+              --max-time 30 \
               --write-out "%{http_code}" \
               --output smoke.out \
-              http://localhost:8080/)
+              http://localhost:8080/); then
+              echo "Smoke test HTTP status: $RESPONSE"
+          else
+              RESPONSE="connection failed (${RESPONSE:-000})"
+          fi
 
           if [ "$RESPONSE" = "200" ]; then
 
@@ -412,9 +547,67 @@ jobs:
                   "SMOKE_TEST: HTTP ${RESPONSE}. ${DETAILS}"
 
               post_terminate_runtime
+              exit 1
 
           fi
-          
+
+      ###############################################################################
+      # Stop the application - 0 points
+      # Stop only the process launched by this job, even after runtime failure.
+      ###############################################################################
+
+      - name: Stop Application
+        if: ${{ always() && env.APP_PID != '' }}
+        shell: bash
+        run: |
+          if [[ ! "$APP_PID" =~ ^[0-9]+$ ]] || [ "$APP_PID" -le 1 ] ||
+             [ -z "$APP_START_TICKS" ]; then
+              exit 0
+          fi
+
+          same_process() {
+              local current
+              current=$(awk '{print $22}' "/proc/$APP_PID/stat" 2>/dev/null || true)
+              [ "$current" = "$APP_START_TICKS" ]
+          }
+
+          if same_process; then
+              kill "$APP_PID" 2>/dev/null || true
+              for attempt in {1..10}; do
+                  if ! same_process; then
+                      break
+                  fi
+                  sleep 1
+              done
+
+              if same_process; then
+                  kill -KILL "$APP_PID" 2>/dev/null || true
+              fi
+          fi
+
+      ###############################################################################
+      # MongoDB cleanup - 0 points
+      # Run even after a provisioning, test or package failure. Remove only the
+      # container assigned to this job, including its anonymous data volumes.
+      ###############################################################################
+
+      - name: Stop MongoDB
+        if: ${{ always() && inputs.databaseType == 'mongodb' && env.HM_MONGODB_CONTAINER_ID != '' }}
+        shell: bash
+        run: |
+          source .github/actions/common/report.sh
+
+          if OUTPUT=$(docker rm -f -v "$HM_MONGODB_CONTAINER_ID" 2>&1); then
+              echo "MongoDB verification container and anonymous volumes removed."
+          elif [[ "$OUTPUT" == *"No such container"* ]]; then
+              echo "MongoDB verification container has already been removed."
+          else
+              echo "$OUTPUT"
+              post_fail "RUNTIME" "MONGODB_CLEANUP" 0 "MongoDB cleanup failed." "$OUTPUT"
+              post_terminate_runtime
+              exit 1
+          fi
+
       ###############################################################################
       # Terminate Verification
       ###############################################################################
@@ -425,5 +618,5 @@ jobs:
 
         run: |
           source .github/actions/common/report.sh
-      
+
           post_terminate_runtime false

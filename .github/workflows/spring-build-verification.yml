@@ -52,6 +52,20 @@ on:
         default: ""
         type: string
 
+      # Passed explicitly by the calling verification workflow for MongoDB systems.
+      # Empty preserves the non-MongoDB behavior of existing callers.
+      databaseType:
+        description: Persistence technology selected for verification (mongodb enables MongoDB)
+        required: false
+        default: ""
+        type: string
+
+      mongoImage:
+        description: MongoDB Docker image for isolated verification
+        required: false
+        default: "mongo:8.0"
+        type: string
+
 env:
   RESULT_URL: ${{ inputs.resultUrl }}
   ACTION_TO_CALL: ${{ inputs.actionToCall }}
@@ -63,6 +77,9 @@ jobs:
   build-verification:
 
     runs-on: ${{ inputs.runner }}
+
+    env:
+      HM_MONGODB_CONTAINER_ID: ""
 
     steps:
 
@@ -459,6 +476,101 @@ jobs:
           fi
 
       ###############################################################################
+      # MongoDB provisioning - prerequisite, 0 points
+      # Start only for explicitly selected MongoDB systems. The database is
+      # ephemeral, uses a dynamically assigned loopback port and is not production data.
+      ###############################################################################
+
+      - name: Start MongoDB
+        if: inputs.databaseType == 'mongodb'
+        shell: bash
+        env:
+          MONGO_IMAGE: ${{ inputs.mongoImage }}
+        run: |
+          source .github/actions/common/report.sh
+
+          fail_mongodb() {
+              local detail="$1"
+
+              echo "$detail"
+
+              if [ -n "${HM_MONGODB_CONTAINER_ID:-}" ]; then
+                  docker logs --tail 30 "$HM_MONGODB_CONTAINER_ID" || true
+              fi
+
+              post_fail "BUILD" "MONGODB_PROVISIONING" 0 "MongoDB provisioning failed." "$detail"
+              post_terminate_build
+              exit 1
+          }
+
+          if [ -z "$MONGO_IMAGE" ]; then
+              fail_mongodb "A MongoDB image must be selected."
+          fi
+
+          # Publish only on runner loopback; avoid shared/fixed host ports.
+          # Anonymous data volumes are removed by the cleanup step.
+          if ! HM_MONGODB_CONTAINER_ID=$(docker create \
+              --publish 127.0.0.1::27017/tcp \
+              --label "harbormaster.certification=${CERTIFICATION_IDENTIFIER}" \
+              -- "$MONGO_IMAGE"); then
+              fail_mongodb "Unable to create the MongoDB container."
+          fi
+
+          # Record the container immediately, so always() cleanup runs even
+          # if port discovery, readiness or a subsequent build step fails.
+          if ! printf 'HM_MONGODB_CONTAINER_ID=%s\n' "$HM_MONGODB_CONTAINER_ID" >> "$GITHUB_ENV"; then
+              docker rm -f -v "$HM_MONGODB_CONTAINER_ID" || true
+              fail_mongodb "Unable to register the MongoDB container for cleanup."
+          fi
+
+          if ! docker start "$HM_MONGODB_CONTAINER_ID" >/dev/null; then
+              fail_mongodb "Unable to start the MongoDB container."
+          fi
+
+          if ! MONGO_BINDING=$(docker port "$HM_MONGODB_CONTAINER_ID" 27017/tcp); then
+              fail_mongodb "Unable to discover the mapped MongoDB port."
+          fi
+
+          MONGO_PORT="${MONGO_BINDING##*:}"
+          if [[ ! "$MONGO_BINDING" =~ ^127\.0\.0\.1:[0-9]+$ ]] ||
+             [[ ! "$MONGO_PORT" =~ ^[0-9]+$ ]]; then
+              fail_mongodb "MongoDB did not receive the expected loopback port binding."
+          fi
+
+          # Wait for an actual database ping instead of using a fixed delay.
+          MONGO_READY=false
+          for attempt in {1..60}; do
+              if timeout 5s docker exec "$HM_MONGODB_CONTAINER_ID" mongosh \
+                  "mongodb://127.0.0.1:27017/admin?serverSelectionTimeoutMS=2000" \
+                  --quiet --eval 'quit(db.adminCommand({ping: 1}).ok === 1 ? 0 : 1)' \
+                  >/dev/null 2>&1; then
+                  MONGO_READY=true
+                  break
+              fi
+
+              sleep 2
+          done
+
+          if [ "$MONGO_READY" != "true" ]; then
+              fail_mongodb "MongoDB failed to respond to an administrative ping."
+          fi
+
+          MONGO_URI="mongodb://127.0.0.1:${MONGO_PORT}/verification"
+
+          # Spring Boot 3.x and 4.x use different MongoDB property namespaces.
+          # These overrides apply to verification only (not generated files).
+          if ! {
+              printf 'SPRING_DATA_MONGODB_URI=%s\n' "$MONGO_URI"
+              printf 'SPRING_MONGODB_URI=%s\n' "$MONGO_URI"
+          } >> "$GITHUB_ENV"; then
+              fail_mongodb "Unable to configure the MongoDB verification connection."
+          fi
+
+          post_pass "BUILD" "MONGODB_PROVISIONING" 0 \
+              "MongoDB verification database is ready." \
+              "MongoDB ping passed on an isolated runner-local port."
+
+      ###############################################################################
       # Unit Testing - 20 points
       # A successful command alone does not prove that tests were executed.
       # Require freshly generated standard Surefire/Gradle XML test evidence,
@@ -659,6 +771,29 @@ jobs:
               tail -20 build.log
               MESSAGE=$(tail -20 build.log | tr '\n' ' ')
               post_fail "BUILD" "$STEP" 0 "Application packaging failed." "$MESSAGE"
+              post_terminate_build
+              exit 1
+          fi
+
+      ###############################################################################
+      # MongoDB cleanup - 0 points
+      # Run even after a provisioning, test or package failure. Remove only the
+      # container assigned to this job, including its anonymous data volumes.
+      ###############################################################################
+
+      - name: Stop MongoDB
+        if: ${{ always() && inputs.databaseType == 'mongodb' && env.HM_MONGODB_CONTAINER_ID != '' }}
+        shell: bash
+        run: |
+          source .github/actions/common/report.sh
+
+          if OUTPUT=$(docker rm -f -v "$HM_MONGODB_CONTAINER_ID" 2>&1); then
+              echo "MongoDB verification container and anonymous volumes removed."
+          elif [[ "$OUTPUT" == *"No such container"* ]]; then
+              echo "MongoDB verification container has already been removed."
+          else
+              echo "$OUTPUT"
+              post_fail "BUILD" "MONGODB_CLEANUP" 0 "MongoDB cleanup failed." "$OUTPUT"
               post_terminate_build
               exit 1
           fi

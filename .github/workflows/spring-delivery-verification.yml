@@ -86,7 +86,29 @@ on:
         default: latest
         type: string
 
+      # Passed explicitly by the calling verification workflow for MongoDB systems.
+      # Empty preserves the non-MongoDB behavior of existing callers.
+      databaseType:
+        description: Persistence technology selected for verification (mongodb enables MongoDB)
+        required: false
+        default: ""
+        type: string
+
+      mongoImage:
+        description: MongoDB Docker image for isolated verification
+        required: false
+        default: "mongo:8.0"
+        type: string
+
+      saveDockerImage:
+        description: Store the built application image as a workflow artifact
+        required: false
+        default: false
+        type: boolean
+
 env:
+  HM_DATABASE_TYPE:             ${{ inputs.databaseType }}
+  IMAGE_REF:                    ${{ inputs.dockerOrg }}/${{ inputs.dockerRepository }}:${{ inputs.dockerTag }}
   RESULT_URL:                   ${{ inputs.resultUrl }}
   ACTION_TO_CALL:               ${{ inputs.actionToCall }}
   CERTIFICATION_IDENTIFIER:     ${{ inputs.certificationIdentifier }}
@@ -107,11 +129,19 @@ jobs:
 
     runs-on: ${{ inputs.runner }}
 
+    env:
+      HM_MONGODB_NETWORK_ID: ""
+      HM_MONGODB_CONTAINER_ID: ""
+      HM_APP_CONTAINER_ID: ""
+      HM_APP_PORT: ""
+      HM_IMAGE_PUBLICATION_STATUS: ""
+
     services:
 
       mysql:
 
-        image: mysql:8.4
+        # Retain the existing MySQL path for non-MongoDB callers.
+        image: ${{ inputs.databaseType != 'mongodb' && 'mysql:8.4' || '' }}
 
         env:
 
@@ -141,6 +171,27 @@ jobs:
           ref: ${{ inputs.branch }}
 
       ###########################################################################
+      # Always use report.sh from the verification workflow commit (not app branch)
+      ###########################################################################
+
+      - name: Overlay verification report.sh
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ github.repository }}
+          ref: ${{ github.sha }}
+          path: .hm-verification-overlay
+          sparse-checkout: |
+            .github/actions/common
+          sparse-checkout-cone-mode: false
+
+      - name: Install verification report.sh
+        shell: bash
+        run: |
+          mkdir -p .github/actions/common
+          cp -f .hm-verification-overlay/.github/actions/common/report.sh .github/actions/common/report.sh
+          chmod +x .github/actions/common/report.sh
+
+      ###########################################################################
       #   Announce start of delivery verification
       ###########################################################################
 
@@ -149,15 +200,15 @@ jobs:
         shell: bash
 
         run: |
-          
+
           source .github/actions/common/report.sh
-          
+
           post_pass \
                         "DELIVERY" \
                         "STARTING_DELIVERY" \
                         0 \
                         "Delivery verification starting..." \
-                        "" 
+                        ""
 
       ###########################################################################
       #   Download pre-built artifact
@@ -177,29 +228,30 @@ jobs:
         shell: bash
 
         run: |
-          
+
           source .github/actions/common/report.sh
-          
+
           if [ -f Dockerfile ]; then
-          
+
               post_pass \
                   "DELIVERY" \
                   "VERIFY_DOCKERFILE" \
                   5 \
                   "Dockerfile located." \
                   "VERIFY_DOCKERFILE: Dockerfile exists."
-          
+
           else
-          
+
               post_fail \
                   "DELIVERY" \
                   "VERIFY_DOCKERFILE" \
                   0 \
                   "Dockerfile not found." \
                   "VERIFY_DOCKERFILE: Unable to locate Dockerfile."
-          
+
               post_terminate_delivery
-          
+              exit 1
+
           fi
 
       ###############################################################################
@@ -211,9 +263,9 @@ jobs:
         shell: bash
 
         run: |
-          
+
           source .github/actions/common/report.sh
-          
+
             post_pass \
                 "DELIVERY" \
                 "SETTING_UP_DOCKER" \
@@ -233,9 +285,9 @@ jobs:
         shell: bash
 
         run: |
-          
+
           source .github/actions/common/report.sh
-          
+
             post_pass \
                 "DELIVERY" \
                 "DOCKER_LOGIN" \
@@ -282,6 +334,7 @@ jobs:
                   "Verify the registry URL, username and password."
 
               post_terminate_delivery
+              exit 1
 
           fi
 
@@ -294,37 +347,34 @@ jobs:
         shell: bash
 
         run: |
-          
           source .github/actions/common/report.sh
-                             
+
           echo "Running docker build..."
-                    
-          docker build --progress=plain -t "${{ inputs.dockerOrg }}/${{ inputs.dockerRepository }}:${{ inputs.dockerTag }}" .
-                    
-          if [ $? -eq 0 ]; then
-          
+
+          if docker build --progress=plain -t "$IMAGE_REF" . 2>&1 | tee docker-build.log; then
+
               post_pass \
                   "DELIVERY" \
                   "DOCKER_BUILD" \
                   20 \
                   "Docker image built successfully." \
-                  "DOCKER_BUILD: ${{ inputs.dockerRepository }}:${{ inputs.dockerTag }}"
-          
+                  "DOCKER_BUILD: $IMAGE_REF"
+
           else
-          
+
               MESSAGE=$(tail -20 docker-build.log | tr '\n' ' ')
-          
+
               post_fail \
                   "DELIVERY" \
                   "DOCKER_BUILD" \
                   0 \
                   "Docker build failed." \
-                  "${MESSAGE}"
-          
-              post_terminate_delivery
-          
-          fi
+                  "$MESSAGE"
 
+              post_terminate_delivery
+              exit 1
+
+          fi
 
       ###############################################################################
       # Verify Docker Image
@@ -335,31 +385,30 @@ jobs:
         shell: bash
 
         run: |
-          
+
           source .github/actions/common/report.sh
-          
-          IMAGE=$(docker images -q "${{ inputs.dockerOrg }}/${{ inputs.dockerRepository }}:${{ inputs.dockerTag }}")
-          
-          if [ -n "$IMAGE" ]; then
-          
+
+          if IMAGE=$(docker image inspect --format '{{.Id}}' "$IMAGE_REF") && [ -n "$IMAGE" ]; then
+
               post_pass \
                   "DELIVERY" \
                   "VERIFY_IMAGE" \
                   15 \
                   "Docker image verified." \
                   "VERIFY_IMAGE: ${IMAGE}"
-          
+
           else
-          
+
               post_fail \
                   "DELIVERY" \
                   "VERIFY_IMAGE" \
                   0 \
                   "Docker image missing." \
                   "VERIFY_IMAGE: Image not found."
-          
+
               post_terminate_delivery
-          
+              exit 1
+
           fi
 
       ###############################################################################
@@ -367,6 +416,7 @@ jobs:
       ###############################################################################
 
       - name: Wait For MySQL
+        if: inputs.databaseType != 'mongodb'
 
         shell: bash
 
@@ -401,6 +451,95 @@ jobs:
               "MySQL service did not become ready within 120 seconds."
 
           post_terminate_delivery
+          exit 1
+
+      ###############################################################################
+      # MongoDB provisioning - prerequisite, 0 points
+      # A job-owned bridge network connects MongoDB and the application.
+      # No MongoDB port is published on the runner or outside it.
+      ###############################################################################
+
+      - name: Start MongoDB
+        if: inputs.databaseType == 'mongodb'
+        shell: bash
+        env:
+          MONGO_IMAGE: ${{ inputs.mongoImage }}
+        run: |
+          source .github/actions/common/report.sh
+
+          fail_mongodb() {
+              local detail="$1"
+              echo "$detail"
+              if [ -n "${HM_MONGODB_CONTAINER_ID:-}" ]; then
+                  docker logs --tail 30 "$HM_MONGODB_CONTAINER_ID" || true
+              fi
+              post_fail "DELIVERY" "MONGODB_PROVISIONING" 0 "MongoDB provisioning failed." "$detail"
+              post_terminate_delivery
+              exit 1
+          }
+
+          if [ -z "$MONGO_IMAGE" ]; then
+              fail_mongodb "A MongoDB image must be selected."
+          fi
+
+          NETWORK_NAME="hm-mongodb-$(cat /proc/sys/kernel/random/uuid)"
+
+          if ! HM_MONGODB_NETWORK_ID=$(docker network create --driver bridge \
+              --label "harbormaster.certification=${CERTIFICATION_IDENTIFIER}" \
+              -- "$NETWORK_NAME"); then
+              fail_mongodb "Unable to create the MongoDB verification network."
+          fi
+
+          if ! printf 'HM_MONGODB_NETWORK_ID=%s\n' "$HM_MONGODB_NETWORK_ID" >> "$GITHUB_ENV"; then
+              docker network rm "$HM_MONGODB_NETWORK_ID" || true
+              fail_mongodb "Unable to register the network for cleanup."
+          fi
+
+          if ! HM_MONGODB_CONTAINER_ID=$(docker create \
+              --network "$HM_MONGODB_NETWORK_ID" \
+              --network-alias mongodb \
+              --label "harbormaster.certification=${CERTIFICATION_IDENTIFIER}" \
+              -- "$MONGO_IMAGE"); then
+              fail_mongodb "Unable to create the MongoDB container."
+          fi
+
+          if ! printf 'HM_MONGODB_CONTAINER_ID=%s\n' "$HM_MONGODB_CONTAINER_ID" >> "$GITHUB_ENV"; then
+              docker rm -f -v "$HM_MONGODB_CONTAINER_ID" || true
+              fail_mongodb "Unable to register the MongoDB container for cleanup."
+          fi
+
+          if ! docker start "$HM_MONGODB_CONTAINER_ID" >/dev/null; then
+              fail_mongodb "Unable to start the MongoDB container."
+          fi
+
+          MONGO_READY=false
+          for attempt in {1..60}; do
+              if timeout 5s docker exec "$HM_MONGODB_CONTAINER_ID" mongosh \
+                  "mongodb://127.0.0.1:27017/admin?serverSelectionTimeoutMS=2000" \
+                  --quiet --eval 'quit(db.adminCommand({ping: 1}).ok === 1 ? 0 : 1)' \
+                  >/dev/null 2>&1; then
+                  MONGO_READY=true
+                  break
+              fi
+
+              sleep 2
+          done
+
+          if [ "$MONGO_READY" != "true" ]; then
+              fail_mongodb "MongoDB failed to respond to an administrative ping."
+          fi
+
+          MONGO_URI="mongodb://mongodb:27017/verification"
+          if ! {
+              printf 'SPRING_DATA_MONGODB_URI=%s\n' "$MONGO_URI"
+              printf 'SPRING_MONGODB_URI=%s\n' "$MONGO_URI"
+          } >> "$GITHUB_ENV"; then
+              fail_mongodb "Unable to configure the MongoDB verification connection."
+          fi
+
+          post_pass "DELIVERY" "MONGODB_PROVISIONING" 0 \
+              "MongoDB verification database is ready." \
+              "MongoDB ping passed on the job-specific Docker network."
 
       ###############################################################################
       # Run Container
@@ -411,42 +550,90 @@ jobs:
         shell: bash
 
         run: |
-          
           source .github/actions/common/report.sh
-          
-          # Container must reach GitHub Actions MySQL service on the host.
-          # Pass DB settings the same way runtime does (workflow owns credentials).
-          docker run -d --name ${CONTAINER_NAME} -p 8080:8080 \
-            --add-host=host.docker.internal:host-gateway \
-            -e SERVER_PORT=8080 \
-            -e SPRING_DATASOURCE_URL='jdbc:mysql://host.docker.internal:3306/harbormaster' \
-            -e SPRING_DATASOURCE_USERNAME=root \
-            -e SPRING_DATASOURCE_PASSWORD=root \
-            -e SPRING_DATASOURCE_DRIVER_CLASS_NAME=com.mysql.cj.jdbc.Driver \
-            -e SPRING_JPA_DATABASE_PLATFORM=org.hibernate.dialect.MySQL8Dialect \
-            ${{ inputs.dockerOrg }}/${{ inputs.dockerRepository }}:${{ inputs.dockerTag }}
-          
-          if [ $? -eq 0 ]; then
-          
-              post_pass \
-                  "DELIVERY" \
-                  "RUN_CONTAINER" \
-                  20 \
-                  "Container ${CONTAINER_NAME} started." \
-                  "RUN_CONTAINER: ${CONTAINER_NAME}"
-          
-          else
-          
-              post_fail \
-                  "DELIVERY" \
-                  "RUN_CONTAINER" \
-                  0 \
-                  "Unable to start container ${CONTAINER_NAME}." \
-                  "RUN_CONTAINER: docker run failed on ${CONTAINER_NAME}."
-          
+
+          fail_container() {
+              local detail="$1"
+              if [ -n "${HM_APP_CONTAINER_ID:-}" ]; then
+                  docker logs --tail 30 "$HM_APP_CONTAINER_ID" || true
+              fi
+              post_fail "DELIVERY" "RUN_CONTAINER" 0 "Unable to start application container." "$detail"
               post_terminate_delivery
-          
+              exit 1
+          }
+
+          NETWORK_ARGS=()
+          DATABASE_ARGS=()
+
+          if [ "${HM_DATABASE_TYPE,,}" = "mongodb" ]; then
+
+              if [ -z "$HM_MONGODB_NETWORK_ID" ] ||
+                 [ -z "${SPRING_DATA_MONGODB_URI:-}" ] ||
+                 [ -z "${SPRING_MONGODB_URI:-}" ]; then
+                  fail_container "MongoDB verification network or connection URI is missing."
+              fi
+
+              NETWORK_ARGS=(--network "$HM_MONGODB_NETWORK_ID")
+              DATABASE_ARGS=(
+                  -e "SPRING_DATA_MONGODB_URI=$SPRING_DATA_MONGODB_URI"
+                  -e "SPRING_MONGODB_URI=$SPRING_MONGODB_URI"
+              )
+
+          else
+
+              # Preserve the host-based MySQL connection for existing callers.
+              NETWORK_ARGS=(--add-host=host.docker.internal:host-gateway)
+              DATABASE_ARGS=(
+                  -e "SPRING_DATASOURCE_URL=jdbc:mysql://host.docker.internal:3306/harbormaster"
+                  -e "SPRING_DATASOURCE_USERNAME=root"
+                  -e "SPRING_DATASOURCE_PASSWORD=root"
+                  -e "SPRING_DATASOURCE_DRIVER_CLASS_NAME=com.mysql.cj.jdbc.Driver"
+                  -e "SPRING_JPA_DATABASE_PLATFORM=org.hibernate.dialect.MySQLDialect"
+              )
+
           fi
+
+          # Unique name plus dynamically assigned runner-loopback port avoids
+          # collisions with application containers from other verification jobs.
+          CONTAINER_NAME="harbormaster-verification-$(cat /proc/sys/kernel/random/uuid)"
+
+          if ! HM_APP_CONTAINER_ID=$(docker create \
+              --name "$CONTAINER_NAME" \
+              --publish 127.0.0.1::8080/tcp \
+              --label "harbormaster.certification=${CERTIFICATION_IDENTIFIER}" \
+              "${NETWORK_ARGS[@]}" \
+              -e SERVER_PORT=8080 \
+              "${DATABASE_ARGS[@]}" \
+              -- "$IMAGE_REF"); then
+              fail_container "Docker application container creation failed."
+          fi
+
+          if ! printf 'HM_APP_CONTAINER_ID=%s\nCONTAINER_NAME=%s\n' "$HM_APP_CONTAINER_ID" "$CONTAINER_NAME" >> "$GITHUB_ENV"; then
+              docker rm -f -v "$HM_APP_CONTAINER_ID" || true
+              fail_container "Unable to register the application container for cleanup."
+          fi
+
+          if ! docker start "$HM_APP_CONTAINER_ID" >/dev/null; then
+              fail_container "Docker application container startup failed."
+          fi
+
+          if ! APP_BINDING=$(docker port "$HM_APP_CONTAINER_ID" 8080/tcp); then
+              fail_container "Unable to discover the application's mapped port."
+          fi
+          HM_APP_PORT="${APP_BINDING##*:}"
+          if [[ ! "$APP_BINDING" =~ ^127\.0\.0\.1:[0-9]+$ ]]; then
+              fail_container "Application did not receive the expected loopback port."
+          fi
+          if ! printf 'HM_APP_PORT=%s\n' "$HM_APP_PORT" >> "$GITHUB_ENV"; then
+              fail_container "Unable to register the application port for the health check."
+          fi
+
+          post_pass \
+              "DELIVERY" \
+              "RUN_CONTAINER" \
+              20 \
+              "Container ${CONTAINER_NAME} started." \
+              "RUN_CONTAINER: ${CONTAINER_NAME}"
 
       ###############################################################################
       # Verify Container
@@ -457,39 +644,48 @@ jobs:
         shell: bash
 
         run: |
-          
           source .github/actions/common/report.sh
-          
-          for i in {1..90}; do
-          
-              if curl -fs http://localhost:8080/actuator/health >/dev/null; then
-          
+
+          HEALTH_URL="http://127.0.0.1:${HM_APP_PORT}/actuator/health"
+
+          for attempt in {1..90}; do
+
+              if ! RUNNING=$(docker inspect --format '{{.State.Running}}' "$HM_APP_CONTAINER_ID" 2>/dev/null) ||
+                 [ "$RUNNING" != "true" ]; then
+                  echo "Application container stopped before reaching health."
+                  break
+              fi
+
+              if curl --fail --silent --connect-timeout 3 --max-time 5 \
+                  "$HEALTH_URL" >/dev/null; then
+
                   post_pass \
                       "DELIVERY" \
                       "CONTAINER_HEALTH" \
                       15 \
                       "Container health check passed." \
                       "CONTAINER_HEALTH: Application reported UP."
-          
+
                   exit 0
-          
+
               fi
-          
+
               sleep 2
-          
+
           done
-          
-          LOG=$(docker logs ${CONTAINER_NAME} | tail -20 | tr '\n' ' ')
-          
+
+          LOG=$(docker logs --tail 20 "$HM_APP_CONTAINER_ID" 2>&1 | tr '\n' ' ' || true)
+          echo "$LOG"
+
           post_fail \
               "DELIVERY" \
               "CONTAINER_HEALTH" \
               0 \
               "Container failed health check." \
-              "${LOG}"
-          
-          post_terminate_delivery
+              "$LOG"
 
+          post_terminate_delivery
+          exit 1
 
       ###########################################################################
       # Push Image
@@ -500,62 +696,63 @@ jobs:
         shell: bash
 
         run: |
-          
           source .github/actions/common/report.sh
 
+          # Record publication outcome, but award the final 15 points only
+          # after optional artifact storage and cleanup have succeeded.
           if [[ "$DOCKER_PUBLISH" == "false" ]]; then
-            post_pass \
-              "DELIVERY" \
-              "DOCKER_PUBLISH_NOT_APPLICABLE" \
-              15 \
-              "Publishing to Docker not enabled..." \
-              ""
-            
-            exit 0
+              echo "Publishing to Docker not enabled."
+              echo "HM_IMAGE_PUBLICATION_STATUS=not_applicable" >> "$GITHUB_ENV"
+              exit 0
           fi
-  
-          if docker push ${{ inputs.dockerOrg }}/${{ inputs.dockerRepository }}:${{ inputs.dockerTag }}; then
-          
-            post_pass \
-              "DELIVERY" \
-              "PUBLISH_IMAGE" \
-              15 \
-              "Docker image published successfully." \
-              "PUBLISH_IMAGE: ${{ inputs.dockerRepository }}:${{ inputs.dockerTag }}"
-    
-          else
-            
-            post_fail \
-              "DELIVERY" \
-              "PUBLISH_IMAGE" \
-              0 \
-              "Docker image publication failed." \
-              "PUBLISH_IMAGE: Unable to push ${{ inputs.dockerRepository }}:${{ inputs.dockerTag }}"
-        
-              post_terminate_delivery
-      
-            fi
 
+          if docker push "$IMAGE_REF"; then
+              echo "HM_IMAGE_PUBLICATION_STATUS=published" >> "$GITHUB_ENV"
+          else
+              post_fail \
+                  "DELIVERY" \
+                  "PUBLISH_IMAGE" \
+                  0 \
+                  "Docker image publication failed." \
+                  "PUBLISH_IMAGE: Unable to push $IMAGE_REF"
+
+              post_terminate_delivery
+              exit 1
+          fi
 
       ###########################################################################
       #   Store the image as an artifact
       ###########################################################################
 
       - name: Store Docker Image
-
+        if: inputs.saveDockerImage
+        shell: bash
         run: |
-        
-          if [ "${{ inputs.saveDockerImage }}" = "TRUE" ]; then
-            docker save ${{ inputs.dockerRepository }}:${{ inputs.dockerTag }}:latest -o ${CONTAINER_NAME}.tar
+          source .github/actions/common/report.sh
+
+          if ! docker save -o "${CONTAINER_NAME}.tar" "$IMAGE_REF"; then
+              post_fail "DELIVERY" "STORE_IMAGE" 0 "Unable to store the Docker image."
+              post_terminate_delivery
+              exit 1
           fi
 
-      - uses: actions/upload-artifact@v4
-
+      - name: Upload Docker Image Artifact
+        if: inputs.saveDockerImage
+        id: upload_docker_image
+        uses: actions/upload-artifact@v4
         with:
-
           name: docker-image
-
           path: ${{ env.CONTAINER_NAME }}.tar
+          if-no-files-found: error
+
+      - name: Report Docker Image Artifact Failure
+        if: ${{ failure() && steps.upload_docker_image.outcome == 'failure' }}
+        shell: bash
+        run: |
+          source .github/actions/common/report.sh
+          post_fail "DELIVERY" "STORE_IMAGE" 0 "Unable to upload the Docker image artifact."
+          post_terminate_delivery
+          exit 1
 
       ###############################################################################
       # Cleanup
@@ -566,36 +763,76 @@ jobs:
         if: always()
 
         shell: bash
+        env:
+          DOCKER_LOGIN_OUTCOME: ${{ steps.docker_login.outcome }}
 
         run: |
-          
-          source .github/actions/common/report.sh
+          # The report helper may not exist if checkout failed.
+          # Still clean resources allocated by this job (if any).
+          REPORT_AVAILABLE=false
+          if [ -f .github/actions/common/report.sh ]; then
+              source .github/actions/common/report.sh
+              REPORT_AVAILABLE=true
+          fi
 
-          ###########################################################################
-          # stop the image
-          ###########################################################################
-          
-          docker stop ${CONTAINER_NAME} >/dev/null 2>&1 || true
-          
-          ###########################################################################
-          # remove the image
-          ###########################################################################
-          
-          docker rm ${CONTAINER_NAME} >/dev/null 2>&1 || true
+          CLEANUP_FAILED=false
 
-          ###########################################################################
-          # Logout
-          ###########################################################################
+          remove_container() {
+              local id="$1"
+              local output
+              if [ -z "$id" ]; then
+                  return 0
+              fi
+              if output=$(docker rm -f -v "$id" 2>&1); then
+                  echo "Removed verification container $id and its anonymous volumes."
+              elif [[ "$output" == *"No such container"* ]]; then
+                  echo "Verification container $id is already absent."
+              else
+                  echo "$output"
+                  CLEANUP_FAILED=true
+              fi
+          }
 
-          docker logout ${{ inputs.dockerHost }}
-          
-          post_pass \
-              "DELIVERY" \
-              "CLEANUP" \
-              0 \
-              "Container stopped and removed locally." \
-              "CLEANUP: Docker resources cleaned up."
+          # Remove application first, then database, then their private network.
+          # Never remove another job's containers by a shared name.
+          remove_container "$HM_APP_CONTAINER_ID"
+          remove_container "$HM_MONGODB_CONTAINER_ID"
 
+          if [ -n "$HM_MONGODB_NETWORK_ID" ]; then
+              if OUTPUT=$(docker network rm "$HM_MONGODB_NETWORK_ID" 2>&1); then
+                  echo "Removed MongoDB verification network."
+              elif [[ "$OUTPUT" == *"not found"* ]] || [[ "$OUTPUT" == *"No such network"* ]]; then
+                  echo "MongoDB verification network is already absent."
+              else
+                  echo "$OUTPUT"
+                  CLEANUP_FAILED=true
+              fi
+          fi
+
+          if [ "$DOCKER_LOGIN_OUTCOME" = "success" ]; then
+              if [ -n "$REGISTRY_HOST" ]; then
+                  docker logout "$REGISTRY_HOST" || CLEANUP_FAILED=true
+              else
+                  docker logout || CLEANUP_FAILED=true
+              fi
+          fi
+
+          if [ "$CLEANUP_FAILED" = "true" ]; then
+              if [ "$REPORT_AVAILABLE" = "true" ]; then
+                  post_fail "DELIVERY" "CLEANUP" 0 "Docker resource cleanup failed."
+                  post_terminate_delivery
+              fi
+              exit 1
+          fi
+
+          if [ "$REPORT_AVAILABLE" = "true" ]; then
+              post_pass \
+                  "DELIVERY" \
+                  "CLEANUP" \
+                  0 \
+                  "Verification containers and network cleaned up." \
+                  "CLEANUP: Docker resources cleaned up."
+          fi
 
       ###############################################################################
       # Terminate Verification
@@ -616,10 +853,31 @@ jobs:
       # Terminate Verification
       ###############################################################################
 
+      - name: Report Image Publication
+        shell: bash
+        run: |
+          source .github/actions/common/report.sh
+
+          case "$HM_IMAGE_PUBLICATION_STATUS" in
+              not_applicable)
+                  post_pass "DELIVERY" "DOCKER_PUBLISH_NOT_APPLICABLE" 15 \
+                      "Publishing to Docker not enabled..." ""
+                  ;;
+              published)
+                  post_pass "DELIVERY" "PUBLISH_IMAGE" 15 \
+                      "Docker image published successfully." "PUBLISH_IMAGE: $IMAGE_REF"
+                  ;;
+              *)
+                  post_fail "DELIVERY" "PUBLISH_IMAGE" 0 "Docker publication status is missing."
+                  post_terminate_delivery
+                  exit 1
+                  ;;
+          esac
+
       - name: Terminate Verification
         shell: bash
 
         run: |
           source .github/actions/common/report.sh
-          
+
           post_terminate_delivery false

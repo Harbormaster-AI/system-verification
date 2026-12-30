@@ -1,150 +1,29 @@
 name: Harbormaster Verification
 run-name: >
-  Verification ${{ inputs.projectName }}
+  Verification ${{ (fromJSON(inputs.verificationOptions).projectName || '') }}
 
 on:
   workflow_dispatch:
 
     inputs:
 
-      technology:
-        description: Technology to verify (spring, go, angular, etc.)
+      verificationOptions:
+        description: Harbormaster verification request as a JSON object (all former input names)
         required: true
         type: string
 
-      runner:
-        description: GitHub runner
-        required: false
-        default: ubuntu-latest
-        type: string
-
-      resultUrl:
-        description: URL to post certification progress
-        required: false
-        default: "http://localhost:3000"
-        type: string
-
-      actionToCall:
-        description: action to call when posting to URL
-        required: true
-        default: "updateSystemVerificationProgress"
-        type: string
-
-      branch:
-        description: Branch to checkout
-        required: true
-        default: ""
-        type: string
-
-      repository:
-        description: "App repo (owner/name). Empty = this repo / temp verification branch."
-        required: false
-        default: ""
-        type: string
-
-      gitHubToken:
-        description: Token to securely access APIs and other capabilities on behalf of the caller
-        required: true
-        type: string
-
-      projectName:
-        description: Name of project verifying
-        required: false
-        default: ""
-        type: string
-
-      certificationIdentifier:
-        description: Certification Identifier
-        required: true
-        type: string
-
-      appName:
-        description: Application Name
-        required: true
-        type: string
-
-      languageName:
-        description: The core language  of the system
-        required: false
-        default: ""
-        type: string
-
-      languageVersion:
-        description: The core language version of the system
-        required: true
-        type: string
-
-      cloudDeploy:
-        description: Whether to run Terraform cloud deploy after delivery
-        required: false
-        default: true
-        type: boolean
-
-      cloudPublish:
-        description: Flag indicating to publish to the cloud
-        required: false
-        default: false
-        type: boolean
-
-      dockerPublish:
-        description: Flag indicating to publish the docker image
-        required: false
-        default: false
-        type: boolean
-
-      dockerInUse:
-        description: Flag indicating to use docker
-        required: false
-        default: false
-        type: boolean
-
-      dockerHost:
-        description: Docker registry host
-        required: false
-        default: ""
-        type: string
-
-      dockerOrg:
-        description: Docker organization
-        required: false
-        default: ""
-        type: string
-
-      dockerRepository:
-        description: Docker repository
-        required: false
-        default: ""
-        type: string
-
-      dockerTag:
-        description: Docker image tag
-        required: false
-        default: latest
-        type: string
-
-      destinationRepoOwner:
-        description: The owner of the final commit of the formatted source code
-        required: false
-        default: ""
-        type: string
-
-      destinationRepository:
-        description: Where to finally commit the source code
-        required: false
-        default: ""
-        type: string
-
-      publishRepo:
-        description: Whether or not to publish the source code
-        required: false
-        default: true
-        type: boolean
+# This workflow accepts a single JSON-encoded input. Reusable workflows retain
+# their existing typed signatures. Optional settings use the original defaults.
+# Boolean values may be JSON booleans or strings "true"/"false".
+# Additional properties are accepted for forward compatibility but only mapped
+# properties affect the current reusable workflows.
+# Do not print the request; it can contain caller-specific credentials.
 
 env:
-  RESULT_URL: ${{ inputs.resultUrl }}
-  ACTION_TO_CALL: ${{ inputs.actionToCall }}
-  CERTIFICATION_IDENTIFIER: ${{ inputs.certificationIdentifier }}
-  APP_NAME: ${{ inputs.appName }}
+  RESULT_URL: ${{ (fromJSON(inputs.verificationOptions).resultUrl || 'http://localhost:3000') }}
+  ACTION_TO_CALL: ${{ (fromJSON(inputs.verificationOptions).actionToCall || 'updateSystemVerificationProgress') }}
+  CERTIFICATION_IDENTIFIER: ${{ (fromJSON(inputs.verificationOptions).certificationIdentifier || '') }}
+  APP_NAME: ${{ (fromJSON(inputs.verificationOptions).appName || '') }}
 
 ###############################################################################
 # Spring Boot
@@ -152,109 +31,184 @@ env:
 
 jobs:
 
+  validate-options:
+    name: Validate Verification Options
+    runs-on: ${{ fromJSON(inputs.verificationOptions).runner || 'ubuntu-latest' }}
+    timeout-minutes: 5
+    permissions: {}
+    steps:
+      - name: Validate JSON verification request
+        shell: bash
+        run: |
+          python3 - <<'PYTHON'
+          import json
+          import os
+          import sys
+
+          # Read the event file rather than printing the request or putting its
+          # contents into the generated shell script or step environment.
+          try:
+              with open(os.environ["GITHUB_EVENT_PATH"], encoding="utf-8") as event:
+                  options = json.loads(json.load(event)["inputs"]["verificationOptions"])
+          except (OSError, ValueError, KeyError, TypeError):
+              sys.exit("Invalid or missing verificationOptions JSON.")
+          if not isinstance(options, dict):
+              sys.exit("verificationOptions must contain a JSON object.")
+
+          # actionToCall retains its existing default. branch and languageVersion
+          # must be present, but retain the ability to supply an explicit empty string.
+          required = (
+              "technology", "branch", "gitHubToken",
+              "certificationIdentifier", "appName", "languageVersion",
+          )
+          nonblank = ("technology", "gitHubToken", "certificationIdentifier", "appName")
+          strings = (
+              "technology", "runner", "resultUrl", "actionToCall", "branch",
+              "repository", "gitHubToken", "projectName", "certificationIdentifier",
+              "appName", "languageName", "languageVersion", "dockerHost", "dockerOrg",
+              "dockerRepository", "dockerTag", "destinationRepoOwner",
+              "destinationRepository", "databaseType", "mongoImage",
+          )
+          flags = (
+              "cloudDeploy", "cloudPublish", "dockerPublish", "dockerInUse",
+              "publishRepo", "saveDockerImage",
+          )
+
+          errors = []
+          for key in required:
+              if key not in options:
+                  errors.append(f"Missing required property: {key}")
+          for key in strings:
+              if key in options and not isinstance(options[key], str):
+                  errors.append(f"{key} must be a string.")
+          for key in nonblank:
+              if isinstance(options.get(key), str) and not options[key].strip():
+                  errors.append(f"{key} must not be empty.")
+          for key in flags:
+              if key in options:
+                  value = options[key]
+                  if not (isinstance(value, bool) or
+                          isinstance(value, str) and value.lower() in ("true", "false")):
+                      errors.append(f"{key} must be true or false.")
+
+          if errors:
+              for error in errors:
+                  print(error, file=sys.stderr)
+              sys.exit(1)
+          print("Verification options are valid.")
+          PYTHON
+
   spring-prebuild:
 
-    if: ${{ contains(fromJSON('["spring","springboot","spring-boot"]'), inputs.technology) }}
+    needs: validate-options
+
+    if: ${{ contains(fromJSON('["spring","springboot","spring-boot"]'), (fromJSON(inputs.verificationOptions).technology || '')) }}
 
     uses: ./.github/workflows/spring-prebuild-verification.yml
 
     with:
-      runner: ${{ inputs.runner }}
-      resultUrl: ${{ inputs.resultUrl }}
-      actionToCall: ${{ inputs.actionToCall }}
-      branch: ${{ inputs.branch }}
-      certificationIdentifier: ${{ inputs.certificationIdentifier }}
-      appName: ${{ inputs.appName }}
-      languageName: ${{ inputs.languageName }}
-      languageVersion: ${{ inputs.languageVersion }}
+      runner: ${{ (fromJSON(inputs.verificationOptions).runner || 'ubuntu-latest') }}
+      resultUrl: ${{ (fromJSON(inputs.verificationOptions).resultUrl || 'http://localhost:3000') }}
+      actionToCall: ${{ (fromJSON(inputs.verificationOptions).actionToCall || 'updateSystemVerificationProgress') }}
+      branch: ${{ (fromJSON(inputs.verificationOptions).branch || '') }}
+      certificationIdentifier: ${{ (fromJSON(inputs.verificationOptions).certificationIdentifier || '') }}
+      appName: ${{ (fromJSON(inputs.verificationOptions).appName || '') }}
+      languageName: ${{ (fromJSON(inputs.verificationOptions).languageName || '') }}
+      languageVersion: ${{ (fromJSON(inputs.verificationOptions).languageVersion || '') }}
 
   spring-build:
 
-    if: ${{ contains(fromJSON('["spring","springboot","spring-boot"]'), inputs.technology) }}
+    if: ${{ contains(fromJSON('["spring","springboot","spring-boot"]'), (fromJSON(inputs.verificationOptions).technology || '')) }}
 
     needs: spring-prebuild
 
     uses: ./.github/workflows/spring-build-verification.yml
 
     with:
-      runner: ${{ inputs.runner }}
-      resultUrl: ${{ inputs.resultUrl }}
-      actionToCall: ${{ inputs.actionToCall }}
-      branch: ${{ inputs.branch }}
-      certificationIdentifier: ${{ inputs.certificationIdentifier }}
-      appName: ${{ inputs.appName }}
-      languageName: ${{ inputs.languageName }}
-      languageVersion: ${{ inputs.languageVersion }}
+      runner: ${{ (fromJSON(inputs.verificationOptions).runner || 'ubuntu-latest') }}
+      resultUrl: ${{ (fromJSON(inputs.verificationOptions).resultUrl || 'http://localhost:3000') }}
+      actionToCall: ${{ (fromJSON(inputs.verificationOptions).actionToCall || 'updateSystemVerificationProgress') }}
+      branch: ${{ (fromJSON(inputs.verificationOptions).branch || '') }}
+      certificationIdentifier: ${{ (fromJSON(inputs.verificationOptions).certificationIdentifier || '') }}
+      appName: ${{ (fromJSON(inputs.verificationOptions).appName || '') }}
+      databaseType:              ${{ (fromJSON(inputs.verificationOptions).databaseType || '') }}
+      mongoImage:                ${{ (fromJSON(inputs.verificationOptions).mongoImage || 'mongo:8.0') }}
+      languageName: ${{ (fromJSON(inputs.verificationOptions).languageName || '') }}
+      languageVersion: ${{ (fromJSON(inputs.verificationOptions).languageVersion || '') }}
 
   spring-runtime:
 
-    if: ${{ contains(fromJSON('["spring","springboot","spring-boot"]'), inputs.technology) }}
+    if: ${{ contains(fromJSON('["spring","springboot","spring-boot"]'), (fromJSON(inputs.verificationOptions).technology || '')) }}
 
     needs: spring-build
 
     uses: ./.github/workflows/spring-runtime-verification.yml
 
     with:
-      runner: ${{ inputs.runner }}
-      resultUrl: ${{ inputs.resultUrl }}
-      actionToCall: ${{ inputs.actionToCall }}
-      branch: ${{ inputs.branch }}
-      certificationIdentifier: ${{ inputs.certificationIdentifier }}
-      appName: ${{ inputs.appName }}
-      languageVersion: ${{ inputs.languageVersion }}
+      runner: ${{ (fromJSON(inputs.verificationOptions).runner || 'ubuntu-latest') }}
+      resultUrl: ${{ (fromJSON(inputs.verificationOptions).resultUrl || 'http://localhost:3000') }}
+      actionToCall: ${{ (fromJSON(inputs.verificationOptions).actionToCall || 'updateSystemVerificationProgress') }}
+      branch: ${{ (fromJSON(inputs.verificationOptions).branch || '') }}
+      certificationIdentifier: ${{ (fromJSON(inputs.verificationOptions).certificationIdentifier || '') }}
+      appName: ${{ (fromJSON(inputs.verificationOptions).appName || '') }}
+      databaseType:              ${{ (fromJSON(inputs.verificationOptions).databaseType || '') }}
+      mongoImage:                ${{ (fromJSON(inputs.verificationOptions).mongoImage || 'mongo:8.0') }}
+      languageVersion: ${{ (fromJSON(inputs.verificationOptions).languageVersion || '') }}
 
   go-prebuild:
 
-    if: ${{ contains(fromJSON('["go","golang"]'), inputs.technology) }}
+    needs: validate-options
+
+    if: ${{ contains(fromJSON('["go","golang"]'), (fromJSON(inputs.verificationOptions).technology || '')) }}
 
     uses: ./.github/workflows/go-prebuild-verification.yml
 
     with:
-      runner: ${{ inputs.runner }}
-      resultUrl: ${{ inputs.resultUrl }}
-      actionToCall: ${{ inputs.actionToCall }}
-      branch: ${{ inputs.branch }}
-      certificationIdentifier: ${{ inputs.certificationIdentifier }}
-      appName: ${{ inputs.appName }}
-      languageVersion: ${{ inputs.languageVersion }}
+      runner: ${{ (fromJSON(inputs.verificationOptions).runner || 'ubuntu-latest') }}
+      resultUrl: ${{ (fromJSON(inputs.verificationOptions).resultUrl || 'http://localhost:3000') }}
+      actionToCall: ${{ (fromJSON(inputs.verificationOptions).actionToCall || 'updateSystemVerificationProgress') }}
+      branch: ${{ (fromJSON(inputs.verificationOptions).branch || '') }}
+      certificationIdentifier: ${{ (fromJSON(inputs.verificationOptions).certificationIdentifier || '') }}
+      appName: ${{ (fromJSON(inputs.verificationOptions).appName || '') }}
+      languageVersion: ${{ (fromJSON(inputs.verificationOptions).languageVersion || '') }}
 
   go-build:
 
-    if: ${{ contains(fromJSON('["go","golang"]'), inputs.technology) }}
+    if: ${{ contains(fromJSON('["go","golang"]'), (fromJSON(inputs.verificationOptions).technology || '')) }}
 
     needs: go-prebuild
 
     uses: ./.github/workflows/go-build-verification.yml
 
     with:
-      runner: ${{ inputs.runner }}
-      resultUrl: ${{ inputs.resultUrl }}
-      actionToCall: ${{ inputs.actionToCall }}
-      branch: ${{ inputs.branch }}
-      certificationIdentifier: ${{ inputs.certificationIdentifier }}
-      appName: ${{ inputs.appName }}
-      languageVersion: ${{ inputs.languageVersion }}
+      runner: ${{ (fromJSON(inputs.verificationOptions).runner || 'ubuntu-latest') }}
+      resultUrl: ${{ (fromJSON(inputs.verificationOptions).resultUrl || 'http://localhost:3000') }}
+      actionToCall: ${{ (fromJSON(inputs.verificationOptions).actionToCall || 'updateSystemVerificationProgress') }}
+      branch: ${{ (fromJSON(inputs.verificationOptions).branch || '') }}
+      certificationIdentifier: ${{ (fromJSON(inputs.verificationOptions).certificationIdentifier || '') }}
+      appName: ${{ (fromJSON(inputs.verificationOptions).appName || '') }}
+      languageVersion: ${{ (fromJSON(inputs.verificationOptions).languageVersion || '') }}
 
   go-runtime:
 
-    if: ${{ contains(fromJSON('["go","golang"]'), inputs.technology) }}
+    if: ${{ contains(fromJSON('["go","golang"]'), (fromJSON(inputs.verificationOptions).technology || '')) }}
 
     needs: go-build
 
     uses: ./.github/workflows/go-runtime-verification.yml
 
     with:
-      runner: ${{ inputs.runner }}
-      resultUrl: ${{ inputs.resultUrl }}
-      actionToCall: ${{ inputs.actionToCall }}
-      branch: ${{ inputs.branch }}
-      certificationIdentifier: ${{ inputs.certificationIdentifier }}
-      appName: ${{ inputs.appName }}
-      languageVersion: ${{ inputs.languageVersion }}
+      runner: ${{ (fromJSON(inputs.verificationOptions).runner || 'ubuntu-latest') }}
+      resultUrl: ${{ (fromJSON(inputs.verificationOptions).resultUrl || 'http://localhost:3000') }}
+      actionToCall: ${{ (fromJSON(inputs.verificationOptions).actionToCall || 'updateSystemVerificationProgress') }}
+      branch: ${{ (fromJSON(inputs.verificationOptions).branch || '') }}
+      certificationIdentifier: ${{ (fromJSON(inputs.verificationOptions).certificationIdentifier || '') }}
+      appName: ${{ (fromJSON(inputs.verificationOptions).appName || '') }}
+      languageVersion: ${{ (fromJSON(inputs.verificationOptions).languageVersion || '') }}
 
   go-delivery:
 
-    if: ${{ contains(fromJSON('["go","golang"]'), inputs.technology) && inputs.dockerInUse }}
+    if: ${{ contains(fromJSON('["go","golang"]'), (fromJSON(inputs.verificationOptions).technology || '')) && (format('{0}', fromJSON(inputs.verificationOptions).dockerInUse) == 'true') }}
 
     needs: go-runtime
 
@@ -262,75 +216,77 @@ jobs:
     secrets: inherit
 
     with:
-      runner: ${{ inputs.runner }}
-      branch: ${{ inputs.branch }}
-      resultUrl: ${{ inputs.resultUrl }}
-      actionToCall: ${{ inputs.actionToCall }}
-      certificationIdentifier:   ${{ inputs.certificationIdentifier }}
-      appName:                   ${{ inputs.appName }}
-      dockerHost:                ${{ inputs.dockerHost }}
-      dockerOrg:                 ${{ inputs.dockerOrg }}
-      dockerRepository:          ${{ inputs.dockerRepository }}
-      dockerTag:                 ${{ inputs.dockerTag }}
-      dockerPublish:             ${{ inputs.dockerPublish }}
+      runner: ${{ (fromJSON(inputs.verificationOptions).runner || 'ubuntu-latest') }}
+      branch: ${{ (fromJSON(inputs.verificationOptions).branch || '') }}
+      resultUrl: ${{ (fromJSON(inputs.verificationOptions).resultUrl || 'http://localhost:3000') }}
+      actionToCall: ${{ (fromJSON(inputs.verificationOptions).actionToCall || 'updateSystemVerificationProgress') }}
+      certificationIdentifier:   ${{ (fromJSON(inputs.verificationOptions).certificationIdentifier || '') }}
+      appName:                   ${{ (fromJSON(inputs.verificationOptions).appName || '') }}
+      dockerHost:                ${{ (fromJSON(inputs.verificationOptions).dockerHost || '') }}
+      dockerOrg:                 ${{ (fromJSON(inputs.verificationOptions).dockerOrg || '') }}
+      dockerRepository:          ${{ (fromJSON(inputs.verificationOptions).dockerRepository || '') }}
+      dockerTag:                 ${{ (fromJSON(inputs.verificationOptions).dockerTag || 'latest') }}
+      dockerPublish:             ${{ (format('{0}', fromJSON(inputs.verificationOptions).dockerPublish) == 'true') }}
 
   node-frontend-prebuild:
 
-    if: (contains(fromJSON('["react","REACT","React"]'), inputs.technology) )
+    needs: validate-options
+
+    if: (contains(fromJSON('["react","REACT","React"]'), (fromJSON(inputs.verificationOptions).technology || '')) )
       ||
-        (contains(fromJSON('["angular","Angular"]'), inputs.technology) )
+        (contains(fromJSON('["angular","Angular"]'), (fromJSON(inputs.verificationOptions).technology || '')) )
       ||
-        (contains(fromJSON('["ApolloGraphQL","Apollo"]'), inputs.technology) )
+        (contains(fromJSON('["ApolloGraphQL","Apollo"]'), (fromJSON(inputs.verificationOptions).technology || '')) )
 
     uses: ./.github/workflows/node-frontend-prebuild-verification.yml
 
     with:
-      runner: ${{ inputs.runner }}
-      resultUrl: ${{ inputs.resultUrl }}
-      actionToCall: ${{ inputs.actionToCall }}
-      branch: ${{ inputs.branch }}
-      certificationIdentifier: ${{ inputs.certificationIdentifier }}
-      appName: ${{ inputs.appName }}
-      languageName: ${{ inputs.languageName }}
-      languageVersion: ${{ inputs.languageVersion }}
-      technology: ${{ inputs.technology }}
+      runner: ${{ (fromJSON(inputs.verificationOptions).runner || 'ubuntu-latest') }}
+      resultUrl: ${{ (fromJSON(inputs.verificationOptions).resultUrl || 'http://localhost:3000') }}
+      actionToCall: ${{ (fromJSON(inputs.verificationOptions).actionToCall || 'updateSystemVerificationProgress') }}
+      branch: ${{ (fromJSON(inputs.verificationOptions).branch || '') }}
+      certificationIdentifier: ${{ (fromJSON(inputs.verificationOptions).certificationIdentifier || '') }}
+      appName: ${{ (fromJSON(inputs.verificationOptions).appName || '') }}
+      languageName: ${{ (fromJSON(inputs.verificationOptions).languageName || '') }}
+      languageVersion: ${{ (fromJSON(inputs.verificationOptions).languageVersion || '') }}
+      technology: ${{ (fromJSON(inputs.verificationOptions).technology || '') }}
 
   angular-build:
 
-    if: ${{ contains(fromJSON('["angular", "Angular"]'), inputs.technology) }}
+    if: ${{ contains(fromJSON('["angular", "Angular"]'), (fromJSON(inputs.verificationOptions).technology || '')) }}
 
     needs: node-frontend-prebuild
 
     uses: ./.github/workflows/angular-build-verification.yml
 
     with:
-      runner: ${{ inputs.runner }}
-      resultUrl: ${{ inputs.resultUrl }}
-      actionToCall: ${{ inputs.actionToCall }}
-      branch: ${{ inputs.branch }}
-      certificationIdentifier: ${{ inputs.certificationIdentifier }}
-      appName: ${{ inputs.appName }}
-      languageVersion: ${{ inputs.languageVersion }}
+      runner: ${{ (fromJSON(inputs.verificationOptions).runner || 'ubuntu-latest') }}
+      resultUrl: ${{ (fromJSON(inputs.verificationOptions).resultUrl || 'http://localhost:3000') }}
+      actionToCall: ${{ (fromJSON(inputs.verificationOptions).actionToCall || 'updateSystemVerificationProgress') }}
+      branch: ${{ (fromJSON(inputs.verificationOptions).branch || '') }}
+      certificationIdentifier: ${{ (fromJSON(inputs.verificationOptions).certificationIdentifier || '') }}
+      appName: ${{ (fromJSON(inputs.verificationOptions).appName || '') }}
+      languageVersion: ${{ (fromJSON(inputs.verificationOptions).languageVersion || '') }}
 
   angular-runtime:
 
-    if: ${{ contains(fromJSON('["angular"]'), inputs.technology) }}
+    if: ${{ contains(fromJSON('["angular"]'), (fromJSON(inputs.verificationOptions).technology || '')) }}
 
     needs: angular-build
 
     uses: ./.github/workflows/angular-runtime-verification.yml
 
     with:
-      runner: ${{ inputs.runner }}
-      resultUrl: ${{ inputs.resultUrl }}
-      actionToCall: ${{ inputs.actionToCall }}
-      branch: ${{ inputs.branch }}
-      certificationIdentifier: ${{ inputs.certificationIdentifier }}
-      appName: ${{ inputs.appName }}
+      runner: ${{ (fromJSON(inputs.verificationOptions).runner || 'ubuntu-latest') }}
+      resultUrl: ${{ (fromJSON(inputs.verificationOptions).resultUrl || 'http://localhost:3000') }}
+      actionToCall: ${{ (fromJSON(inputs.verificationOptions).actionToCall || 'updateSystemVerificationProgress') }}
+      branch: ${{ (fromJSON(inputs.verificationOptions).branch || '') }}
+      certificationIdentifier: ${{ (fromJSON(inputs.verificationOptions).certificationIdentifier || '') }}
+      appName: ${{ (fromJSON(inputs.verificationOptions).appName || '') }}
 
   angular-delivery:
 
-    if: ${{ contains(fromJSON('["angular2"]'), inputs.technology)  && inputs.dockerInUse }}
+    if: ${{ contains(fromJSON('["angular2"]'), (fromJSON(inputs.verificationOptions).technology || ''))  && (format('{0}', fromJSON(inputs.verificationOptions).dockerInUse) == 'true') }}
 
 
     needs: angular-runtime
@@ -339,69 +295,71 @@ jobs:
     secrets: inherit
 
     with:
-      runner: ${{ inputs.runner }}
-      branch: ${{ inputs.branch }}
-      gitHubToken: ${{ inputs.gitHubToken }}
-      resultUrl: ${{ inputs.resultUrl }}
-      actionToCall: ${{ inputs.actionToCall }}
-      certificationIdentifier:   ${{ inputs.certificationIdentifier }}
-      appName:                   ${{ inputs.appName }}
-      dockerHost:                ${{ inputs.dockerHost }}
-      dockerOrg:                 ${{ inputs.dockerOrg }}
-      dockerRepository:          ${{ inputs.dockerRepository }}
-      dockerTag:                 ${{ inputs.dockerTag }}
+      runner: ${{ (fromJSON(inputs.verificationOptions).runner || 'ubuntu-latest') }}
+      branch: ${{ (fromJSON(inputs.verificationOptions).branch || '') }}
+      gitHubToken: ${{ (fromJSON(inputs.verificationOptions).gitHubToken || '') }}
+      resultUrl: ${{ (fromJSON(inputs.verificationOptions).resultUrl || 'http://localhost:3000') }}
+      actionToCall: ${{ (fromJSON(inputs.verificationOptions).actionToCall || 'updateSystemVerificationProgress') }}
+      certificationIdentifier:   ${{ (fromJSON(inputs.verificationOptions).certificationIdentifier || '') }}
+      appName:                   ${{ (fromJSON(inputs.verificationOptions).appName || '') }}
+      dockerHost:                ${{ (fromJSON(inputs.verificationOptions).dockerHost || '') }}
+      dockerOrg:                 ${{ (fromJSON(inputs.verificationOptions).dockerOrg || '') }}
+      dockerRepository:          ${{ (fromJSON(inputs.verificationOptions).dockerRepository || '') }}
+      dockerTag:                 ${{ (fromJSON(inputs.verificationOptions).dockerTag || 'latest') }}
 
   django-prebuild:
 
-    if: ${{ contains(fromJSON('["django"]'), inputs.technology) }}
+    needs: validate-options
+
+    if: ${{ contains(fromJSON('["django"]'), (fromJSON(inputs.verificationOptions).technology || '')) }}
 
     uses: ./.github/workflows/django-prebuild-verification.yml
 
     with:
-      runner: ${{ inputs.runner }}
-      resultUrl: ${{ inputs.resultUrl }}
-      actionToCall: ${{ inputs.actionToCall }}
-      branch: ${{ inputs.branch }}
-      certificationIdentifier: ${{ inputs.certificationIdentifier }}
-      appName: ${{ inputs.appName }}
-      languageVersion: ${{ inputs.languageVersion }}
+      runner: ${{ (fromJSON(inputs.verificationOptions).runner || 'ubuntu-latest') }}
+      resultUrl: ${{ (fromJSON(inputs.verificationOptions).resultUrl || 'http://localhost:3000') }}
+      actionToCall: ${{ (fromJSON(inputs.verificationOptions).actionToCall || 'updateSystemVerificationProgress') }}
+      branch: ${{ (fromJSON(inputs.verificationOptions).branch || '') }}
+      certificationIdentifier: ${{ (fromJSON(inputs.verificationOptions).certificationIdentifier || '') }}
+      appName: ${{ (fromJSON(inputs.verificationOptions).appName || '') }}
+      languageVersion: ${{ (fromJSON(inputs.verificationOptions).languageVersion || '') }}
 
   django-build:
 
-    if: ${{ contains(fromJSON('["django"]'), inputs.technology) }}
+    if: ${{ contains(fromJSON('["django"]'), (fromJSON(inputs.verificationOptions).technology || '')) }}
 
     needs: django-prebuild
 
     uses: ./.github/workflows/django-build-verification.yml
 
     with:
-      runner: ${{ inputs.runner }}
-      resultUrl: ${{ inputs.resultUrl }}
-      actionToCall: ${{ inputs.actionToCall }}
-      branch: ${{ inputs.branch }}
-      certificationIdentifier: ${{ inputs.certificationIdentifier }}
-      appName: ${{ inputs.appName }}
-      languageVersion: ${{ inputs.languageVersion }}
+      runner: ${{ (fromJSON(inputs.verificationOptions).runner || 'ubuntu-latest') }}
+      resultUrl: ${{ (fromJSON(inputs.verificationOptions).resultUrl || 'http://localhost:3000') }}
+      actionToCall: ${{ (fromJSON(inputs.verificationOptions).actionToCall || 'updateSystemVerificationProgress') }}
+      branch: ${{ (fromJSON(inputs.verificationOptions).branch || '') }}
+      certificationIdentifier: ${{ (fromJSON(inputs.verificationOptions).certificationIdentifier || '') }}
+      appName: ${{ (fromJSON(inputs.verificationOptions).appName || '') }}
+      languageVersion: ${{ (fromJSON(inputs.verificationOptions).languageVersion || '') }}
 
   django-runtime:
 
-    if: ${{ contains(fromJSON('["django"]'), inputs.technology) }}
+    if: ${{ contains(fromJSON('["django"]'), (fromJSON(inputs.verificationOptions).technology || '')) }}
 
     needs: django-build
 
     uses: ./.github/workflows/django-runtime-verification.yml
 
     with:
-      runner: ${{ inputs.runner }}
-      resultUrl: ${{ inputs.resultUrl }}
-      actionToCall: ${{ inputs.actionToCall }}
-      branch: ${{ inputs.branch }}
-      certificationIdentifier: ${{ inputs.certificationIdentifier }}
-      appName: ${{ inputs.appName }}
+      runner: ${{ (fromJSON(inputs.verificationOptions).runner || 'ubuntu-latest') }}
+      resultUrl: ${{ (fromJSON(inputs.verificationOptions).resultUrl || 'http://localhost:3000') }}
+      actionToCall: ${{ (fromJSON(inputs.verificationOptions).actionToCall || 'updateSystemVerificationProgress') }}
+      branch: ${{ (fromJSON(inputs.verificationOptions).branch || '') }}
+      certificationIdentifier: ${{ (fromJSON(inputs.verificationOptions).certificationIdentifier || '') }}
+      appName: ${{ (fromJSON(inputs.verificationOptions).appName || '') }}
 
   django-delivery:
 
-    if: ${{ contains(fromJSON('["django"]'), inputs.technology)  && inputs.dockerInUse }}
+    if: ${{ contains(fromJSON('["django"]'), (fromJSON(inputs.verificationOptions).technology || ''))  && (format('{0}', fromJSON(inputs.verificationOptions).dockerInUse) == 'true') }}
 
 
     needs: django-runtime
@@ -410,72 +368,74 @@ jobs:
     secrets: inherit
 
     with:
-      runner: ${{ inputs.runner }}
-      branch: ${{ inputs.branch }}
-      gitHubToken: ${{ inputs.gitHubToken }}
-      resultUrl: ${{ inputs.resultUrl }}
-      actionToCall: ${{ inputs.actionToCall }}
-      certificationIdentifier:   ${{ inputs.certificationIdentifier }}
-      appName:                   ${{ inputs.appName }}
-      dockerHost:                ${{ inputs.dockerHost }}
-      dockerOrg:                 ${{ inputs.dockerOrg }}
-      dockerRepository:          ${{ inputs.dockerRepository }}
-      dockerTag:                 ${{ inputs.dockerTag }}
-      dockerPublish:             ${{ inputs.dockerPublish }}
+      runner: ${{ (fromJSON(inputs.verificationOptions).runner || 'ubuntu-latest') }}
+      branch: ${{ (fromJSON(inputs.verificationOptions).branch || '') }}
+      gitHubToken: ${{ (fromJSON(inputs.verificationOptions).gitHubToken || '') }}
+      resultUrl: ${{ (fromJSON(inputs.verificationOptions).resultUrl || 'http://localhost:3000') }}
+      actionToCall: ${{ (fromJSON(inputs.verificationOptions).actionToCall || 'updateSystemVerificationProgress') }}
+      certificationIdentifier:   ${{ (fromJSON(inputs.verificationOptions).certificationIdentifier || '') }}
+      appName:                   ${{ (fromJSON(inputs.verificationOptions).appName || '') }}
+      dockerHost:                ${{ (fromJSON(inputs.verificationOptions).dockerHost || '') }}
+      dockerOrg:                 ${{ (fromJSON(inputs.verificationOptions).dockerOrg || '') }}
+      dockerRepository:          ${{ (fromJSON(inputs.verificationOptions).dockerRepository || '') }}
+      dockerTag:                 ${{ (fromJSON(inputs.verificationOptions).dockerTag || 'latest') }}
+      dockerPublish:             ${{ (format('{0}', fromJSON(inputs.verificationOptions).dockerPublish) == 'true') }}
 
   rails-prebuild:
 
-    if: ${{ contains(fromJSON('["rails","rubyonrails"]'), inputs.technology) }}
+    needs: validate-options
+
+    if: ${{ contains(fromJSON('["rails","rubyonrails"]'), (fromJSON(inputs.verificationOptions).technology || '')) }}
 
     uses: ./.github/workflows/rails-prebuild-verification.yml
 
     with:
-      runner: ${{ inputs.runner }}
-      resultUrl: ${{ inputs.resultUrl }}
-      actionToCall: ${{ inputs.actionToCall }}
-      branch: ${{ inputs.branch }}
-      certificationIdentifier: ${{ inputs.certificationIdentifier }}
-      appName: ${{ inputs.appName }}
-      languageName: ${{ inputs.languageName }}
-      languageVersion: ${{ inputs.languageVersion }}
+      runner: ${{ (fromJSON(inputs.verificationOptions).runner || 'ubuntu-latest') }}
+      resultUrl: ${{ (fromJSON(inputs.verificationOptions).resultUrl || 'http://localhost:3000') }}
+      actionToCall: ${{ (fromJSON(inputs.verificationOptions).actionToCall || 'updateSystemVerificationProgress') }}
+      branch: ${{ (fromJSON(inputs.verificationOptions).branch || '') }}
+      certificationIdentifier: ${{ (fromJSON(inputs.verificationOptions).certificationIdentifier || '') }}
+      appName: ${{ (fromJSON(inputs.verificationOptions).appName || '') }}
+      languageName: ${{ (fromJSON(inputs.verificationOptions).languageName || '') }}
+      languageVersion: ${{ (fromJSON(inputs.verificationOptions).languageVersion || '') }}
 
   rails-build:
 
-    if: ${{ contains(fromJSON('["rails","rubyonrails"]'), inputs.technology) }}
+    if: ${{ contains(fromJSON('["rails","rubyonrails"]'), (fromJSON(inputs.verificationOptions).technology || '')) }}
 
     needs: rails-prebuild
 
     uses: ./.github/workflows/rails-build-verification.yml
 
     with:
-      runner: ${{ inputs.runner }}
-      resultUrl: ${{ inputs.resultUrl }}
-      actionToCall: ${{ inputs.actionToCall }}
-      branch: ${{ inputs.branch }}
-      certificationIdentifier: ${{ inputs.certificationIdentifier }}
-      appName: ${{ inputs.appName }}
-      languageName: ${{ inputs.languageName }}
-      languageVersion: ${{ inputs.languageVersion }}
+      runner: ${{ (fromJSON(inputs.verificationOptions).runner || 'ubuntu-latest') }}
+      resultUrl: ${{ (fromJSON(inputs.verificationOptions).resultUrl || 'http://localhost:3000') }}
+      actionToCall: ${{ (fromJSON(inputs.verificationOptions).actionToCall || 'updateSystemVerificationProgress') }}
+      branch: ${{ (fromJSON(inputs.verificationOptions).branch || '') }}
+      certificationIdentifier: ${{ (fromJSON(inputs.verificationOptions).certificationIdentifier || '') }}
+      appName: ${{ (fromJSON(inputs.verificationOptions).appName || '') }}
+      languageName: ${{ (fromJSON(inputs.verificationOptions).languageName || '') }}
+      languageVersion: ${{ (fromJSON(inputs.verificationOptions).languageVersion || '') }}
 
   rails-runtime:
 
-    if: ${{ contains(fromJSON('["rails","rubyonrails"]'), inputs.technology) }}
+    if: ${{ contains(fromJSON('["rails","rubyonrails"]'), (fromJSON(inputs.verificationOptions).technology || '')) }}
 
     needs: rails-build
 
     uses: ./.github/workflows/rails-runtime-verification.yml
 
     with:
-      runner: ${{ inputs.runner }}
-      resultUrl: ${{ inputs.resultUrl }}
-      actionToCall: ${{ inputs.actionToCall }}
-      branch: ${{ inputs.branch }}
-      certificationIdentifier: ${{ inputs.certificationIdentifier }}
-      appName: ${{ inputs.appName }}
+      runner: ${{ (fromJSON(inputs.verificationOptions).runner || 'ubuntu-latest') }}
+      resultUrl: ${{ (fromJSON(inputs.verificationOptions).resultUrl || 'http://localhost:3000') }}
+      actionToCall: ${{ (fromJSON(inputs.verificationOptions).actionToCall || 'updateSystemVerificationProgress') }}
+      branch: ${{ (fromJSON(inputs.verificationOptions).branch || '') }}
+      certificationIdentifier: ${{ (fromJSON(inputs.verificationOptions).certificationIdentifier || '') }}
+      appName: ${{ (fromJSON(inputs.verificationOptions).appName || '') }}
 
   rails-delivery:
 
-    if: ${{ contains(fromJSON('["rails","rubyonrails"]'), inputs.technology)  && inputs.dockerInUse }}
+    if: ${{ contains(fromJSON('["rails","rubyonrails"]'), (fromJSON(inputs.verificationOptions).technology || ''))  && (format('{0}', fromJSON(inputs.verificationOptions).dockerInUse) == 'true') }}
 
     needs: rails-runtime
 
@@ -483,56 +443,56 @@ jobs:
     secrets: inherit
 
     with:
-      runner:                   ${{ inputs.runner }}
-      branch:                   ${{ inputs.branch }}
-      gitHubToken:              ${{ inputs.gitHubToken }}
-      resultUrl:                ${{ inputs.resultUrl }}
-      actionToCall:             ${{ inputs.actionToCall }}
-      certificationIdentifier:   ${{ inputs.certificationIdentifier }}
-      appName:                   ${{ inputs.appName }}
-      dockerHost:                ${{ inputs.dockerHost }}
-      dockerOrg:                 ${{ inputs.dockerOrg }}
-      dockerRepository:          ${{ inputs.dockerRepository }}
-      dockerTag:                 ${{ inputs.dockerTag }}
-      dockerPublish: ${{ inputs.dockerPublish }}
+      runner:                   ${{ (fromJSON(inputs.verificationOptions).runner || 'ubuntu-latest') }}
+      branch:                   ${{ (fromJSON(inputs.verificationOptions).branch || '') }}
+      gitHubToken:              ${{ (fromJSON(inputs.verificationOptions).gitHubToken || '') }}
+      resultUrl:                ${{ (fromJSON(inputs.verificationOptions).resultUrl || 'http://localhost:3000') }}
+      actionToCall:             ${{ (fromJSON(inputs.verificationOptions).actionToCall || 'updateSystemVerificationProgress') }}
+      certificationIdentifier:   ${{ (fromJSON(inputs.verificationOptions).certificationIdentifier || '') }}
+      appName:                   ${{ (fromJSON(inputs.verificationOptions).appName || '') }}
+      dockerHost:                ${{ (fromJSON(inputs.verificationOptions).dockerHost || '') }}
+      dockerOrg:                 ${{ (fromJSON(inputs.verificationOptions).dockerOrg || '') }}
+      dockerRepository:          ${{ (fromJSON(inputs.verificationOptions).dockerRepository || '') }}
+      dockerTag:                 ${{ (fromJSON(inputs.verificationOptions).dockerTag || 'latest') }}
+      dockerPublish: ${{ (format('{0}', fromJSON(inputs.verificationOptions).dockerPublish) == 'true') }}
 
   apollo-build:
 
-    if: ${{ contains(fromJSON('["ApolloGraphQL","Apollo"]'), inputs.technology) }}
+    if: ${{ contains(fromJSON('["ApolloGraphQL","Apollo"]'), (fromJSON(inputs.verificationOptions).technology || '')) }}
 
     uses: ./.github/workflows/apollo-build-verification.yml
 
     needs: node-frontend-prebuild
 
     with:
-      runner: ${{ inputs.runner }}
-      resultUrl: ${{ inputs.resultUrl }}
-      actionToCall: ${{ inputs.actionToCall }}
-      branch: ${{ inputs.branch }}
-      certificationIdentifier: ${{ inputs.certificationIdentifier }}
-      appName: ${{ inputs.appName }}
-      languageName: ${{ inputs.languageName }}
-      languageVersion: ${{ inputs.languageVersion }}
+      runner: ${{ (fromJSON(inputs.verificationOptions).runner || 'ubuntu-latest') }}
+      resultUrl: ${{ (fromJSON(inputs.verificationOptions).resultUrl || 'http://localhost:3000') }}
+      actionToCall: ${{ (fromJSON(inputs.verificationOptions).actionToCall || 'updateSystemVerificationProgress') }}
+      branch: ${{ (fromJSON(inputs.verificationOptions).branch || '') }}
+      certificationIdentifier: ${{ (fromJSON(inputs.verificationOptions).certificationIdentifier || '') }}
+      appName: ${{ (fromJSON(inputs.verificationOptions).appName || '') }}
+      languageName: ${{ (fromJSON(inputs.verificationOptions).languageName || '') }}
+      languageVersion: ${{ (fromJSON(inputs.verificationOptions).languageVersion || '') }}
 
   apollo-runtime:
 
-    if: ${{ contains(fromJSON('["ApolloGraphQL","Apollo"]'), inputs.technology) }}
+    if: ${{ contains(fromJSON('["ApolloGraphQL","Apollo"]'), (fromJSON(inputs.verificationOptions).technology || '')) }}
 
     needs: apollo-build
 
     uses: ./.github/workflows/apollo-runtime-verification.yml
 
     with:
-      runner: ${{ inputs.runner }}
-      resultUrl: ${{ inputs.resultUrl }}
-      actionToCall: ${{ inputs.actionToCall }}
-      branch: ${{ inputs.branch }}
-      certificationIdentifier: ${{ inputs.certificationIdentifier }}
-      appName: ${{ inputs.appName }}
+      runner: ${{ (fromJSON(inputs.verificationOptions).runner || 'ubuntu-latest') }}
+      resultUrl: ${{ (fromJSON(inputs.verificationOptions).resultUrl || 'http://localhost:3000') }}
+      actionToCall: ${{ (fromJSON(inputs.verificationOptions).actionToCall || 'updateSystemVerificationProgress') }}
+      branch: ${{ (fromJSON(inputs.verificationOptions).branch || '') }}
+      certificationIdentifier: ${{ (fromJSON(inputs.verificationOptions).certificationIdentifier || '') }}
+      appName: ${{ (fromJSON(inputs.verificationOptions).appName || '') }}
 
   apollo-delivery:
 
-    if: ${{ contains(fromJSON('["ApolloGraphQL2","Apollo2"]'), inputs.technology) && inputs.dockerInUse }}
+    if: ${{ contains(fromJSON('["ApolloGraphQL2","Apollo2"]'), (fromJSON(inputs.verificationOptions).technology || '')) && (format('{0}', fromJSON(inputs.verificationOptions).dockerInUse) == 'true') }}
 
     needs: apollo-runtime
 
@@ -540,73 +500,75 @@ jobs:
     secrets: inherit
 
     with:
-      runner: ${{ inputs.runner }}
-      branch: ${{ inputs.branch }}
-      gitHubToken: ${{ inputs.gitHubToken }}
-      resultUrl: ${{ inputs.resultUrl }}
-      actionToCall: ${{ inputs.actionToCall }}
-      certificationIdentifier:   ${{ inputs.certificationIdentifier }}
-      appName:                   ${{ inputs.appName }}
-      dockerHost:                ${{ inputs.dockerHost }}
-      dockerOrg:                 ${{ inputs.dockerOrg }}
-      dockerRepository:          ${{ inputs.dockerRepository }}
-      dockerTag:                 ${{ inputs.dockerTag }}
-      dockerPublish:             ${{ inputs.dockerPublish }}
+      runner: ${{ (fromJSON(inputs.verificationOptions).runner || 'ubuntu-latest') }}
+      branch: ${{ (fromJSON(inputs.verificationOptions).branch || '') }}
+      gitHubToken: ${{ (fromJSON(inputs.verificationOptions).gitHubToken || '') }}
+      resultUrl: ${{ (fromJSON(inputs.verificationOptions).resultUrl || 'http://localhost:3000') }}
+      actionToCall: ${{ (fromJSON(inputs.verificationOptions).actionToCall || 'updateSystemVerificationProgress') }}
+      certificationIdentifier:   ${{ (fromJSON(inputs.verificationOptions).certificationIdentifier || '') }}
+      appName:                   ${{ (fromJSON(inputs.verificationOptions).appName || '') }}
+      dockerHost:                ${{ (fromJSON(inputs.verificationOptions).dockerHost || '') }}
+      dockerOrg:                 ${{ (fromJSON(inputs.verificationOptions).dockerOrg || '') }}
+      dockerRepository:          ${{ (fromJSON(inputs.verificationOptions).dockerRepository || '') }}
+      dockerTag:                 ${{ (fromJSON(inputs.verificationOptions).dockerTag || 'latest') }}
+      dockerPublish:             ${{ (format('{0}', fromJSON(inputs.verificationOptions).dockerPublish) == 'true') }}
 
   aspdotnet-prebuild:
 
-    if: ${{ contains(fromJSON('["ASPDotNet","DotNet"]'), inputs.technology) }}
+    needs: validate-options
+
+    if: ${{ contains(fromJSON('["ASPDotNet","DotNet"]'), (fromJSON(inputs.verificationOptions).technology || '')) }}
 
     uses: ./.github/workflows/aspdotnet-prebuild-verification.yml
 
     with:
-      runner: ${{ inputs.runner }}
-      resultUrl: ${{ inputs.resultUrl }}
-      actionToCall: ${{ inputs.actionToCall }}
-      branch: ${{ inputs.branch }}
-      certificationIdentifier: ${{ inputs.certificationIdentifier }}
-      appName: ${{ inputs.appName }}
-      languageName: ${{ inputs.languageName }}
-      languageVersion: ${{ inputs.languageVersion }}
+      runner: ${{ (fromJSON(inputs.verificationOptions).runner || 'ubuntu-latest') }}
+      resultUrl: ${{ (fromJSON(inputs.verificationOptions).resultUrl || 'http://localhost:3000') }}
+      actionToCall: ${{ (fromJSON(inputs.verificationOptions).actionToCall || 'updateSystemVerificationProgress') }}
+      branch: ${{ (fromJSON(inputs.verificationOptions).branch || '') }}
+      certificationIdentifier: ${{ (fromJSON(inputs.verificationOptions).certificationIdentifier || '') }}
+      appName: ${{ (fromJSON(inputs.verificationOptions).appName || '') }}
+      languageName: ${{ (fromJSON(inputs.verificationOptions).languageName || '') }}
+      languageVersion: ${{ (fromJSON(inputs.verificationOptions).languageVersion || '') }}
 
   aspdotnet-build:
 
-    if: ${{ contains(fromJSON('["ASPDotNet","DotNet"]'), inputs.technology) }}
+    if: ${{ contains(fromJSON('["ASPDotNet","DotNet"]'), (fromJSON(inputs.verificationOptions).technology || '')) }}
 
     needs: aspdotnet-prebuild
 
     uses: ./.github/workflows/aspdotnet-build-verification.yml
 
     with:
-      runner: ${{ inputs.runner }}
-      resultUrl: ${{ inputs.resultUrl }}
-      actionToCall: ${{ inputs.actionToCall }}
-      branch: ${{ inputs.branch }}
-      certificationIdentifier: ${{ inputs.certificationIdentifier }}
-      appName: ${{ inputs.appName }}
-      languageName: ${{ inputs.languageName }}
-      languageVersion: ${{ inputs.languageVersion }}
+      runner: ${{ (fromJSON(inputs.verificationOptions).runner || 'ubuntu-latest') }}
+      resultUrl: ${{ (fromJSON(inputs.verificationOptions).resultUrl || 'http://localhost:3000') }}
+      actionToCall: ${{ (fromJSON(inputs.verificationOptions).actionToCall || 'updateSystemVerificationProgress') }}
+      branch: ${{ (fromJSON(inputs.verificationOptions).branch || '') }}
+      certificationIdentifier: ${{ (fromJSON(inputs.verificationOptions).certificationIdentifier || '') }}
+      appName: ${{ (fromJSON(inputs.verificationOptions).appName || '') }}
+      languageName: ${{ (fromJSON(inputs.verificationOptions).languageName || '') }}
+      languageVersion: ${{ (fromJSON(inputs.verificationOptions).languageVersion || '') }}
 
   aspdotnet-runtime:
 
-    if: ${{ contains(fromJSON('["ASPDotNet","DotNet"]'), inputs.technology) }}
+    if: ${{ contains(fromJSON('["ASPDotNet","DotNet"]'), (fromJSON(inputs.verificationOptions).technology || '')) }}
 
     needs: aspdotnet-build
 
     uses: ./.github/workflows/aspdotnet-runtime-verification.yml
 
     with:
-      runner: ${{ inputs.runner }}
-      resultUrl: ${{ inputs.resultUrl }}
-      actionToCall: ${{ inputs.actionToCall }}
-      branch: ${{ inputs.branch }}
-      certificationIdentifier: ${{ inputs.certificationIdentifier }}
-      appName: ${{ inputs.appName }}
+      runner: ${{ (fromJSON(inputs.verificationOptions).runner || 'ubuntu-latest') }}
+      resultUrl: ${{ (fromJSON(inputs.verificationOptions).resultUrl || 'http://localhost:3000') }}
+      actionToCall: ${{ (fromJSON(inputs.verificationOptions).actionToCall || 'updateSystemVerificationProgress') }}
+      branch: ${{ (fromJSON(inputs.verificationOptions).branch || '') }}
+      certificationIdentifier: ${{ (fromJSON(inputs.verificationOptions).certificationIdentifier || '') }}
+      appName: ${{ (fromJSON(inputs.verificationOptions).appName || '') }}
 
   delivery:
 
     if: >
-      always()  && inputs.dockerInUse &&
+      always()  && (format('{0}', fromJSON(inputs.verificationOptions).dockerInUse) == 'true') &&
       (
         (needs.spring-runtime.result == 'success') || (needs.aspdotnet-runtime.result == 'success')
         || (needs.angular-runtime.result == 'success') || (needs.apollo-runtime.result == 'success')
@@ -619,26 +581,29 @@ jobs:
     secrets: inherit
 
     with:
-      runner: ${{ inputs.runner }}
-      branch: ${{ inputs.branch }}
-      gitHubToken: ${{ inputs.gitHubToken }}
-      resultUrl: ${{ inputs.resultUrl }}
-      actionToCall: ${{ inputs.actionToCall }}
-      certificationIdentifier:   ${{ inputs.certificationIdentifier }}
-      appName:                   ${{ inputs.appName }}
-      dockerHost:                ${{ inputs.dockerHost }}
-      dockerOrg:                 ${{ inputs.dockerOrg }}
-      dockerRepository:          ${{ inputs.dockerRepository }}
-      dockerTag:                 ${{ inputs.dockerTag }}
-      dockerPublish:             ${{ inputs.dockerPublish }}
-      cloudDeploy:               ${{ inputs.cloudDeploy }}
+      runner: ${{ (fromJSON(inputs.verificationOptions).runner || 'ubuntu-latest') }}
+      branch: ${{ (fromJSON(inputs.verificationOptions).branch || '') }}
+      gitHubToken: ${{ (fromJSON(inputs.verificationOptions).gitHubToken || '') }}
+      resultUrl: ${{ (fromJSON(inputs.verificationOptions).resultUrl || 'http://localhost:3000') }}
+      actionToCall: ${{ (fromJSON(inputs.verificationOptions).actionToCall || 'updateSystemVerificationProgress') }}
+      certificationIdentifier:   ${{ (fromJSON(inputs.verificationOptions).certificationIdentifier || '') }}
+      appName:                   ${{ (fromJSON(inputs.verificationOptions).appName || '') }}
+      databaseType:              ${{ (fromJSON(inputs.verificationOptions).databaseType || '') }}
+      mongoImage:                ${{ (fromJSON(inputs.verificationOptions).mongoImage || 'mongo:8.0') }}
+      saveDockerImage:           ${{ (format('{0}', fromJSON(inputs.verificationOptions).saveDockerImage) == 'true') }}
+      dockerHost:                ${{ (fromJSON(inputs.verificationOptions).dockerHost || '') }}
+      dockerOrg:                 ${{ (fromJSON(inputs.verificationOptions).dockerOrg || '') }}
+      dockerRepository:          ${{ (fromJSON(inputs.verificationOptions).dockerRepository || '') }}
+      dockerTag:                 ${{ (fromJSON(inputs.verificationOptions).dockerTag || 'latest') }}
+      dockerPublish:             ${{ (format('{0}', fromJSON(inputs.verificationOptions).dockerPublish) == 'true') }}
+      cloudDeploy:               ${{ (format('{0}', fromJSON(inputs.verificationOptions).cloudDeploy) != 'false') }}
 
   publish:
 
     if: >-
       ${{
         !cancelled() &&
-        inputs.publishRepo == true &&
+        (format('{0}', fromJSON(inputs.verificationOptions).publishRepo) != 'false') &&
         (
           needs.spring-runtime.result == 'success' ||
           needs.aspdotnet-runtime.result == 'success' ||
@@ -666,19 +631,19 @@ jobs:
     uses: ./.github/workflows/publish-verification.yml
 
     with:
-      runner: ${{ inputs.runner }}
-      gitHubToken: ${{ inputs.gitHubToken }}
-      branch: ${{ inputs.branch }}
-      resultUrl: ${{ inputs.resultUrl }}
-      actionToCall: ${{ inputs.actionToCall }}
-      certificationIdentifier: ${{ inputs.certificationIdentifier }}
-      appName: ${{ inputs.appName }}
-      destinationRepository: ${{ inputs.destinationRepository }}
-      destinationRepoOwner: ${{ inputs.destinationRepoOwner }}
+      runner: ${{ (fromJSON(inputs.verificationOptions).runner || 'ubuntu-latest') }}
+      gitHubToken: ${{ (fromJSON(inputs.verificationOptions).gitHubToken || '') }}
+      branch: ${{ (fromJSON(inputs.verificationOptions).branch || '') }}
+      resultUrl: ${{ (fromJSON(inputs.verificationOptions).resultUrl || 'http://localhost:3000') }}
+      actionToCall: ${{ (fromJSON(inputs.verificationOptions).actionToCall || 'updateSystemVerificationProgress') }}
+      certificationIdentifier: ${{ (fromJSON(inputs.verificationOptions).certificationIdentifier || '') }}
+      appName: ${{ (fromJSON(inputs.verificationOptions).appName || '') }}
+      destinationRepository: ${{ (fromJSON(inputs.verificationOptions).destinationRepository || '') }}
+      destinationRepoOwner: ${{ (fromJSON(inputs.verificationOptions).destinationRepoOwner || '') }}
 
   cloud:
 
-    if: ${{ !always() && inputs.cloudDeploy && needs.delivery.result == 'success'  }}
+    if: ${{ !always() && (format('{0}', fromJSON(inputs.verificationOptions).cloudDeploy) != 'false') && needs.delivery.result == 'success'  }}
 
     needs: publish
 
@@ -686,12 +651,12 @@ jobs:
     secrets: inherit
 
     with:
-      runner: ${{ inputs.runner }}
-      repository: ${{ inputs.repository }}
-      branch: ${{ inputs.branch }}
-      gitHubToken: ${{ inputs.gitHubToken }}
-      resultUrl: ${{ inputs.resultUrl }}
-      actionToCall: ${{ inputs.actionToCall }}
-      certificationIdentifier:   ${{ inputs.certificationIdentifier }}
-      appName:                   ${{ inputs.appName }}
-      cloudPublish:              ${{ inputs.cloudPublish }}
+      runner: ${{ (fromJSON(inputs.verificationOptions).runner || 'ubuntu-latest') }}
+      repository: ${{ (fromJSON(inputs.verificationOptions).repository || '') }}
+      branch: ${{ (fromJSON(inputs.verificationOptions).branch || '') }}
+      gitHubToken: ${{ (fromJSON(inputs.verificationOptions).gitHubToken || '') }}
+      resultUrl: ${{ (fromJSON(inputs.verificationOptions).resultUrl || 'http://localhost:3000') }}
+      actionToCall: ${{ (fromJSON(inputs.verificationOptions).actionToCall || 'updateSystemVerificationProgress') }}
+      certificationIdentifier:   ${{ (fromJSON(inputs.verificationOptions).certificationIdentifier || '') }}
+      appName:                   ${{ (fromJSON(inputs.verificationOptions).appName || '') }}
+      cloudPublish:              ${{ (format('{0}', fromJSON(inputs.verificationOptions).cloudPublish) == 'true') }}
