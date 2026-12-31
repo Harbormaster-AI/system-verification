@@ -81,6 +81,26 @@ jobs:
     env:
       HM_MONGODB_CONTAINER_ID: ""
 
+    services:
+    mysql:
+        image: ${{ inputs.databaseType != 'mongodb' && 'mysql:8.4' || '' }}
+
+        env:
+        MYSQL_ROOT_PASSWORD: root
+        MYSQL_DATABASE: harbormaster
+        MYSQL_USER: verification
+        MYSQL_PASSWORD: verification
+
+        ports:
+        - 3306
+
+        options: >-
+        --health-cmd="mysql --protocol=TCP -h127.0.0.1 -uverification -pverification harbormaster -e 'SELECT 1'"
+        --health-interval=10s
+        --health-timeout=5s
+        --health-retries=12
+        --health-start-period=30s
+        
     steps:
 
       ###########################################################################
@@ -577,6 +597,16 @@ jobs:
       # at least one passing test and zero failures/errors.
       ###############################################################################
 
+      - name: Configure MySQL for Integration Testing
+        if: inputs.databaseType != 'mongodb'
+        shell: bash
+        env:
+        MYSQL_PORT: ${{ job.services.mysql.ports['3306'] }}
+        run: |
+            echo "SPRING_DATASOURCE_URL=jdbc:mysql://127.0.0.1:${MYSQL_PORT}/harbormaster" >> "$GITHUB_ENV"
+            echo "SPRING_DATASOURCE_USERNAME=verification" >> "$GITHUB_ENV"
+            echo "SPRING_DATASOURCE_PASSWORD=verification" >> "$GITHUB_ENV"
+            
       - name: Unit Testing
 
         shell: bash
