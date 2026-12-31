@@ -2,18 +2,38 @@
   "name": "generated-fullstack-ui",
   "private": true,
   "version": "1.0.0",
-  "scripts": {"build": "npm run test && ng build", "test": "node ensure-chrome.cjs", "typecheck": "tsc --noEmit -p tsconfig.json"},
+  "scripts": {
+    "build": "npm run test && ng build",
+    "test": "node ensure-chrome.cjs",
+    "typecheck": "tsc --noEmit -p tsconfig.json"
+  },
   "dependencies": {
-    "@angular/common": "20.3.36", "@angular/compiler": "20.3.36", "@angular/core": "20.3.36",
-    "@angular/forms": "20.3.36", "@angular/platform-browser": "20.3.36",
-    "@angular/router": "20.3.36", "rxjs": "~7.8.0", "tslib": "^2.3.0"
+    "@angular/common": "20.3.36",
+    "@angular/compiler": "20.3.36",
+    "@angular/core": "20.3.36",
+    "@angular/forms": "20.3.36",
+    "@angular/platform-browser": "20.3.36",
+    "@angular/router": "20.3.36",
+    "rxjs": "~7.8.0",
+    "tslib": "^2.3.0"
   },
   "devDependencies": {
-    "@angular/build": "20.3.43", "@angular/cli": "20.3.43", "@angular/compiler-cli": "20.3.36",
-    "@types/jasmine": "~5.1.0", "jasmine-core": "~5.9.0", "karma": "^6.4.4",
-    "karma-chrome-launcher": "^3.2.0", "karma-coverage": "^2.2.1",
-    "karma-jasmine": "^5.1.0", "karma-jasmine-html-reporter": "^2.1.0",
-    "@puppeteer/browsers": "3.3.3", "typescript": "5.9.3"
+    "@angular/build": "20.3.43",
+    "@angular/cli": "20.3.43",
+    "@angular/compiler-cli": "20.3.36",
+    "@types/jasmine": "~5.1.0",
+    "jasmine-core": "~5.9.0",
+    "karma": "^6.4.4",
+    "karma-chrome-launcher": "^3.2.0",
+    "karma-coverage": "^2.2.1",
+    "karma-jasmine": "^5.1.0",
+    "karma-jasmine-html-reporter": "^2.1.0",
+    "@puppeteer/browsers": "3.3.3",
+    "typescript": "5.9.3"
   },
-  "overrides": {"beasties": "0.5.7", "tar": "8.2.3", "vite": "7.3.8"}
+  "overrides": {
+    "beasties": "0.5.7",
+    "tar": "8.2.3",
+    "vite": "7.3.8"
+  }
 }
