@@ -505,6 +505,8 @@ jobs:
         if: inputs.databaseType == 'mongodb'
         shell: bash
         env:
+        env:
+          MONGODB_VERSION: ${{ inputs.databaseVersion }}
           MONGO_IMAGE: ${{ inputs.mongoImage }}
         run: |
           source .github/actions/common/report.sh

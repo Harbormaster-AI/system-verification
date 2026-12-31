@@ -17,6 +17,9 @@ on:
 # Boolean values may be JSON booleans or strings "true"/"false".
 # Additional properties are accepted for forward compatibility but only mapped
 # properties affect the current reusable workflows.
+# Database selection comes from databaseType and databaseVersion.
+# mongoImage is derived internally for the existing reusable workflows.
+# For non-MongoDB requests the existing mongoImage default is retained but unused.
 # Do not print the request; it can contain caller-specific credentials.
 
 env:
@@ -43,6 +46,7 @@ jobs:
           python3 - <<'PYTHON'
           import json
           import os
+          import re
           import sys
 
           # Read the event file rather than printing the request or putting its
@@ -67,7 +71,7 @@ jobs:
               "repository", "gitHubToken", "projectName", "certificationIdentifier",
               "appName", "languageName", "languageVersion", "dockerHost", "dockerOrg",
               "dockerRepository", "dockerTag", "destinationRepoOwner",
-              "destinationRepository", "databaseType", "mongoImage",
+              "destinationRepository", "databaseType", "databaseVersion",
           )
           flags = (
               "cloudDeploy", "cloudPublish", "dockerPublish", "dockerInUse",
@@ -90,6 +94,14 @@ jobs:
                   if not (isinstance(value, bool) or
                           isinstance(value, str) and value.lower() in ("true", "false")):
                       errors.append(f"{key} must be true or false.")
+
+          # MongoDB expects a version/tag, not a Docker image reference.
+          db_type = options.get("databaseType", "")
+          db_version = options.get("databaseVersion", "")
+          if isinstance(db_type, str) and db_type.lower() == "mongodb":
+              if isinstance(db_version, str) and db_version:
+                  if not re.fullmatch(r"[A-Za-z0-9_][A-Za-z0-9_.-]{0,127}", db_version):
+                      errors.append("databaseVersion must be a MongoDB version/tag, not an image reference.")
 
           if errors:
               for error in errors:
@@ -132,7 +144,7 @@ jobs:
       certificationIdentifier: ${{ (fromJSON(inputs.verificationOptions).certificationIdentifier || '') }}
       appName: ${{ (fromJSON(inputs.verificationOptions).appName || '') }}
       databaseType:              ${{ (fromJSON(inputs.verificationOptions).databaseType || '') }}
-      mongoImage:                ${{ (fromJSON(inputs.verificationOptions).mongoImage || 'mongo:8.0') }}
+      mongoImage:                ${{ fromJSON(inputs.verificationOptions).databaseType == 'mongodb' && format('mongo:{0}', fromJSON(inputs.verificationOptions).databaseVersion || '8.0') || 'mongo:8.0' }}
       languageName: ${{ (fromJSON(inputs.verificationOptions).languageName || '') }}
       languageVersion: ${{ (fromJSON(inputs.verificationOptions).languageVersion || '') }}
 
@@ -152,7 +164,7 @@ jobs:
       certificationIdentifier: ${{ (fromJSON(inputs.verificationOptions).certificationIdentifier || '') }}
       appName: ${{ (fromJSON(inputs.verificationOptions).appName || '') }}
       databaseType:              ${{ (fromJSON(inputs.verificationOptions).databaseType || '') }}
-      mongoImage:                ${{ (fromJSON(inputs.verificationOptions).mongoImage || 'mongo:8.0') }}
+      mongoImage:                ${{ fromJSON(inputs.verificationOptions).databaseType == 'mongodb' && format('mongo:{0}', fromJSON(inputs.verificationOptions).databaseVersion || '8.0') || 'mongo:8.0' }}
       languageVersion: ${{ (fromJSON(inputs.verificationOptions).languageVersion || '') }}
 
   go-prebuild:
@@ -589,7 +601,7 @@ jobs:
       certificationIdentifier:   ${{ (fromJSON(inputs.verificationOptions).certificationIdentifier || '') }}
       appName:                   ${{ (fromJSON(inputs.verificationOptions).appName || '') }}
       databaseType:              ${{ (fromJSON(inputs.verificationOptions).databaseType || '') }}
-      mongoImage:                ${{ (fromJSON(inputs.verificationOptions).mongoImage || 'mongo:8.0') }}
+      mongoImage:                ${{ fromJSON(inputs.verificationOptions).databaseType == 'mongodb' && format('mongo:{0}', fromJSON(inputs.verificationOptions).databaseVersion || '8.0') || 'mongo:8.0' }}
       saveDockerImage:           ${{ (format('{0}', fromJSON(inputs.verificationOptions).saveDockerImage) == 'true') }}
       dockerHost:                ${{ (fromJSON(inputs.verificationOptions).dockerHost || '') }}
       dockerOrg:                 ${{ (fromJSON(inputs.verificationOptions).dockerOrg || '') }}
