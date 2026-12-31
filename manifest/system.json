@@ -1,0 +1,15 @@
+{
+  "generator": {
+    "name": "Harbormaster",
+    "version": "2.1.0"
+  },
+  "blueprint": {
+    "name": "Spring Boot 4.0",
+    "version": "1.8.9"
+  },
+  "domainModel": {
+    "name": "Banking Industry Domain Model",
+    "version": "1.0.0"
+  },
+  "certification Id": "a557f106-6bbb-4d9a-bb36-7e031a5da10a"
+}
