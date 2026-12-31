@@ -21,16 +21,27 @@ public class AuthenticationController {
   private final SecurityContextRepository contexts;
   private final SecurityContextLogoutHandler logout;
   private final CookieClearingLogoutHandler cookies;
-  public AuthenticationController(AuthenticationManager authentication, SecurityContextRepository contexts,
-      SecurityContextLogoutHandler logout, CookieClearingLogoutHandler cookies) {
-    this.authentication = authentication; this.contexts = contexts; this.logout = logout; this.cookies = cookies;
+
+  public AuthenticationController(
+      AuthenticationManager authentication,
+      SecurityContextRepository contexts,
+      SecurityContextLogoutHandler logout,
+      CookieClearingLogoutHandler cookies) {
+    this.authentication = authentication;
+    this.contexts = contexts;
+    this.logout = logout;
+    this.cookies = cookies;
   }
+
   public record Login(@NotBlank String username, @NotBlank String password) {}
 
   @PostMapping("/login")
-  public ResponseEntity<Map<String, String>> login(@Valid @RequestBody Login login, HttpServletRequest request, HttpServletResponse response) {
+  public ResponseEntity<Map<String, String>> login(
+      @Valid @RequestBody Login login, HttpServletRequest request, HttpServletResponse response) {
     try {
-      Authentication authenticated = authentication.authenticate(new UsernamePasswordAuthenticationToken(login.username(), login.password()));
+      Authentication authenticated =
+          authentication.authenticate(
+              new UsernamePasswordAuthenticationToken(login.username(), login.password()));
       SecurityContext context = SecurityContextHolder.createEmptyContext();
       context.setAuthentication(authenticated);
       SecurityContextHolder.setContext(context);
@@ -40,15 +51,26 @@ public class AuthenticationController {
       return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
     }
   }
+
   @GetMapping("/current-user")
   public ResponseEntity<Map<String, String>> current(Authentication authentication) {
-    return authentication == null ? ResponseEntity.status(HttpStatus.UNAUTHORIZED).build() : ResponseEntity.ok(Map.of("username", authentication.getName()));
+    return authentication == null
+        ? ResponseEntity.status(HttpStatus.UNAUTHORIZED).build()
+        : ResponseEntity.ok(Map.of("username", authentication.getName()));
   }
+
   @PostMapping("/logout")
-  public ResponseEntity<Void> logout(HttpServletRequest request, HttpServletResponse response, Authentication authentication) {
-    if (authentication != null) { logout.logout(request, response, authentication); cookies.logout(request, response, authentication); }
+  public ResponseEntity<Void> logout(
+      HttpServletRequest request, HttpServletResponse response, Authentication authentication) {
+    if (authentication != null) {
+      logout.logout(request, response, authentication);
+      cookies.logout(request, response, authentication);
+    }
     return ResponseEntity.noContent().build();
   }
+
   @GetMapping("/csrf")
-  public Map<String, String> csrf(CsrfToken token) { return Map.of("token", token.getToken()); }
+  public Map<String, String> csrf(CsrfToken token) {
+    return Map.of("token", token.getToken());
+  }
 }

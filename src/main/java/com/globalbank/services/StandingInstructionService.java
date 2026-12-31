@@ -1,8 +1,8 @@
 package com.globalbank.services;
 
 import com.globalbank.entities.StandingInstruction;
-import com.globalbank.repositories.StandingInstructionRepository;
 import com.globalbank.exceptions.NotFoundException;
+import com.globalbank.repositories.StandingInstructionRepository;
 import jakarta.validation.Valid;
 import java.util.List;
 import org.springframework.cache.annotation.CacheEvict;
@@ -15,19 +15,28 @@ import org.springframework.validation.annotation.Validated;
 @Validated
 public class StandingInstructionService {
   private final StandingInstructionRepository repository;
-  public StandingInstructionService(StandingInstructionRepository repository) { this.repository = repository; }
+
+  public StandingInstructionService(StandingInstructionRepository repository) {
+    this.repository = repository;
+  }
 
   @Cacheable(cacheNames = "domain", keyGenerator = "cacheKeyGenerator")
-  public List<StandingInstruction> findAll() { return repository.findAll(); }
+  public List<StandingInstruction> findAll() {
+    return repository.findAll();
+  }
 
   @Cacheable(cacheNames = "domain", keyGenerator = "cacheKeyGenerator")
   public StandingInstruction findById(Long id) {
-    return repository.findById(id).orElseThrow(() -> new NotFoundException("StandingInstruction", id));
+    return repository
+        .findById(id)
+        .orElseThrow(() -> new NotFoundException("StandingInstruction", id));
   }
 
   @Transactional
   @CacheEvict(cacheNames = "domain", allEntries = true)
-  public StandingInstruction create(@Valid StandingInstruction value) { return repository.save(value); }
+  public StandingInstruction create(@Valid StandingInstruction value) {
+    return repository.save(value);
+  }
 
   @Transactional
   @CacheEvict(cacheNames = "domain", allEntries = true)

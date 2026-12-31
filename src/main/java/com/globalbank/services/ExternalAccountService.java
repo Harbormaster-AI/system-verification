@@ -1,8 +1,8 @@
 package com.globalbank.services;
 
 import com.globalbank.entities.ExternalAccount;
-import com.globalbank.repositories.ExternalAccountRepository;
 import com.globalbank.exceptions.NotFoundException;
+import com.globalbank.repositories.ExternalAccountRepository;
 import jakarta.validation.Valid;
 import java.util.List;
 import org.springframework.cache.annotation.CacheEvict;
@@ -15,10 +15,15 @@ import org.springframework.validation.annotation.Validated;
 @Validated
 public class ExternalAccountService {
   private final ExternalAccountRepository repository;
-  public ExternalAccountService(ExternalAccountRepository repository) { this.repository = repository; }
+
+  public ExternalAccountService(ExternalAccountRepository repository) {
+    this.repository = repository;
+  }
 
   @Cacheable(cacheNames = "domain", keyGenerator = "cacheKeyGenerator")
-  public List<ExternalAccount> findAll() { return repository.findAll(); }
+  public List<ExternalAccount> findAll() {
+    return repository.findAll();
+  }
 
   @Cacheable(cacheNames = "domain", keyGenerator = "cacheKeyGenerator")
   public ExternalAccount findById(Long id) {
@@ -27,7 +32,9 @@ public class ExternalAccountService {
 
   @Transactional
   @CacheEvict(cacheNames = "domain", allEntries = true)
-  public ExternalAccount create(@Valid ExternalAccount value) { return repository.save(value); }
+  public ExternalAccount create(@Valid ExternalAccount value) {
+    return repository.save(value);
+  }
 
   @Transactional
   @CacheEvict(cacheNames = "domain", allEntries = true)

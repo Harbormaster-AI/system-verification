@@ -1,6 +1,7 @@
 package com.globalbank.repositories;
 
 import static org.assertj.core.api.Assertions.assertThat;
+
 import com.globalbank.entities.ScreeningResult;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -11,8 +12,10 @@ class ScreeningResultRepositoryTest {
   @Autowired ScreeningResultRepository repository;
   @Autowired jakarta.persistence.EntityManager manager;
 
-  @Test void discoversRepositoryAndLongIdentity() {
+  @Test
+  void discoversRepositoryAndLongIdentity() {
     assertThat(repository).isNotNull();
-    assertThat(manager.getMetamodel().entity(ScreeningResult.class).getIdType().getJavaType()).isEqualTo(Long.class);
+    assertThat(manager.getMetamodel().entity(ScreeningResult.class).getIdType().getJavaType())
+        .isEqualTo(Long.class);
   }
 }

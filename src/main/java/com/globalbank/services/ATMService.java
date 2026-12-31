@@ -1,8 +1,8 @@
 package com.globalbank.services;
 
 import com.globalbank.entities.ATM;
-import com.globalbank.repositories.ATMRepository;
 import com.globalbank.exceptions.NotFoundException;
+import com.globalbank.repositories.ATMRepository;
 import jakarta.validation.Valid;
 import java.util.List;
 import org.springframework.cache.annotation.CacheEvict;
@@ -15,10 +15,15 @@ import org.springframework.validation.annotation.Validated;
 @Validated
 public class ATMService {
   private final ATMRepository repository;
-  public ATMService(ATMRepository repository) { this.repository = repository; }
+
+  public ATMService(ATMRepository repository) {
+    this.repository = repository;
+  }
 
   @Cacheable(cacheNames = "domain", keyGenerator = "cacheKeyGenerator")
-  public List<ATM> findAll() { return repository.findAll(); }
+  public List<ATM> findAll() {
+    return repository.findAll();
+  }
 
   @Cacheable(cacheNames = "domain", keyGenerator = "cacheKeyGenerator")
   public ATM findById(Long id) {
@@ -27,7 +32,9 @@ public class ATMService {
 
   @Transactional
   @CacheEvict(cacheNames = "domain", allEntries = true)
-  public ATM create(@Valid ATM value) { return repository.save(value); }
+  public ATM create(@Valid ATM value) {
+    return repository.save(value);
+  }
 
   @Transactional
   @CacheEvict(cacheNames = "domain", allEntries = true)

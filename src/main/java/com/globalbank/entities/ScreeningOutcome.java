@@ -1,4 +1,7 @@
 package com.globalbank.entities;
 
 public enum ScreeningOutcome {
-  Clear,  Match,  Review}
+  Clear,
+  Match,
+  Review
+}
