@@ -94,7 +94,7 @@ jobs:
         ports:
         - 3306
 
-        options: >-
+        options:
         --health-cmd="mysql --protocol=TCP -h127.0.0.1 -uverification -pverification harbormaster -e 'SELECT 1'"
         --health-interval=10s
         --health-timeout=5s
@@ -606,7 +606,7 @@ jobs:
             echo "SPRING_DATASOURCE_URL=jdbc:mysql://127.0.0.1:${MYSQL_PORT}/harbormaster" >> "$GITHUB_ENV"
             echo "SPRING_DATASOURCE_USERNAME=verification" >> "$GITHUB_ENV"
             echo "SPRING_DATASOURCE_PASSWORD=verification" >> "$GITHUB_ENV"
-            
+
       - name: Unit Testing
 
         shell: bash
