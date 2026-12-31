@@ -1,8 +1,8 @@
 package com.globalbank.services;
 
 import com.globalbank.entities.Dispute;
-import com.globalbank.repositories.DisputeRepository;
 import com.globalbank.exceptions.NotFoundException;
+import com.globalbank.repositories.DisputeRepository;
 import jakarta.validation.Valid;
 import java.util.List;
 import org.springframework.cache.annotation.CacheEvict;
@@ -15,10 +15,15 @@ import org.springframework.validation.annotation.Validated;
 @Validated
 public class DisputeService {
   private final DisputeRepository repository;
-  public DisputeService(DisputeRepository repository) { this.repository = repository; }
+
+  public DisputeService(DisputeRepository repository) {
+    this.repository = repository;
+  }
 
   @Cacheable(cacheNames = "domain", keyGenerator = "cacheKeyGenerator")
-  public List<Dispute> findAll() { return repository.findAll(); }
+  public List<Dispute> findAll() {
+    return repository.findAll();
+  }
 
   @Cacheable(cacheNames = "domain", keyGenerator = "cacheKeyGenerator")
   public Dispute findById(Long id) {
@@ -27,7 +32,9 @@ public class DisputeService {
 
   @Transactional
   @CacheEvict(cacheNames = "domain", allEntries = true)
-  public Dispute create(@Valid Dispute value) { return repository.save(value); }
+  public Dispute create(@Valid Dispute value) {
+    return repository.save(value);
+  }
 
   @Transactional
   @CacheEvict(cacheNames = "domain", allEntries = true)

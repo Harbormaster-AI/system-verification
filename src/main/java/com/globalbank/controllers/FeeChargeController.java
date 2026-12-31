@@ -1,8 +1,8 @@
 package com.globalbank.controllers;
 
+import com.globalbank.dtos.DomainPayload;
 import com.globalbank.entities.FeeCharge;
 import com.globalbank.services.FeeChargeService;
-import com.globalbank.dtos.DomainPayload;
 import jakarta.validation.Valid;
 import java.net.URI;
 import java.util.List;
@@ -13,13 +13,20 @@ import org.springframework.web.bind.annotation.*;
 @RequestMapping("/api/domain/feeCharge")
 public class FeeChargeController {
   private final FeeChargeService service;
-  public FeeChargeController(FeeChargeService service) { this.service = service; }
+
+  public FeeChargeController(FeeChargeService service) {
+    this.service = service;
+  }
 
   @GetMapping
-  public List<FeeCharge> list() { return service.findAll(); }
+  public List<FeeCharge> list() {
+    return service.findAll();
+  }
 
   @GetMapping("/{id}")
-  public FeeCharge detail(@PathVariable Long id) { return service.findById(id); }
+  public FeeCharge detail(@PathVariable Long id) {
+    return service.findById(id);
+  }
 
   @PostMapping
   public ResponseEntity<FeeCharge> create(@Valid @RequestBody DomainPayload payload) {

@@ -1,8 +1,8 @@
 package com.globalbank.services;
 
 import com.globalbank.entities.IdentityDocument;
-import com.globalbank.repositories.IdentityDocumentRepository;
 import com.globalbank.exceptions.NotFoundException;
+import com.globalbank.repositories.IdentityDocumentRepository;
 import jakarta.validation.Valid;
 import java.util.List;
 import org.springframework.cache.annotation.CacheEvict;
@@ -15,10 +15,15 @@ import org.springframework.validation.annotation.Validated;
 @Validated
 public class IdentityDocumentService {
   private final IdentityDocumentRepository repository;
-  public IdentityDocumentService(IdentityDocumentRepository repository) { this.repository = repository; }
+
+  public IdentityDocumentService(IdentityDocumentRepository repository) {
+    this.repository = repository;
+  }
 
   @Cacheable(cacheNames = "domain", keyGenerator = "cacheKeyGenerator")
-  public List<IdentityDocument> findAll() { return repository.findAll(); }
+  public List<IdentityDocument> findAll() {
+    return repository.findAll();
+  }
 
   @Cacheable(cacheNames = "domain", keyGenerator = "cacheKeyGenerator")
   public IdentityDocument findById(Long id) {
@@ -27,7 +32,9 @@ public class IdentityDocumentService {
 
   @Transactional
   @CacheEvict(cacheNames = "domain", allEntries = true)
-  public IdentityDocument create(@Valid IdentityDocument value) { return repository.save(value); }
+  public IdentityDocument create(@Valid IdentityDocument value) {
+    return repository.save(value);
+  }
 
   @Transactional
   @CacheEvict(cacheNames = "domain", allEntries = true)
