@@ -82,24 +82,24 @@ jobs:
       HM_MONGODB_CONTAINER_ID: ""
 
     services:
-    mysql:
+      mysql:
         image: ${{ inputs.databaseType != 'mongodb' && 'mysql:8.4' || '' }}
 
         env:
-        MYSQL_ROOT_PASSWORD: root
-        MYSQL_DATABASE: harbormaster
-        MYSQL_USER: verification
-        MYSQL_PASSWORD: verification
+          MYSQL_ROOT_PASSWORD: root
+          MYSQL_DATABASE: harbormaster
+          MYSQL_USER: verification
+          MYSQL_PASSWORD: verification
 
         ports:
-        - 3306
+          - 3306
 
-        options:
-        --health-cmd="mysql --protocol=TCP -h127.0.0.1 -uverification -pverification harbormaster -e 'SELECT 1'"
-        --health-interval=10s
-        --health-timeout=5s
-        --health-retries=12
-        --health-start-period=30s
+        options: >-
+          --health-cmd="mysql --protocol=TCP -h127.0.0.1 -uverification -pverification harbormaster -e 'SELECT 1'"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=12
+          --health-start-period=30s
         
     steps:
 
