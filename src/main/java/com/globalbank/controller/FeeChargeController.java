@@ -1,0 +1,53 @@
+package com.globalbank.controller;
+
+import com.globalbank.exception.AccessDeniedException;
+import com.globalbank.model.FeeCharge;
+import com.globalbank.service.FeeChargeService;
+import jakarta.validation.Valid;
+import java.net.URI;
+import java.util.List;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+
+@RestController
+@RequestMapping("/api/feeCharges")
+public class FeeChargeController {
+  private final FeeChargeService service;
+  private final boolean publicReads;
+  private final boolean publicMutations;
+
+  public FeeChargeController(FeeChargeService service,
+      @Value("${service.publicReads:false}") boolean publicReads,
+      @Value("${service.publicMutations:false}") boolean publicMutations) {
+    this.service = service;
+    this.publicReads = publicReads;
+    this.publicMutations = publicMutations;
+  }
+
+  @PostMapping
+  public ResponseEntity<FeeChargeResponse> create(@Valid @RequestBody FeeChargeRequest request) {
+    if (!publicMutations) throw new AccessDeniedException();
+    FeeCharge value = service.create(request);
+    return ResponseEntity.created(URI.create("/api/feeCharges/" + value.getId()))
+        .body(FeeChargeResponse.from(value));
+  }
+
+  @GetMapping("/{id}")
+  public ResponseEntity<FeeChargeResponse> find(@PathVariable String id) {
+    if (!publicReads) throw new AccessDeniedException();
+    return ResponseEntity.ok(FeeChargeResponse.from(service.find(id)));
+  }
+
+  @GetMapping
+  public ResponseEntity<List<FeeChargeResponse>> findAll() {
+    if (!publicReads) throw new AccessDeniedException();
+    return ResponseEntity.ok(service.findAll().stream().map(FeeChargeResponse::from).toList());
+  }
+
+  @PutMapping("/{id}")
+  public ResponseEntity<FeeChargeResponse> update(@PathVariable String id, @Valid @RequestBody FeeChargeRequest request) {
+    if (!publicMutations) throw new AccessDeniedException();
+    return ResponseEntity.ok(FeeChargeResponse.from(service.update(id, request)));
+  }
+}
