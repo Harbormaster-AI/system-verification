@@ -17,7 +17,8 @@ public class KycProfileController {
   private final boolean publicReads;
   private final boolean publicMutations;
 
-  public KycProfileController(KycProfileService service,
+  public KycProfileController(
+      KycProfileService service,
       @Value("${service.publicReads:false}") boolean publicReads,
       @Value("${service.publicMutations:false}") boolean publicMutations) {
     this.service = service;
@@ -46,7 +47,8 @@ public class KycProfileController {
   }
 
   @PutMapping("/{id}")
-  public ResponseEntity<KycProfileResponse> update(@PathVariable String id, @Valid @RequestBody KycProfileRequest request) {
+  public ResponseEntity<KycProfileResponse> update(
+      @PathVariable String id, @Valid @RequestBody KycProfileRequest request) {
     if (!publicMutations) throw new AccessDeniedException();
     return ResponseEntity.ok(KycProfileResponse.from(service.update(id, request)));
   }

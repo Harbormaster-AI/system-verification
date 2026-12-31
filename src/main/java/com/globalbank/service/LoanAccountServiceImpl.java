@@ -27,7 +27,9 @@ public class LoanAccountServiceImpl implements LoanAccountService {
 
   @Override
   public LoanAccount find(String id) {
-    return repository.findById(id).orElseThrow(() -> new ResourceNotFoundException("Resource not found"));
+    return repository
+        .findById(id)
+        .orElseThrow(() -> new ResourceNotFoundException("Resource not found"));
   }
 
   @Override
@@ -47,14 +49,16 @@ public class LoanAccountServiceImpl implements LoanAccountService {
     if (request.has("loanNumber")) value.setLoanNumber(request.getLoanNumber());
     if (request.has("loanType")) value.setLoanType(request.getLoanType());
     if (request.has("principalAmount")) value.setPrincipalAmount(request.getPrincipalAmount());
-    if (request.has("outstandingPrincipal")) value.setOutstandingPrincipal(request.getOutstandingPrincipal());
+    if (request.has("outstandingPrincipal"))
+      value.setOutstandingPrincipal(request.getOutstandingPrincipal());
     if (request.has("interestRate")) value.setInterestRate(request.getInterestRate());
     if (request.has("rateType")) value.setRateType(request.getRateType());
     if (request.has("compounding")) value.setCompounding(request.getCompounding());
     if (request.has("status")) value.setStatus(request.getStatus());
     if (request.has("originationDate")) value.setOriginationDate(request.getOriginationDate());
     if (request.has("maturityDate")) value.setMaturityDate(request.getMaturityDate());
-    if (request.has("paymentDayOfMonth")) value.setPaymentDayOfMonth(request.getPaymentDayOfMonth());
+    if (request.has("paymentDayOfMonth"))
+      value.setPaymentDayOfMonth(request.getPaymentDayOfMonth());
     if (request.has("currency")) value.setCurrency(request.getCurrency());
   }
 }

@@ -6,7 +6,10 @@ import java.util.List;
 
 public interface LoanAccountService {
   LoanAccount create(LoanAccountRequest request);
+
   LoanAccount find(String id);
+
   List<LoanAccount> findAll();
+
   LoanAccount update(String id, LoanAccountRequest request);
 }

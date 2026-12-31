@@ -22,7 +22,8 @@ public class HealthController {
   @GetMapping("/health")
   public ResponseEntity<String> health() {
     Status status = endpoint.health().getStatus();
-    return Status.UP.equals(status) ? ResponseEntity.ok("OK")
+    return Status.UP.equals(status)
+        ? ResponseEntity.ok("OK")
         : ResponseEntity.status(503).body(status.getCode());
   }
 }

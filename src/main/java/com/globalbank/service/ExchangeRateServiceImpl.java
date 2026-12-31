@@ -27,7 +27,9 @@ public class ExchangeRateServiceImpl implements ExchangeRateService {
 
   @Override
   public ExchangeRate find(String id) {
-    return repository.findById(id).orElseThrow(() -> new ResourceNotFoundException("Resource not found"));
+    return repository
+        .findById(id)
+        .orElseThrow(() -> new ResourceNotFoundException("Resource not found"));
   }
 
   @Override

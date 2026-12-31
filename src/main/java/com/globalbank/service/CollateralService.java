@@ -6,7 +6,10 @@ import java.util.List;
 
 public interface CollateralService {
   Collateral create(CollateralRequest request);
+
   Collateral find(String id);
+
   List<Collateral> findAll();
+
   Collateral update(String id, CollateralRequest request);
 }

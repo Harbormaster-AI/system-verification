@@ -17,7 +17,8 @@ public class FeeChargeController {
   private final boolean publicReads;
   private final boolean publicMutations;
 
-  public FeeChargeController(FeeChargeService service,
+  public FeeChargeController(
+      FeeChargeService service,
       @Value("${service.publicReads:false}") boolean publicReads,
       @Value("${service.publicMutations:false}") boolean publicMutations) {
     this.service = service;
@@ -46,7 +47,8 @@ public class FeeChargeController {
   }
 
   @PutMapping("/{id}")
-  public ResponseEntity<FeeChargeResponse> update(@PathVariable String id, @Valid @RequestBody FeeChargeRequest request) {
+  public ResponseEntity<FeeChargeResponse> update(
+      @PathVariable String id, @Valid @RequestBody FeeChargeRequest request) {
     if (!publicMutations) throw new AccessDeniedException();
     return ResponseEntity.ok(FeeChargeResponse.from(service.update(id, request)));
   }

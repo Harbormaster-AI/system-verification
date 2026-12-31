@@ -1,4 +1,8 @@
 package com.globalbank.model;
 
 public enum KycStatus {
-  Pending,  Verified,  Rejected,  Expired}
+  Pending,
+  Verified,
+  Rejected,
+  Expired
+}

@@ -1,12 +1,10 @@
 package com.globalbank.service;
 
 import static org.junit.jupiter.api.Assertions.*;
-import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
 
 import com.globalbank.controller.RepaymentScheduleRequest;
 import com.globalbank.exception.ResourceNotFoundException;
-import com.globalbank.model.RepaymentSchedule;
 import com.globalbank.repository.RepaymentScheduleRepository;
 import java.util.Optional;
 import org.junit.jupiter.api.Test;
@@ -20,12 +18,15 @@ class RepaymentScheduleServiceTest {
   @Mock RepaymentScheduleRepository repository;
   @InjectMocks RepaymentScheduleServiceImpl service;
 
-  @Test void missingResourceUsesDomainException() {
+  @Test
+  void missingResourceUsesDomainException() {
     when(repository.findById("missing")).thenReturn(Optional.empty());
     assertThrows(ResourceNotFoundException.class, () -> service.find("missing"));
   }
 
-  @Test void createsTechnicalIdentifier() {
-    assertThrows(IllegalArgumentException.class, () -> service.create(new RepaymentScheduleRequest()));
+  @Test
+  void createsTechnicalIdentifier() {
+    assertThrows(
+        IllegalArgumentException.class, () -> service.create(new RepaymentScheduleRequest()));
   }
 }

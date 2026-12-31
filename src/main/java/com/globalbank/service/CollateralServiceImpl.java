@@ -27,7 +27,9 @@ public class CollateralServiceImpl implements CollateralService {
 
   @Override
   public Collateral find(String id) {
-    return repository.findById(id).orElseThrow(() -> new ResourceNotFoundException("Resource not found"));
+    return repository
+        .findById(id)
+        .orElseThrow(() -> new ResourceNotFoundException("Resource not found"));
   }
 
   @Override
@@ -44,7 +46,8 @@ public class CollateralServiceImpl implements CollateralService {
   }
 
   private void apply(Collateral value, CollateralRequest request) {
-    if (request.has("collateralIdentifier")) value.setCollateralIdentifier(request.getCollateralIdentifier());
+    if (request.has("collateralIdentifier"))
+      value.setCollateralIdentifier(request.getCollateralIdentifier());
     if (request.has("collateralType")) value.setCollateralType(request.getCollateralType());
     if (request.has("appraisedValue")) value.setAppraisedValue(request.getAppraisedValue());
     if (request.has("description")) value.setDescription(request.getDescription());

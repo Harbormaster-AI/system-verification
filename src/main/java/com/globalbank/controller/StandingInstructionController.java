@@ -17,7 +17,8 @@ public class StandingInstructionController {
   private final boolean publicReads;
   private final boolean publicMutations;
 
-  public StandingInstructionController(StandingInstructionService service,
+  public StandingInstructionController(
+      StandingInstructionService service,
       @Value("${service.publicReads:false}") boolean publicReads,
       @Value("${service.publicMutations:false}") boolean publicMutations) {
     this.service = service;
@@ -26,7 +27,8 @@ public class StandingInstructionController {
   }
 
   @PostMapping
-  public ResponseEntity<StandingInstructionResponse> create(@Valid @RequestBody StandingInstructionRequest request) {
+  public ResponseEntity<StandingInstructionResponse> create(
+      @Valid @RequestBody StandingInstructionRequest request) {
     if (!publicMutations) throw new AccessDeniedException();
     StandingInstruction value = service.create(request);
     return ResponseEntity.created(URI.create("/api/standingInstructions/" + value.getId()))
@@ -42,11 +44,13 @@ public class StandingInstructionController {
   @GetMapping
   public ResponseEntity<List<StandingInstructionResponse>> findAll() {
     if (!publicReads) throw new AccessDeniedException();
-    return ResponseEntity.ok(service.findAll().stream().map(StandingInstructionResponse::from).toList());
+    return ResponseEntity.ok(
+        service.findAll().stream().map(StandingInstructionResponse::from).toList());
   }
 
   @PutMapping("/{id}")
-  public ResponseEntity<StandingInstructionResponse> update(@PathVariable String id, @Valid @RequestBody StandingInstructionRequest request) {
+  public ResponseEntity<StandingInstructionResponse> update(
+      @PathVariable String id, @Valid @RequestBody StandingInstructionRequest request) {
     if (!publicMutations) throw new AccessDeniedException();
     return ResponseEntity.ok(StandingInstructionResponse.from(service.update(id, request)));
   }

@@ -17,7 +17,8 @@ public class BankingProductController {
   private final boolean publicReads;
   private final boolean publicMutations;
 
-  public BankingProductController(BankingProductService service,
+  public BankingProductController(
+      BankingProductService service,
       @Value("${service.publicReads:false}") boolean publicReads,
       @Value("${service.publicMutations:false}") boolean publicMutations) {
     this.service = service;
@@ -26,7 +27,8 @@ public class BankingProductController {
   }
 
   @PostMapping
-  public ResponseEntity<BankingProductResponse> create(@Valid @RequestBody BankingProductRequest request) {
+  public ResponseEntity<BankingProductResponse> create(
+      @Valid @RequestBody BankingProductRequest request) {
     if (!publicMutations) throw new AccessDeniedException();
     BankingProduct value = service.create(request);
     return ResponseEntity.created(URI.create("/api/bankingProducts/" + value.getId()))
@@ -46,7 +48,8 @@ public class BankingProductController {
   }
 
   @PutMapping("/{id}")
-  public ResponseEntity<BankingProductResponse> update(@PathVariable String id, @Valid @RequestBody BankingProductRequest request) {
+  public ResponseEntity<BankingProductResponse> update(
+      @PathVariable String id, @Valid @RequestBody BankingProductRequest request) {
     if (!publicMutations) throw new AccessDeniedException();
     return ResponseEntity.ok(BankingProductResponse.from(service.update(id, request)));
   }

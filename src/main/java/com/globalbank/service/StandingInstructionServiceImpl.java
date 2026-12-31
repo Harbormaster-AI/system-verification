@@ -27,7 +27,9 @@ public class StandingInstructionServiceImpl implements StandingInstructionServic
 
   @Override
   public StandingInstruction find(String id) {
-    return repository.findById(id).orElseThrow(() -> new ResourceNotFoundException("Resource not found"));
+    return repository
+        .findById(id)
+        .orElseThrow(() -> new ResourceNotFoundException("Resource not found"));
   }
 
   @Override
@@ -47,7 +49,8 @@ public class StandingInstructionServiceImpl implements StandingInstructionServic
     if (request.has("instructionId")) value.setInstructionId(request.getInstructionId());
     if (request.has("amount")) value.setAmount(request.getAmount());
     if (request.has("frequency")) value.setFrequency(request.getFrequency());
-    if (request.has("nextExecutionDate")) value.setNextExecutionDate(request.getNextExecutionDate());
+    if (request.has("nextExecutionDate"))
+      value.setNextExecutionDate(request.getNextExecutionDate());
     if (request.has("status")) value.setStatus(request.getStatus());
   }
 }

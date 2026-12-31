@@ -17,7 +17,8 @@ public class LoanPaymentController {
   private final boolean publicReads;
   private final boolean publicMutations;
 
-  public LoanPaymentController(LoanPaymentService service,
+  public LoanPaymentController(
+      LoanPaymentService service,
       @Value("${service.publicReads:false}") boolean publicReads,
       @Value("${service.publicMutations:false}") boolean publicMutations) {
     this.service = service;
@@ -26,7 +27,8 @@ public class LoanPaymentController {
   }
 
   @PostMapping
-  public ResponseEntity<LoanPaymentResponse> create(@Valid @RequestBody LoanPaymentRequest request) {
+  public ResponseEntity<LoanPaymentResponse> create(
+      @Valid @RequestBody LoanPaymentRequest request) {
     if (!publicMutations) throw new AccessDeniedException();
     LoanPayment value = service.create(request);
     return ResponseEntity.created(URI.create("/api/loanPayments/" + value.getId()))
@@ -46,7 +48,8 @@ public class LoanPaymentController {
   }
 
   @PutMapping("/{id}")
-  public ResponseEntity<LoanPaymentResponse> update(@PathVariable String id, @Valid @RequestBody LoanPaymentRequest request) {
+  public ResponseEntity<LoanPaymentResponse> update(
+      @PathVariable String id, @Valid @RequestBody LoanPaymentRequest request) {
     if (!publicMutations) throw new AccessDeniedException();
     return ResponseEntity.ok(LoanPaymentResponse.from(service.update(id, request)));
   }

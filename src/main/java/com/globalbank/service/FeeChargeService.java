@@ -6,7 +6,10 @@ import java.util.List;
 
 public interface FeeChargeService {
   FeeCharge create(FeeChargeRequest request);
+
   FeeCharge find(String id);
+
   List<FeeCharge> findAll();
+
   FeeCharge update(String id, FeeChargeRequest request);
 }

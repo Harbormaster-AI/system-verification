@@ -17,7 +17,8 @@ public class TransactionController {
   private final boolean publicReads;
   private final boolean publicMutations;
 
-  public TransactionController(TransactionService service,
+  public TransactionController(
+      TransactionService service,
       @Value("${service.publicReads:false}") boolean publicReads,
       @Value("${service.publicMutations:false}") boolean publicMutations) {
     this.service = service;
@@ -26,7 +27,8 @@ public class TransactionController {
   }
 
   @PostMapping
-  public ResponseEntity<TransactionResponse> create(@Valid @RequestBody TransactionRequest request) {
+  public ResponseEntity<TransactionResponse> create(
+      @Valid @RequestBody TransactionRequest request) {
     if (!publicMutations) throw new AccessDeniedException();
     Transaction value = service.create(request);
     return ResponseEntity.created(URI.create("/api/transactions/" + value.getId()))
@@ -46,7 +48,8 @@ public class TransactionController {
   }
 
   @PutMapping("/{id}")
-  public ResponseEntity<TransactionResponse> update(@PathVariable String id, @Valid @RequestBody TransactionRequest request) {
+  public ResponseEntity<TransactionResponse> update(
+      @PathVariable String id, @Valid @RequestBody TransactionRequest request) {
     if (!publicMutations) throw new AccessDeniedException();
     return ResponseEntity.ok(TransactionResponse.from(service.update(id, request)));
   }

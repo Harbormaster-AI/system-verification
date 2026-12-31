@@ -6,7 +6,10 @@ import java.util.List;
 
 public interface FundsTransferService {
   FundsTransfer create(FundsTransferRequest request);
+
   FundsTransfer find(String id);
+
   List<FundsTransfer> findAll();
+
   FundsTransfer update(String id, FundsTransferRequest request);
 }

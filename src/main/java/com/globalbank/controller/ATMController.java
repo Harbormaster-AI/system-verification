@@ -17,7 +17,8 @@ public class ATMController {
   private final boolean publicReads;
   private final boolean publicMutations;
 
-  public ATMController(ATMService service,
+  public ATMController(
+      ATMService service,
       @Value("${service.publicReads:false}") boolean publicReads,
       @Value("${service.publicMutations:false}") boolean publicMutations) {
     this.service = service;
@@ -46,7 +47,8 @@ public class ATMController {
   }
 
   @PutMapping("/{id}")
-  public ResponseEntity<ATMResponse> update(@PathVariable String id, @Valid @RequestBody ATMRequest request) {
+  public ResponseEntity<ATMResponse> update(
+      @PathVariable String id, @Valid @RequestBody ATMRequest request) {
     if (!publicMutations) throw new AccessDeniedException();
     return ResponseEntity.ok(ATMResponse.from(service.update(id, request)));
   }

@@ -27,7 +27,9 @@ public class AccountServiceImpl implements AccountService {
 
   @Override
   public Account find(String id) {
-    return repository.findById(id).orElseThrow(() -> new ResourceNotFoundException("Resource not found"));
+    return repository
+        .findById(id)
+        .orElseThrow(() -> new ResourceNotFoundException("Resource not found"));
   }
 
   @Override

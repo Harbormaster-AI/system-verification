@@ -17,7 +17,8 @@ public class CollateralController {
   private final boolean publicReads;
   private final boolean publicMutations;
 
-  public CollateralController(CollateralService service,
+  public CollateralController(
+      CollateralService service,
       @Value("${service.publicReads:false}") boolean publicReads,
       @Value("${service.publicMutations:false}") boolean publicMutations) {
     this.service = service;
@@ -46,7 +47,8 @@ public class CollateralController {
   }
 
   @PutMapping("/{id}")
-  public ResponseEntity<CollateralResponse> update(@PathVariable String id, @Valid @RequestBody CollateralRequest request) {
+  public ResponseEntity<CollateralResponse> update(
+      @PathVariable String id, @Valid @RequestBody CollateralRequest request) {
     if (!publicMutations) throw new AccessDeniedException();
     return ResponseEntity.ok(CollateralResponse.from(service.update(id, request)));
   }

@@ -17,7 +17,8 @@ public class CustomerController {
   private final boolean publicReads;
   private final boolean publicMutations;
 
-  public CustomerController(CustomerService service,
+  public CustomerController(
+      CustomerService service,
       @Value("${service.publicReads:false}") boolean publicReads,
       @Value("${service.publicMutations:false}") boolean publicMutations) {
     this.service = service;
@@ -46,7 +47,8 @@ public class CustomerController {
   }
 
   @PutMapping("/{id}")
-  public ResponseEntity<CustomerResponse> update(@PathVariable String id, @Valid @RequestBody CustomerRequest request) {
+  public ResponseEntity<CustomerResponse> update(
+      @PathVariable String id, @Valid @RequestBody CustomerRequest request) {
     if (!publicMutations) throw new AccessDeniedException();
     return ResponseEntity.ok(CustomerResponse.from(service.update(id, request)));
   }

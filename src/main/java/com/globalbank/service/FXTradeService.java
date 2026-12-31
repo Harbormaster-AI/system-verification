@@ -6,7 +6,10 @@ import java.util.List;
 
 public interface FXTradeService {
   FXTrade create(FXTradeRequest request);
+
   FXTrade find(String id);
+
   List<FXTrade> findAll();
+
   FXTrade update(String id, FXTradeRequest request);
 }

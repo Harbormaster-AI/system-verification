@@ -17,7 +17,8 @@ public class FundsTransferController {
   private final boolean publicReads;
   private final boolean publicMutations;
 
-  public FundsTransferController(FundsTransferService service,
+  public FundsTransferController(
+      FundsTransferService service,
       @Value("${service.publicReads:false}") boolean publicReads,
       @Value("${service.publicMutations:false}") boolean publicMutations) {
     this.service = service;
@@ -26,7 +27,8 @@ public class FundsTransferController {
   }
 
   @PostMapping
-  public ResponseEntity<FundsTransferResponse> create(@Valid @RequestBody FundsTransferRequest request) {
+  public ResponseEntity<FundsTransferResponse> create(
+      @Valid @RequestBody FundsTransferRequest request) {
     if (!publicMutations) throw new AccessDeniedException();
     FundsTransfer value = service.create(request);
     return ResponseEntity.created(URI.create("/api/fundsTransfers/" + value.getId()))
@@ -46,7 +48,8 @@ public class FundsTransferController {
   }
 
   @PutMapping("/{id}")
-  public ResponseEntity<FundsTransferResponse> update(@PathVariable String id, @Valid @RequestBody FundsTransferRequest request) {
+  public ResponseEntity<FundsTransferResponse> update(
+      @PathVariable String id, @Valid @RequestBody FundsTransferRequest request) {
     if (!publicMutations) throw new AccessDeniedException();
     return ResponseEntity.ok(FundsTransferResponse.from(service.update(id, request)));
   }

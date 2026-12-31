@@ -14,7 +14,8 @@ import org.springframework.test.web.servlet.MockMvc;
 class ApplicationTest {
   @Autowired MockMvc mvc;
 
-  @Test void rootAndHealth() throws Exception {
+  @Test
+  void rootAndHealth() throws Exception {
     mvc.perform(get("/")).andExpect(status().isOk());
     mvc.perform(get("/health")).andExpect(status().isOk());
     mvc.perform(get("/actuator/health")).andExpect(status().isOk());

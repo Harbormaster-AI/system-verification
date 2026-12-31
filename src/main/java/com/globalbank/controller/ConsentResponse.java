@@ -6,9 +6,9 @@ import java.time.*;
 import java.util.*;
 
 public record ConsentResponse(
-  ConsentType consentType  ,LocalDate grantedOn  ,LocalDate expiresOn  ,ConsentStatus status) {
+    ConsentType consentType, LocalDate grantedOn, LocalDate expiresOn, ConsentStatus status) {
   public static ConsentResponse from(Consent value) {
     return new ConsentResponse(
-      value.getConsentType()      ,value.getGrantedOn()      ,value.getExpiresOn()      ,value.getStatus()    );
+        value.getConsentType(), value.getGrantedOn(), value.getExpiresOn(), value.getStatus());
   }
 }

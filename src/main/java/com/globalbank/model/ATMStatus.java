@@ -1,4 +1,7 @@
 package com.globalbank.model;
 
 public enum ATMStatus {
-  InService,  OutOfService,  Maintenance}
+  InService,
+  OutOfService,
+  Maintenance
+}

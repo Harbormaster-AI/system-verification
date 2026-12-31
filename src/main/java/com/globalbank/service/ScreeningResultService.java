@@ -6,7 +6,10 @@ import java.util.List;
 
 public interface ScreeningResultService {
   ScreeningResult create(ScreeningResultRequest request);
+
   ScreeningResult find(String id);
+
   List<ScreeningResult> findAll();
+
   ScreeningResult update(String id, ScreeningResultRequest request);
 }
