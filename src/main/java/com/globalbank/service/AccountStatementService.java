@@ -6,7 +6,10 @@ import java.util.List;
 
 public interface AccountStatementService {
   AccountStatement create(AccountStatementRequest request);
+
   AccountStatement find(String id);
+
   List<AccountStatement> findAll();
+
   AccountStatement update(String id, AccountStatementRequest request);
 }

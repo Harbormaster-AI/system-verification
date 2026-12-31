@@ -36,7 +36,10 @@ public class GlobalExceptionHandler {
 
   @ExceptionHandler(MethodArgumentNotValidException.class)
   public ResponseEntity<Object> validation(MethodArgumentNotValidException ex, WebRequest request) {
-    String message = ex.getBindingResult().getFieldErrors().stream().map(error -> error.getDefaultMessage()).collect(Collectors.joining(", "));
+    String message =
+        ex.getBindingResult().getFieldErrors().stream()
+            .map(error -> error.getDefaultMessage())
+            .collect(Collectors.joining(", "));
     return response(message, HttpStatus.BAD_REQUEST, request);
   }
 

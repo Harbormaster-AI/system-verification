@@ -27,7 +27,9 @@ public class BankingProductServiceImpl implements BankingProductService {
 
   @Override
   public BankingProduct find(String id) {
-    return repository.findById(id).orElseThrow(() -> new ResourceNotFoundException("Resource not found"));
+    return repository
+        .findById(id)
+        .orElseThrow(() -> new ResourceNotFoundException("Resource not found"));
   }
 
   @Override

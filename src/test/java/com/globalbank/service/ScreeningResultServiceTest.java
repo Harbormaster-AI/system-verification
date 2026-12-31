@@ -1,12 +1,10 @@
 package com.globalbank.service;
 
 import static org.junit.jupiter.api.Assertions.*;
-import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
 
 import com.globalbank.controller.ScreeningResultRequest;
 import com.globalbank.exception.ResourceNotFoundException;
-import com.globalbank.model.ScreeningResult;
 import com.globalbank.repository.ScreeningResultRepository;
 import java.util.Optional;
 import org.junit.jupiter.api.Test;
@@ -20,12 +18,15 @@ class ScreeningResultServiceTest {
   @Mock ScreeningResultRepository repository;
   @InjectMocks ScreeningResultServiceImpl service;
 
-  @Test void missingResourceUsesDomainException() {
+  @Test
+  void missingResourceUsesDomainException() {
     when(repository.findById("missing")).thenReturn(Optional.empty());
     assertThrows(ResourceNotFoundException.class, () -> service.find("missing"));
   }
 
-  @Test void createsTechnicalIdentifier() {
-    assertThrows(IllegalArgumentException.class, () -> service.create(new ScreeningResultRequest()));
+  @Test
+  void createsTechnicalIdentifier() {
+    assertThrows(
+        IllegalArgumentException.class, () -> service.create(new ScreeningResultRequest()));
   }
 }

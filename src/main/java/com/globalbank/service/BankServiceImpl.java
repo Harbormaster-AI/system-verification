@@ -27,7 +27,9 @@ public class BankServiceImpl implements BankService {
 
   @Override
   public Bank find(String id) {
-    return repository.findById(id).orElseThrow(() -> new ResourceNotFoundException("Resource not found"));
+    return repository
+        .findById(id)
+        .orElseThrow(() -> new ResourceNotFoundException("Resource not found"));
   }
 
   @Override
@@ -47,7 +49,8 @@ public class BankServiceImpl implements BankService {
     if (request.has("name")) value.setName(request.getName());
     if (request.has("legalName")) value.setLegalName(request.getLegalName());
     if (request.has("swiftBic")) value.setSwiftBic(request.getSwiftBic());
-    if (request.has("headquartersCountry")) value.setHeadquartersCountry(request.getHeadquartersCountry());
+    if (request.has("headquartersCountry"))
+      value.setHeadquartersCountry(request.getHeadquartersCountry());
     if (request.has("website")) value.setWebsite(request.getWebsite());
   }
 }

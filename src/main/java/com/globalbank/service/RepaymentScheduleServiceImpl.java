@@ -27,7 +27,9 @@ public class RepaymentScheduleServiceImpl implements RepaymentScheduleService {
 
   @Override
   public RepaymentSchedule find(String id) {
-    return repository.findById(id).orElseThrow(() -> new ResourceNotFoundException("Resource not found"));
+    return repository
+        .findById(id)
+        .orElseThrow(() -> new ResourceNotFoundException("Resource not found"));
   }
 
   @Override
@@ -44,7 +46,8 @@ public class RepaymentScheduleServiceImpl implements RepaymentScheduleService {
   }
 
   private void apply(RepaymentSchedule value, RepaymentScheduleRequest request) {
-    if (request.has("installmentNumber")) value.setInstallmentNumber(request.getInstallmentNumber());
+    if (request.has("installmentNumber"))
+      value.setInstallmentNumber(request.getInstallmentNumber());
     if (request.has("dueDate")) value.setDueDate(request.getDueDate());
     if (request.has("principalDue")) value.setPrincipalDue(request.getPrincipalDue());
     if (request.has("interestDue")) value.setInterestDue(request.getInterestDue());

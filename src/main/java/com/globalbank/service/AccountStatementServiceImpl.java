@@ -27,7 +27,9 @@ public class AccountStatementServiceImpl implements AccountStatementService {
 
   @Override
   public AccountStatement find(String id) {
-    return repository.findById(id).orElseThrow(() -> new ResourceNotFoundException("Resource not found"));
+    return repository
+        .findById(id)
+        .orElseThrow(() -> new ResourceNotFoundException("Resource not found"));
   }
 
   @Override

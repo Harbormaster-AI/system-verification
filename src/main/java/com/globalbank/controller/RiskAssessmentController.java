@@ -17,7 +17,8 @@ public class RiskAssessmentController {
   private final boolean publicReads;
   private final boolean publicMutations;
 
-  public RiskAssessmentController(RiskAssessmentService service,
+  public RiskAssessmentController(
+      RiskAssessmentService service,
       @Value("${service.publicReads:false}") boolean publicReads,
       @Value("${service.publicMutations:false}") boolean publicMutations) {
     this.service = service;
@@ -26,7 +27,8 @@ public class RiskAssessmentController {
   }
 
   @PostMapping
-  public ResponseEntity<RiskAssessmentResponse> create(@Valid @RequestBody RiskAssessmentRequest request) {
+  public ResponseEntity<RiskAssessmentResponse> create(
+      @Valid @RequestBody RiskAssessmentRequest request) {
     if (!publicMutations) throw new AccessDeniedException();
     RiskAssessment value = service.create(request);
     return ResponseEntity.created(URI.create("/api/riskAssessments/" + value.getId()))
@@ -46,7 +48,8 @@ public class RiskAssessmentController {
   }
 
   @PutMapping("/{id}")
-  public ResponseEntity<RiskAssessmentResponse> update(@PathVariable String id, @Valid @RequestBody RiskAssessmentRequest request) {
+  public ResponseEntity<RiskAssessmentResponse> update(
+      @PathVariable String id, @Valid @RequestBody RiskAssessmentRequest request) {
     if (!publicMutations) throw new AccessDeniedException();
     return ResponseEntity.ok(RiskAssessmentResponse.from(service.update(id, request)));
   }

@@ -27,7 +27,9 @@ public class FXTradeServiceImpl implements FXTradeService {
 
   @Override
   public FXTrade find(String id) {
-    return repository.findById(id).orElseThrow(() -> new ResourceNotFoundException("Resource not found"));
+    return repository
+        .findById(id)
+        .orElseThrow(() -> new ResourceNotFoundException("Resource not found"));
   }
 
   @Override

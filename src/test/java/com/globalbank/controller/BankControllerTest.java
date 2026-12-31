@@ -11,15 +11,20 @@ import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 
-@SpringBootTest(classes = Application.class, properties = {"service.publicReads=false", "service.publicMutations=false"})
+@SpringBootTest(
+    classes = Application.class,
+    properties = {"service.publicReads=false", "service.publicMutations=false"})
 @AutoConfigureMockMvc
 class BankControllerTest {
   @Autowired MockMvc mvc;
 
-  @Test void modelOperationsAreDisabledByDefault() throws Exception {
+  @Test
+  void modelOperationsAreDisabledByDefault() throws Exception {
     mvc.perform(get("/api/banks")).andExpect(status().isForbidden());
     mvc.perform(get("/api/banks/missing")).andExpect(status().isForbidden());
-    mvc.perform(post("/api/banks").contentType(MediaType.APPLICATION_JSON).content("{}")).andExpect(status().isForbidden());
-    mvc.perform(put("/api/banks/missing").contentType(MediaType.APPLICATION_JSON).content("{}")).andExpect(status().isForbidden());
+    mvc.perform(post("/api/banks").contentType(MediaType.APPLICATION_JSON).content("{}"))
+        .andExpect(status().isForbidden());
+    mvc.perform(put("/api/banks/missing").contentType(MediaType.APPLICATION_JSON).content("{}"))
+        .andExpect(status().isForbidden());
   }
 }

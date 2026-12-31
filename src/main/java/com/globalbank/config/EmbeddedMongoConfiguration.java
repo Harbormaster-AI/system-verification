@@ -15,18 +15,23 @@ import org.springframework.context.annotation.Configuration;
 public class EmbeddedMongoConfiguration {
   @Bean(destroyMethod = "shutdownNow")
   public MongoServer embeddedMongoServer() {
-    MongoServer server = new MongoServer(new MemoryBackend() {
-      @Override
-      public Document handleCommand(Channel channel, String database, String command, Document query) {
-        if (!"hello".equalsIgnoreCase(command)) return super.handleCommand(channel, database, command, query);
-        // The wire server supports ismaster; modern drivers send hello instead.
-        Document legacy = query.clone();
-        legacy.remove("hello");
-        legacy.put("ismaster", 1);
-        return super.handleCommand(channel, database, "ismaster", legacy)
-            .append("isWritablePrimary", true).append("helloOk", true);
-      }
-    });
+    MongoServer server =
+        new MongoServer(
+            new MemoryBackend() {
+              @Override
+              public Document handleCommand(
+                  Channel channel, String database, String command, Document query) {
+                if (!"hello".equalsIgnoreCase(command))
+                  return super.handleCommand(channel, database, command, query);
+                // The wire server supports ismaster; modern drivers send hello instead.
+                Document legacy = query.clone();
+                legacy.remove("hello");
+                legacy.put("ismaster", 1);
+                return super.handleCommand(channel, database, "ismaster", legacy)
+                    .append("isWritablePrimary", true)
+                    .append("helloOk", true);
+              }
+            });
     server.bind();
     return server;
   }

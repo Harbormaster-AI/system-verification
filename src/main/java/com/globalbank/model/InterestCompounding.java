@@ -1,4 +1,8 @@
 package com.globalbank.model;
 
 public enum InterestCompounding {
-  Daily,  Monthly,  Quarterly,  Annually}
+  Daily,
+  Monthly,
+  Quarterly,
+  Annually
+}

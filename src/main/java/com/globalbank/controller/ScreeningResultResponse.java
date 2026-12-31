@@ -6,9 +6,9 @@ import java.time.*;
 import java.util.*;
 
 public record ScreeningResultResponse(
-  LocalDate screeningDate  ,ScreeningOutcome outcome  ,String provider) {
+    LocalDate screeningDate, ScreeningOutcome outcome, String provider) {
   public static ScreeningResultResponse from(ScreeningResult value) {
     return new ScreeningResultResponse(
-      value.getScreeningDate()      ,value.getOutcome()      ,value.getProvider()    );
+        value.getScreeningDate(), value.getOutcome(), value.getProvider());
   }
 }

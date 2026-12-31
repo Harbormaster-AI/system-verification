@@ -17,7 +17,8 @@ public class AccountController {
   private final boolean publicReads;
   private final boolean publicMutations;
 
-  public AccountController(AccountService service,
+  public AccountController(
+      AccountService service,
       @Value("${service.publicReads:false}") boolean publicReads,
       @Value("${service.publicMutations:false}") boolean publicMutations) {
     this.service = service;
@@ -46,7 +47,8 @@ public class AccountController {
   }
 
   @PutMapping("/{id}")
-  public ResponseEntity<AccountResponse> update(@PathVariable String id, @Valid @RequestBody AccountRequest request) {
+  public ResponseEntity<AccountResponse> update(
+      @PathVariable String id, @Valid @RequestBody AccountRequest request) {
     if (!publicMutations) throw new AccessDeniedException();
     return ResponseEntity.ok(AccountResponse.from(service.update(id, request)));
   }

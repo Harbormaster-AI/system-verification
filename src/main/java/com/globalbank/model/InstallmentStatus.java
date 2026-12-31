@@ -1,4 +1,8 @@
 package com.globalbank.model;
 
 public enum InstallmentStatus {
-  Due,  Paid,  Overdue,  Deferred}
+  Due,
+  Paid,
+  Overdue,
+  Deferred
+}

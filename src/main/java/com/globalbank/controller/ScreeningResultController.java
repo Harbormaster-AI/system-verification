@@ -17,7 +17,8 @@ public class ScreeningResultController {
   private final boolean publicReads;
   private final boolean publicMutations;
 
-  public ScreeningResultController(ScreeningResultService service,
+  public ScreeningResultController(
+      ScreeningResultService service,
       @Value("${service.publicReads:false}") boolean publicReads,
       @Value("${service.publicMutations:false}") boolean publicMutations) {
     this.service = service;
@@ -26,7 +27,8 @@ public class ScreeningResultController {
   }
 
   @PostMapping
-  public ResponseEntity<ScreeningResultResponse> create(@Valid @RequestBody ScreeningResultRequest request) {
+  public ResponseEntity<ScreeningResultResponse> create(
+      @Valid @RequestBody ScreeningResultRequest request) {
     if (!publicMutations) throw new AccessDeniedException();
     ScreeningResult value = service.create(request);
     return ResponseEntity.created(URI.create("/api/screeningResults/" + value.getId()))
@@ -42,11 +44,13 @@ public class ScreeningResultController {
   @GetMapping
   public ResponseEntity<List<ScreeningResultResponse>> findAll() {
     if (!publicReads) throw new AccessDeniedException();
-    return ResponseEntity.ok(service.findAll().stream().map(ScreeningResultResponse::from).toList());
+    return ResponseEntity.ok(
+        service.findAll().stream().map(ScreeningResultResponse::from).toList());
   }
 
   @PutMapping("/{id}")
-  public ResponseEntity<ScreeningResultResponse> update(@PathVariable String id, @Valid @RequestBody ScreeningResultRequest request) {
+  public ResponseEntity<ScreeningResultResponse> update(
+      @PathVariable String id, @Valid @RequestBody ScreeningResultRequest request) {
     if (!publicMutations) throw new AccessDeniedException();
     return ResponseEntity.ok(ScreeningResultResponse.from(service.update(id, request)));
   }

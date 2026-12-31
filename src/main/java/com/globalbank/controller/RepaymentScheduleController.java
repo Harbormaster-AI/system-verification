@@ -17,7 +17,8 @@ public class RepaymentScheduleController {
   private final boolean publicReads;
   private final boolean publicMutations;
 
-  public RepaymentScheduleController(RepaymentScheduleService service,
+  public RepaymentScheduleController(
+      RepaymentScheduleService service,
       @Value("${service.publicReads:false}") boolean publicReads,
       @Value("${service.publicMutations:false}") boolean publicMutations) {
     this.service = service;
@@ -26,7 +27,8 @@ public class RepaymentScheduleController {
   }
 
   @PostMapping
-  public ResponseEntity<RepaymentScheduleResponse> create(@Valid @RequestBody RepaymentScheduleRequest request) {
+  public ResponseEntity<RepaymentScheduleResponse> create(
+      @Valid @RequestBody RepaymentScheduleRequest request) {
     if (!publicMutations) throw new AccessDeniedException();
     RepaymentSchedule value = service.create(request);
     return ResponseEntity.created(URI.create("/api/repaymentSchedules/" + value.getId()))
@@ -42,11 +44,13 @@ public class RepaymentScheduleController {
   @GetMapping
   public ResponseEntity<List<RepaymentScheduleResponse>> findAll() {
     if (!publicReads) throw new AccessDeniedException();
-    return ResponseEntity.ok(service.findAll().stream().map(RepaymentScheduleResponse::from).toList());
+    return ResponseEntity.ok(
+        service.findAll().stream().map(RepaymentScheduleResponse::from).toList());
   }
 
   @PutMapping("/{id}")
-  public ResponseEntity<RepaymentScheduleResponse> update(@PathVariable String id, @Valid @RequestBody RepaymentScheduleRequest request) {
+  public ResponseEntity<RepaymentScheduleResponse> update(
+      @PathVariable String id, @Valid @RequestBody RepaymentScheduleRequest request) {
     if (!publicMutations) throw new AccessDeniedException();
     return ResponseEntity.ok(RepaymentScheduleResponse.from(service.update(id, request)));
   }

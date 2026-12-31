@@ -17,7 +17,8 @@ public class BankController {
   private final boolean publicReads;
   private final boolean publicMutations;
 
-  public BankController(BankService service,
+  public BankController(
+      BankService service,
       @Value("${service.publicReads:false}") boolean publicReads,
       @Value("${service.publicMutations:false}") boolean publicMutations) {
     this.service = service;
@@ -46,7 +47,8 @@ public class BankController {
   }
 
   @PutMapping("/{id}")
-  public ResponseEntity<BankResponse> update(@PathVariable String id, @Valid @RequestBody BankRequest request) {
+  public ResponseEntity<BankResponse> update(
+      @PathVariable String id, @Valid @RequestBody BankRequest request) {
     if (!publicMutations) throw new AccessDeniedException();
     return ResponseEntity.ok(BankResponse.from(service.update(id, request)));
   }

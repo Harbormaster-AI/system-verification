@@ -17,7 +17,8 @@ public class ExchangeRateController {
   private final boolean publicReads;
   private final boolean publicMutations;
 
-  public ExchangeRateController(ExchangeRateService service,
+  public ExchangeRateController(
+      ExchangeRateService service,
       @Value("${service.publicReads:false}") boolean publicReads,
       @Value("${service.publicMutations:false}") boolean publicMutations) {
     this.service = service;
@@ -26,7 +27,8 @@ public class ExchangeRateController {
   }
 
   @PostMapping
-  public ResponseEntity<ExchangeRateResponse> create(@Valid @RequestBody ExchangeRateRequest request) {
+  public ResponseEntity<ExchangeRateResponse> create(
+      @Valid @RequestBody ExchangeRateRequest request) {
     if (!publicMutations) throw new AccessDeniedException();
     ExchangeRate value = service.create(request);
     return ResponseEntity.created(URI.create("/api/exchangeRates/" + value.getId()))
@@ -46,7 +48,8 @@ public class ExchangeRateController {
   }
 
   @PutMapping("/{id}")
-  public ResponseEntity<ExchangeRateResponse> update(@PathVariable String id, @Valid @RequestBody ExchangeRateRequest request) {
+  public ResponseEntity<ExchangeRateResponse> update(
+      @PathVariable String id, @Valid @RequestBody ExchangeRateRequest request) {
     if (!publicMutations) throw new AccessDeniedException();
     return ResponseEntity.ok(ExchangeRateResponse.from(service.update(id, request)));
   }

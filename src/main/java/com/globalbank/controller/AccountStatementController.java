@@ -17,7 +17,8 @@ public class AccountStatementController {
   private final boolean publicReads;
   private final boolean publicMutations;
 
-  public AccountStatementController(AccountStatementService service,
+  public AccountStatementController(
+      AccountStatementService service,
       @Value("${service.publicReads:false}") boolean publicReads,
       @Value("${service.publicMutations:false}") boolean publicMutations) {
     this.service = service;
@@ -26,7 +27,8 @@ public class AccountStatementController {
   }
 
   @PostMapping
-  public ResponseEntity<AccountStatementResponse> create(@Valid @RequestBody AccountStatementRequest request) {
+  public ResponseEntity<AccountStatementResponse> create(
+      @Valid @RequestBody AccountStatementRequest request) {
     if (!publicMutations) throw new AccessDeniedException();
     AccountStatement value = service.create(request);
     return ResponseEntity.created(URI.create("/api/accountStatements/" + value.getId()))
@@ -42,11 +44,13 @@ public class AccountStatementController {
   @GetMapping
   public ResponseEntity<List<AccountStatementResponse>> findAll() {
     if (!publicReads) throw new AccessDeniedException();
-    return ResponseEntity.ok(service.findAll().stream().map(AccountStatementResponse::from).toList());
+    return ResponseEntity.ok(
+        service.findAll().stream().map(AccountStatementResponse::from).toList());
   }
 
   @PutMapping("/{id}")
-  public ResponseEntity<AccountStatementResponse> update(@PathVariable String id, @Valid @RequestBody AccountStatementRequest request) {
+  public ResponseEntity<AccountStatementResponse> update(
+      @PathVariable String id, @Valid @RequestBody AccountStatementRequest request) {
     if (!publicMutations) throw new AccessDeniedException();
     return ResponseEntity.ok(AccountStatementResponse.from(service.update(id, request)));
   }

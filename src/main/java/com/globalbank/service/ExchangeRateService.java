@@ -6,7 +6,10 @@ import java.util.List;
 
 public interface ExchangeRateService {
   ExchangeRate create(ExchangeRateRequest request);
+
   ExchangeRate find(String id);
+
   List<ExchangeRate> findAll();
+
   ExchangeRate update(String id, ExchangeRateRequest request);
 }

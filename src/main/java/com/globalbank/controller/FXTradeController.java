@@ -17,7 +17,8 @@ public class FXTradeController {
   private final boolean publicReads;
   private final boolean publicMutations;
 
-  public FXTradeController(FXTradeService service,
+  public FXTradeController(
+      FXTradeService service,
       @Value("${service.publicReads:false}") boolean publicReads,
       @Value("${service.publicMutations:false}") boolean publicMutations) {
     this.service = service;
@@ -46,7 +47,8 @@ public class FXTradeController {
   }
 
   @PutMapping("/{id}")
-  public ResponseEntity<FXTradeResponse> update(@PathVariable String id, @Valid @RequestBody FXTradeRequest request) {
+  public ResponseEntity<FXTradeResponse> update(
+      @PathVariable String id, @Valid @RequestBody FXTradeRequest request) {
     if (!publicMutations) throw new AccessDeniedException();
     return ResponseEntity.ok(FXTradeResponse.from(service.update(id, request)));
   }

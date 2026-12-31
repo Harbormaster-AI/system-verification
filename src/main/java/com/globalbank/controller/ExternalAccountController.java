@@ -17,7 +17,8 @@ public class ExternalAccountController {
   private final boolean publicReads;
   private final boolean publicMutations;
 
-  public ExternalAccountController(ExternalAccountService service,
+  public ExternalAccountController(
+      ExternalAccountService service,
       @Value("${service.publicReads:false}") boolean publicReads,
       @Value("${service.publicMutations:false}") boolean publicMutations) {
     this.service = service;
@@ -26,7 +27,8 @@ public class ExternalAccountController {
   }
 
   @PostMapping
-  public ResponseEntity<ExternalAccountResponse> create(@Valid @RequestBody ExternalAccountRequest request) {
+  public ResponseEntity<ExternalAccountResponse> create(
+      @Valid @RequestBody ExternalAccountRequest request) {
     if (!publicMutations) throw new AccessDeniedException();
     ExternalAccount value = service.create(request);
     return ResponseEntity.created(URI.create("/api/externalAccounts/" + value.getId()))
@@ -42,11 +44,13 @@ public class ExternalAccountController {
   @GetMapping
   public ResponseEntity<List<ExternalAccountResponse>> findAll() {
     if (!publicReads) throw new AccessDeniedException();
-    return ResponseEntity.ok(service.findAll().stream().map(ExternalAccountResponse::from).toList());
+    return ResponseEntity.ok(
+        service.findAll().stream().map(ExternalAccountResponse::from).toList());
   }
 
   @PutMapping("/{id}")
-  public ResponseEntity<ExternalAccountResponse> update(@PathVariable String id, @Valid @RequestBody ExternalAccountRequest request) {
+  public ResponseEntity<ExternalAccountResponse> update(
+      @PathVariable String id, @Valid @RequestBody ExternalAccountRequest request) {
     if (!publicMutations) throw new AccessDeniedException();
     return ResponseEntity.ok(ExternalAccountResponse.from(service.update(id, request)));
   }

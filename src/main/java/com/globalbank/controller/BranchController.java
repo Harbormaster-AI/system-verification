@@ -17,7 +17,8 @@ public class BranchController {
   private final boolean publicReads;
   private final boolean publicMutations;
 
-  public BranchController(BranchService service,
+  public BranchController(
+      BranchService service,
       @Value("${service.publicReads:false}") boolean publicReads,
       @Value("${service.publicMutations:false}") boolean publicMutations) {
     this.service = service;
@@ -46,7 +47,8 @@ public class BranchController {
   }
 
   @PutMapping("/{id}")
-  public ResponseEntity<BranchResponse> update(@PathVariable String id, @Valid @RequestBody BranchRequest request) {
+  public ResponseEntity<BranchResponse> update(
+      @PathVariable String id, @Valid @RequestBody BranchRequest request) {
     if (!publicMutations) throw new AccessDeniedException();
     return ResponseEntity.ok(BranchResponse.from(service.update(id, request)));
   }

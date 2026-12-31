@@ -27,7 +27,9 @@ public class ConsentServiceImpl implements ConsentService {
 
   @Override
   public Consent find(String id) {
-    return repository.findById(id).orElseThrow(() -> new ResourceNotFoundException("Resource not found"));
+    return repository
+        .findById(id)
+        .orElseThrow(() -> new ResourceNotFoundException("Resource not found"));
   }
 
   @Override

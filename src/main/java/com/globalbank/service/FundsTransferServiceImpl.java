@@ -27,7 +27,9 @@ public class FundsTransferServiceImpl implements FundsTransferService {
 
   @Override
   public FundsTransfer find(String id) {
-    return repository.findById(id).orElseThrow(() -> new ResourceNotFoundException("Resource not found"));
+    return repository
+        .findById(id)
+        .orElseThrow(() -> new ResourceNotFoundException("Resource not found"));
   }
 
   @Override
@@ -44,7 +46,8 @@ public class FundsTransferServiceImpl implements FundsTransferService {
   }
 
   private void apply(FundsTransfer value, FundsTransferRequest request) {
-    if (request.has("transferReference")) value.setTransferReference(request.getTransferReference());
+    if (request.has("transferReference"))
+      value.setTransferReference(request.getTransferReference());
     if (request.has("amount")) value.setAmount(request.getAmount());
     if (request.has("requestedDate")) value.setRequestedDate(request.getRequestedDate());
     if (request.has("executionDate")) value.setExecutionDate(request.getExecutionDate());

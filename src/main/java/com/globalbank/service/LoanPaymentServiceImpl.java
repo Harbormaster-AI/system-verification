@@ -27,7 +27,9 @@ public class LoanPaymentServiceImpl implements LoanPaymentService {
 
   @Override
   public LoanPayment find(String id) {
-    return repository.findById(id).orElseThrow(() -> new ResourceNotFoundException("Resource not found"));
+    return repository
+        .findById(id)
+        .orElseThrow(() -> new ResourceNotFoundException("Resource not found"));
   }
 
   @Override

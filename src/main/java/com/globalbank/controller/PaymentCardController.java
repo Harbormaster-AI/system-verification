@@ -17,7 +17,8 @@ public class PaymentCardController {
   private final boolean publicReads;
   private final boolean publicMutations;
 
-  public PaymentCardController(PaymentCardService service,
+  public PaymentCardController(
+      PaymentCardService service,
       @Value("${service.publicReads:false}") boolean publicReads,
       @Value("${service.publicMutations:false}") boolean publicMutations) {
     this.service = service;
@@ -26,7 +27,8 @@ public class PaymentCardController {
   }
 
   @PostMapping
-  public ResponseEntity<PaymentCardResponse> create(@Valid @RequestBody PaymentCardRequest request) {
+  public ResponseEntity<PaymentCardResponse> create(
+      @Valid @RequestBody PaymentCardRequest request) {
     if (!publicMutations) throw new AccessDeniedException();
     PaymentCard value = service.create(request);
     return ResponseEntity.created(URI.create("/api/paymentCards/" + value.getId()))
@@ -46,7 +48,8 @@ public class PaymentCardController {
   }
 
   @PutMapping("/{id}")
-  public ResponseEntity<PaymentCardResponse> update(@PathVariable String id, @Valid @RequestBody PaymentCardRequest request) {
+  public ResponseEntity<PaymentCardResponse> update(
+      @PathVariable String id, @Valid @RequestBody PaymentCardRequest request) {
     if (!publicMutations) throw new AccessDeniedException();
     return ResponseEntity.ok(PaymentCardResponse.from(service.update(id, request)));
   }

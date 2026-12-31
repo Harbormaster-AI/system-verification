@@ -27,7 +27,9 @@ public class FeeChargeServiceImpl implements FeeChargeService {
 
   @Override
   public FeeCharge find(String id) {
-    return repository.findById(id).orElseThrow(() -> new ResourceNotFoundException("Resource not found"));
+    return repository
+        .findById(id)
+        .orElseThrow(() -> new ResourceNotFoundException("Resource not found"));
   }
 
   @Override

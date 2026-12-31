@@ -1,12 +1,10 @@
 package com.globalbank.service;
 
 import static org.junit.jupiter.api.Assertions.*;
-import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
 
 import com.globalbank.controller.PaymentCardRequest;
 import com.globalbank.exception.ResourceNotFoundException;
-import com.globalbank.model.PaymentCard;
 import com.globalbank.repository.PaymentCardRepository;
 import java.util.Optional;
 import org.junit.jupiter.api.Test;
@@ -20,12 +18,14 @@ class PaymentCardServiceTest {
   @Mock PaymentCardRepository repository;
   @InjectMocks PaymentCardServiceImpl service;
 
-  @Test void missingResourceUsesDomainException() {
+  @Test
+  void missingResourceUsesDomainException() {
     when(repository.findById("missing")).thenReturn(Optional.empty());
     assertThrows(ResourceNotFoundException.class, () -> service.find("missing"));
   }
 
-  @Test void createsTechnicalIdentifier() {
+  @Test
+  void createsTechnicalIdentifier() {
     assertThrows(IllegalArgumentException.class, () -> service.create(new PaymentCardRequest()));
   }
 }

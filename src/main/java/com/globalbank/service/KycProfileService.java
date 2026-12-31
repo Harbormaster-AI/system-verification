@@ -6,7 +6,10 @@ import java.util.List;
 
 public interface KycProfileService {
   KycProfile create(KycProfileRequest request);
+
   KycProfile find(String id);
+
   List<KycProfile> findAll();
+
   KycProfile update(String id, KycProfileRequest request);
 }

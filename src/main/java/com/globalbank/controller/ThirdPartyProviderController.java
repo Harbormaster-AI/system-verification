@@ -17,7 +17,8 @@ public class ThirdPartyProviderController {
   private final boolean publicReads;
   private final boolean publicMutations;
 
-  public ThirdPartyProviderController(ThirdPartyProviderService service,
+  public ThirdPartyProviderController(
+      ThirdPartyProviderService service,
       @Value("${service.publicReads:false}") boolean publicReads,
       @Value("${service.publicMutations:false}") boolean publicMutations) {
     this.service = service;
@@ -26,7 +27,8 @@ public class ThirdPartyProviderController {
   }
 
   @PostMapping
-  public ResponseEntity<ThirdPartyProviderResponse> create(@Valid @RequestBody ThirdPartyProviderRequest request) {
+  public ResponseEntity<ThirdPartyProviderResponse> create(
+      @Valid @RequestBody ThirdPartyProviderRequest request) {
     if (!publicMutations) throw new AccessDeniedException();
     ThirdPartyProvider value = service.create(request);
     return ResponseEntity.created(URI.create("/api/thirdPartyProviders/" + value.getId()))
@@ -42,11 +44,13 @@ public class ThirdPartyProviderController {
   @GetMapping
   public ResponseEntity<List<ThirdPartyProviderResponse>> findAll() {
     if (!publicReads) throw new AccessDeniedException();
-    return ResponseEntity.ok(service.findAll().stream().map(ThirdPartyProviderResponse::from).toList());
+    return ResponseEntity.ok(
+        service.findAll().stream().map(ThirdPartyProviderResponse::from).toList());
   }
 
   @PutMapping("/{id}")
-  public ResponseEntity<ThirdPartyProviderResponse> update(@PathVariable String id, @Valid @RequestBody ThirdPartyProviderRequest request) {
+  public ResponseEntity<ThirdPartyProviderResponse> update(
+      @PathVariable String id, @Valid @RequestBody ThirdPartyProviderRequest request) {
     if (!publicMutations) throw new AccessDeniedException();
     return ResponseEntity.ok(ThirdPartyProviderResponse.from(service.update(id, request)));
   }

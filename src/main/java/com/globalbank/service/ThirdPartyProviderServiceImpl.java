@@ -27,7 +27,9 @@ public class ThirdPartyProviderServiceImpl implements ThirdPartyProviderService 
 
   @Override
   public ThirdPartyProvider find(String id) {
-    return repository.findById(id).orElseThrow(() -> new ResourceNotFoundException("Resource not found"));
+    return repository
+        .findById(id)
+        .orElseThrow(() -> new ResourceNotFoundException("Resource not found"));
   }
 
   @Override

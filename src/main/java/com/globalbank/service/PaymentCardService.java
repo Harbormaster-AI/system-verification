@@ -6,7 +6,10 @@ import java.util.List;
 
 public interface PaymentCardService {
   PaymentCard create(PaymentCardRequest request);
+
   PaymentCard find(String id);
+
   List<PaymentCard> findAll();
+
   PaymentCard update(String id, PaymentCardRequest request);
 }

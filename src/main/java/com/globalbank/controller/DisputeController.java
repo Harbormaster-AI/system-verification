@@ -17,7 +17,8 @@ public class DisputeController {
   private final boolean publicReads;
   private final boolean publicMutations;
 
-  public DisputeController(DisputeService service,
+  public DisputeController(
+      DisputeService service,
       @Value("${service.publicReads:false}") boolean publicReads,
       @Value("${service.publicMutations:false}") boolean publicMutations) {
     this.service = service;
@@ -46,7 +47,8 @@ public class DisputeController {
   }
 
   @PutMapping("/{id}")
-  public ResponseEntity<DisputeResponse> update(@PathVariable String id, @Valid @RequestBody DisputeRequest request) {
+  public ResponseEntity<DisputeResponse> update(
+      @PathVariable String id, @Valid @RequestBody DisputeRequest request) {
     if (!publicMutations) throw new AccessDeniedException();
     return ResponseEntity.ok(DisputeResponse.from(service.update(id, request)));
   }

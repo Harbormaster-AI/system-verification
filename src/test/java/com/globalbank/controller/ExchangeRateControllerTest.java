@@ -11,15 +11,21 @@ import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 
-@SpringBootTest(classes = Application.class, properties = {"service.publicReads=false", "service.publicMutations=false"})
+@SpringBootTest(
+    classes = Application.class,
+    properties = {"service.publicReads=false", "service.publicMutations=false"})
 @AutoConfigureMockMvc
 class ExchangeRateControllerTest {
   @Autowired MockMvc mvc;
 
-  @Test void modelOperationsAreDisabledByDefault() throws Exception {
+  @Test
+  void modelOperationsAreDisabledByDefault() throws Exception {
     mvc.perform(get("/api/exchangeRates")).andExpect(status().isForbidden());
     mvc.perform(get("/api/exchangeRates/missing")).andExpect(status().isForbidden());
-    mvc.perform(post("/api/exchangeRates").contentType(MediaType.APPLICATION_JSON).content("{}")).andExpect(status().isForbidden());
-    mvc.perform(put("/api/exchangeRates/missing").contentType(MediaType.APPLICATION_JSON).content("{}")).andExpect(status().isForbidden());
+    mvc.perform(post("/api/exchangeRates").contentType(MediaType.APPLICATION_JSON).content("{}"))
+        .andExpect(status().isForbidden());
+    mvc.perform(
+            put("/api/exchangeRates/missing").contentType(MediaType.APPLICATION_JSON).content("{}"))
+        .andExpect(status().isForbidden());
   }
 }

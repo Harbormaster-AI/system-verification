@@ -6,7 +6,10 @@ import java.util.List;
 
 public interface CustomerService {
   Customer create(CustomerRequest request);
+
   Customer find(String id);
+
   List<Customer> findAll();
+
   Customer update(String id, CustomerRequest request);
 }

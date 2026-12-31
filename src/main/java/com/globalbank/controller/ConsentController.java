@@ -17,7 +17,8 @@ public class ConsentController {
   private final boolean publicReads;
   private final boolean publicMutations;
 
-  public ConsentController(ConsentService service,
+  public ConsentController(
+      ConsentService service,
       @Value("${service.publicReads:false}") boolean publicReads,
       @Value("${service.publicMutations:false}") boolean publicMutations) {
     this.service = service;
@@ -46,7 +47,8 @@ public class ConsentController {
   }
 
   @PutMapping("/{id}")
-  public ResponseEntity<ConsentResponse> update(@PathVariable String id, @Valid @RequestBody ConsentRequest request) {
+  public ResponseEntity<ConsentResponse> update(
+      @PathVariable String id, @Valid @RequestBody ConsentRequest request) {
     if (!publicMutations) throw new AccessDeniedException();
     return ResponseEntity.ok(ConsentResponse.from(service.update(id, request)));
   }
