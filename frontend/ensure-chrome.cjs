@@ -1,0 +1,30 @@
+const fs = require('node:fs');
+const os = require('node:os');
+const path = require('node:path');
+const {spawnSync} = require('node:child_process');
+
+async function main() {
+  const candidates = [
+    process.env.CHROME_BIN,
+    '/usr/bin/google-chrome', '/usr/bin/google-chrome-stable', '/usr/bin/chromium', '/usr/bin/chromium-browser',
+    '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
+    path.join(process.env.PROGRAMFILES || 'C:\\Program Files', 'Google/Chrome/Application/chrome.exe'),
+    path.join(process.env['PROGRAMFILES(X86)'] || 'C:\\Program Files (x86)', 'Google/Chrome/Application/chrome.exe')
+  ].filter(Boolean);
+  let chrome = candidates.find(file => fs.existsSync(file));
+  if (!chrome) {
+    const {Browser, detectBrowserPlatform, install, resolveBuildId} = await import('@puppeteer/browsers');
+    const cacheDir = path.join(os.homedir(), '.cache', 'harbormaster-chrome');
+    const platform = detectBrowserPlatform();
+    if (!platform) throw new Error('Cannot determine the Chrome download platform.');
+    const buildId = await resolveBuildId(Browser.CHROME, platform, 'stable');
+    chrome = (await install({browser: Browser.CHROME, buildId, cacheDir})).executablePath;
+  }
+  const result = spawnSync(process.execPath, [require.resolve('@angular/cli/bin/ng.js'), 'test', '--watch=false'], {
+    stdio: 'inherit', env: {...process.env, CHROME_BIN: chrome}
+  });
+  if (result.error) throw result.error;
+  process.exitCode = result.status ?? 1;
+}
+
+main().catch(error => { console.error(error); process.exitCode = 1; });
