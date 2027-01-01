@@ -6,9 +6,14 @@ import org.springframework.data.neo4j.repository.query.Query;
 import org.springframework.data.repository.query.Param;
 
 public interface LoanAccountRepository extends GraphSearchRepository<LoanAccount> {
-  @Override default String nodeLabel() { return "LoanAccount"; }
   @Override
-  @Query("""
+  default String nodeLabel() {
+    return "LoanAccount";
+  }
+
+  @Override
+  @Query(
+      """
     MATCH (n:`LoanAccount`)
     WHERE
       toLower(toString(n.`loanNumber`)) CONTAINS toLower($query)

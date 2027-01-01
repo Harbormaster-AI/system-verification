@@ -6,9 +6,14 @@ import org.springframework.data.neo4j.repository.query.Query;
 import org.springframework.data.repository.query.Param;
 
 public interface ExternalAccountRepository extends GraphSearchRepository<ExternalAccount> {
-  @Override default String nodeLabel() { return "ExternalAccount"; }
   @Override
-  @Query("""
+  default String nodeLabel() {
+    return "ExternalAccount";
+  }
+
+  @Override
+  @Query(
+      """
     MATCH (n:`ExternalAccount`)
     WHERE
       toLower(toString(n.`name`)) CONTAINS toLower($query)
