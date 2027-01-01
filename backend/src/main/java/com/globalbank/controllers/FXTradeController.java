@@ -1,8 +1,8 @@
 package com.globalbank.controllers;
 
+import com.globalbank.dtos.DomainPayload;
 import com.globalbank.entities.FXTrade;
 import com.globalbank.services.FXTradeService;
-import com.globalbank.dtos.DomainPayload;
 import jakarta.validation.Valid;
 import java.net.URI;
 import java.util.List;
@@ -13,13 +13,20 @@ import org.springframework.web.bind.annotation.*;
 @RequestMapping("/api/domain/fXTrade")
 public class FXTradeController {
   private final FXTradeService service;
-  public FXTradeController(FXTradeService service) { this.service = service; }
+
+  public FXTradeController(FXTradeService service) {
+    this.service = service;
+  }
 
   @GetMapping
-  public List<FXTrade> list() { return service.findAll(); }
+  public List<FXTrade> list() {
+    return service.findAll();
+  }
 
   @GetMapping("/{id}")
-  public FXTrade detail(@PathVariable Long id) { return service.findById(id); }
+  public FXTrade detail(@PathVariable Long id) {
+    return service.findById(id);
+  }
 
   @PostMapping
   public ResponseEntity<FXTrade> create(@Valid @RequestBody DomainPayload payload) {

@@ -1,6 +1,7 @@
 package com.globalbank.repositories;
 
 import static org.assertj.core.api.Assertions.assertThat;
+
 import com.globalbank.entities.LoanAccount;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -11,8 +12,10 @@ class LoanAccountRepositoryTest {
   @Autowired LoanAccountRepository repository;
   @Autowired jakarta.persistence.EntityManager manager;
 
-  @Test void discoversRepositoryAndLongIdentity() {
+  @Test
+  void discoversRepositoryAndLongIdentity() {
     assertThat(repository).isNotNull();
-    assertThat(manager.getMetamodel().entity(LoanAccount.class).getIdType().getJavaType()).isEqualTo(Long.class);
+    assertThat(manager.getMetamodel().entity(LoanAccount.class).getIdType().getJavaType())
+        .isEqualTo(Long.class);
   }
 }

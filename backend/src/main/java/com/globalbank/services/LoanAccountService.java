@@ -1,8 +1,8 @@
 package com.globalbank.services;
 
 import com.globalbank.entities.LoanAccount;
-import com.globalbank.repositories.LoanAccountRepository;
 import com.globalbank.exceptions.NotFoundException;
+import com.globalbank.repositories.LoanAccountRepository;
 import jakarta.validation.Valid;
 import java.util.List;
 import org.springframework.cache.annotation.CacheEvict;
@@ -15,10 +15,15 @@ import org.springframework.validation.annotation.Validated;
 @Validated
 public class LoanAccountService {
   private final LoanAccountRepository repository;
-  public LoanAccountService(LoanAccountRepository repository) { this.repository = repository; }
+
+  public LoanAccountService(LoanAccountRepository repository) {
+    this.repository = repository;
+  }
 
   @Cacheable(cacheNames = "domain", keyGenerator = "cacheKeyGenerator")
-  public List<LoanAccount> findAll() { return repository.findAll(); }
+  public List<LoanAccount> findAll() {
+    return repository.findAll();
+  }
 
   @Cacheable(cacheNames = "domain", keyGenerator = "cacheKeyGenerator")
   public LoanAccount findById(Long id) {
@@ -27,7 +32,9 @@ public class LoanAccountService {
 
   @Transactional
   @CacheEvict(cacheNames = "domain", allEntries = true)
-  public LoanAccount create(@Valid LoanAccount value) { return repository.save(value); }
+  public LoanAccount create(@Valid LoanAccount value) {
+    return repository.save(value);
+  }
 
   @Transactional
   @CacheEvict(cacheNames = "domain", allEntries = true)

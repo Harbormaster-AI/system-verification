@@ -1,8 +1,8 @@
 package com.globalbank.services;
 
 import com.globalbank.entities.FXTrade;
-import com.globalbank.repositories.FXTradeRepository;
 import com.globalbank.exceptions.NotFoundException;
+import com.globalbank.repositories.FXTradeRepository;
 import jakarta.validation.Valid;
 import java.util.List;
 import org.springframework.cache.annotation.CacheEvict;
@@ -15,10 +15,15 @@ import org.springframework.validation.annotation.Validated;
 @Validated
 public class FXTradeService {
   private final FXTradeRepository repository;
-  public FXTradeService(FXTradeRepository repository) { this.repository = repository; }
+
+  public FXTradeService(FXTradeRepository repository) {
+    this.repository = repository;
+  }
 
   @Cacheable(cacheNames = "domain", keyGenerator = "cacheKeyGenerator")
-  public List<FXTrade> findAll() { return repository.findAll(); }
+  public List<FXTrade> findAll() {
+    return repository.findAll();
+  }
 
   @Cacheable(cacheNames = "domain", keyGenerator = "cacheKeyGenerator")
   public FXTrade findById(Long id) {
@@ -27,7 +32,9 @@ public class FXTradeService {
 
   @Transactional
   @CacheEvict(cacheNames = "domain", allEntries = true)
-  public FXTrade create(@Valid FXTrade value) { return repository.save(value); }
+  public FXTrade create(@Valid FXTrade value) {
+    return repository.save(value);
+  }
 
   @Transactional
   @CacheEvict(cacheNames = "domain", allEntries = true)

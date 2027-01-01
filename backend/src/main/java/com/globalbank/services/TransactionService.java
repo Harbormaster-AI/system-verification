@@ -1,8 +1,8 @@
 package com.globalbank.services;
 
 import com.globalbank.entities.Transaction;
-import com.globalbank.repositories.TransactionRepository;
 import com.globalbank.exceptions.NotFoundException;
+import com.globalbank.repositories.TransactionRepository;
 import jakarta.validation.Valid;
 import java.util.List;
 import org.springframework.cache.annotation.CacheEvict;
@@ -15,10 +15,15 @@ import org.springframework.validation.annotation.Validated;
 @Validated
 public class TransactionService {
   private final TransactionRepository repository;
-  public TransactionService(TransactionRepository repository) { this.repository = repository; }
+
+  public TransactionService(TransactionRepository repository) {
+    this.repository = repository;
+  }
 
   @Cacheable(cacheNames = "domain", keyGenerator = "cacheKeyGenerator")
-  public List<Transaction> findAll() { return repository.findAll(); }
+  public List<Transaction> findAll() {
+    return repository.findAll();
+  }
 
   @Cacheable(cacheNames = "domain", keyGenerator = "cacheKeyGenerator")
   public Transaction findById(Long id) {
@@ -27,7 +32,9 @@ public class TransactionService {
 
   @Transactional
   @CacheEvict(cacheNames = "domain", allEntries = true)
-  public Transaction create(@Valid Transaction value) { return repository.save(value); }
+  public Transaction create(@Valid Transaction value) {
+    return repository.save(value);
+  }
 
   @Transactional
   @CacheEvict(cacheNames = "domain", allEntries = true)

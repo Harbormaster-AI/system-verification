@@ -1,8 +1,8 @@
 package com.globalbank.controllers;
 
+import com.globalbank.dtos.DomainPayload;
 import com.globalbank.entities.Dispute;
 import com.globalbank.services.DisputeService;
-import com.globalbank.dtos.DomainPayload;
 import jakarta.validation.Valid;
 import java.net.URI;
 import java.util.List;
@@ -13,13 +13,20 @@ import org.springframework.web.bind.annotation.*;
 @RequestMapping("/api/domain/dispute")
 public class DisputeController {
   private final DisputeService service;
-  public DisputeController(DisputeService service) { this.service = service; }
+
+  public DisputeController(DisputeService service) {
+    this.service = service;
+  }
 
   @GetMapping
-  public List<Dispute> list() { return service.findAll(); }
+  public List<Dispute> list() {
+    return service.findAll();
+  }
 
   @GetMapping("/{id}")
-  public Dispute detail(@PathVariable Long id) { return service.findById(id); }
+  public Dispute detail(@PathVariable Long id) {
+    return service.findById(id);
+  }
 
   @PostMapping
   public ResponseEntity<Dispute> create(@Valid @RequestBody DomainPayload payload) {

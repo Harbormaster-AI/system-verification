@@ -1,8 +1,8 @@
 package com.globalbank.services;
 
 import com.globalbank.entities.FundsTransfer;
-import com.globalbank.repositories.FundsTransferRepository;
 import com.globalbank.exceptions.NotFoundException;
+import com.globalbank.repositories.FundsTransferRepository;
 import jakarta.validation.Valid;
 import java.util.List;
 import org.springframework.cache.annotation.CacheEvict;
@@ -15,10 +15,15 @@ import org.springframework.validation.annotation.Validated;
 @Validated
 public class FundsTransferService {
   private final FundsTransferRepository repository;
-  public FundsTransferService(FundsTransferRepository repository) { this.repository = repository; }
+
+  public FundsTransferService(FundsTransferRepository repository) {
+    this.repository = repository;
+  }
 
   @Cacheable(cacheNames = "domain", keyGenerator = "cacheKeyGenerator")
-  public List<FundsTransfer> findAll() { return repository.findAll(); }
+  public List<FundsTransfer> findAll() {
+    return repository.findAll();
+  }
 
   @Cacheable(cacheNames = "domain", keyGenerator = "cacheKeyGenerator")
   public FundsTransfer findById(Long id) {
@@ -27,7 +32,9 @@ public class FundsTransferService {
 
   @Transactional
   @CacheEvict(cacheNames = "domain", allEntries = true)
-  public FundsTransfer create(@Valid FundsTransfer value) { return repository.save(value); }
+  public FundsTransfer create(@Valid FundsTransfer value) {
+    return repository.save(value);
+  }
 
   @Transactional
   @CacheEvict(cacheNames = "domain", allEntries = true)
