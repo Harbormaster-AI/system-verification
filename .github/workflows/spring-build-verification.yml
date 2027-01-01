@@ -1137,7 +1137,7 @@ jobs:
           # Keep the artifact path usable from other steps, which start at the
           # repository root. Do not change the packaged-application artifact name.
           if [ -n "$PACKAGE" ]; then
-              PACKAGE="${GITHUB_WORKSPACE}/${APP_DIR}/${PACKAGE}"
+              PACKAGE=$(realpath -e -- "$PACKAGE") || PACKAGE=""
           fi
 
           printf 'PACKAGE=%s\n' "$PACKAGE" >> "$GITHUB_ENV"
