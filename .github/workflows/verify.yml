@@ -25,6 +25,9 @@ on:
 # BUILD to RUNTIME to DELIVERY; a missing output deliberately fails closed.
 # Angular and Apollo BUILD consume the shared Node PRE_BUILD resolved path.
 # Angular additionally passes the canonical path through RUNTIME and DELIVERY.
+# Other workflows currently accept projectRoot for signature compatibility only.
+# Until their directory resolution is implemented, reject nonempty projectRoot
+# values for those technologies rather than certify a different project.
 # PUBLISH and cloud publication remain repository/artifact scoped.
 # Database selection comes from databaseType and databaseVersion.
 # mongoImage is derived internally for the existing reusable workflows.
@@ -117,6 +120,12 @@ jobs:
                       or ".." in project_root.split("/")
                       or any(ord(c) < 32 or ord(c) == 127 for c in project_root)):
                   errors.append("projectRoot must be a repository-relative path using forward slashes, without parent traversal or control characters.")
+
+          technology = options.get("technology", "")
+          if (isinstance(project_root, str) and project_root
+                  and isinstance(technology, str)
+                  and technology.lower() not in ("spring", "springboot", "spring-boot", "angular")):
+              errors.append("Explicit projectRoot verification is not yet implemented for this technology. Use an empty projectRoot for legacy verification.")
 
           # MongoDB expects a version/tag, not a Docker image reference.
           db_type = options.get("databaseType", "")
@@ -347,7 +356,6 @@ jobs:
       actionToCall: ${{ (fromJSON(inputs.verificationOptions).actionToCall || 'updateSystemVerificationProgress') }}
       certificationIdentifier:   ${{ (fromJSON(inputs.verificationOptions).certificationIdentifier || '') }}
       appName:                   ${{ (fromJSON(inputs.verificationOptions).appName || '') }}
-      projectRoot:               ${{ (fromJSON(inputs.verificationOptions).projectRoot || '') }}
       dockerHost:                ${{ (fromJSON(inputs.verificationOptions).dockerHost || '') }}
       dockerOrg:                 ${{ (fromJSON(inputs.verificationOptions).dockerOrg || '') }}
       dockerRepository:          ${{ (fromJSON(inputs.verificationOptions).dockerRepository || '') }}
