@@ -1,1 +1,1 @@
-export const environment = { apiBase: '/api' };
+export const environment = { apiBase: "/api" };
