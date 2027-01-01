@@ -1,4 +1,8 @@
 package com.globalbank.entities;
 
 public enum InstallmentStatus {
-  Due,  Paid,  Overdue,  Deferred}
+  Due,
+  Paid,
+  Overdue,
+  Deferred
+}

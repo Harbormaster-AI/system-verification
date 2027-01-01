@@ -6,9 +6,14 @@ import org.springframework.data.neo4j.repository.query.Query;
 import org.springframework.data.repository.query.Param;
 
 public interface IdentityDocumentRepository extends GraphSearchRepository<IdentityDocument> {
-  @Override default String nodeLabel() { return "IdentityDocument"; }
   @Override
-  @Query("""
+  default String nodeLabel() {
+    return "IdentityDocument";
+  }
+
+  @Override
+  @Query(
+      """
     MATCH (n:`IdentityDocument`)
     WHERE
       toLower(toString(n.`documentNumber`)) CONTAINS toLower($query)

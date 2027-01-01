@@ -6,9 +6,14 @@ import org.springframework.data.neo4j.repository.query.Query;
 import org.springframework.data.repository.query.Param;
 
 public interface TransactionRepository extends GraphSearchRepository<Transaction> {
-  @Override default String nodeLabel() { return "Transaction"; }
   @Override
-  @Query("""
+  default String nodeLabel() {
+    return "Transaction";
+  }
+
+  @Override
+  @Query(
+      """
     MATCH (n:`Transaction`)
     WHERE
       toLower(toString(n.`description`)) CONTAINS toLower($query)
