@@ -38,6 +38,17 @@ on:
         required: true
         type: string
 
+      projectRoot:
+        description: Project directory relative to repository root (empty uses legacy discovery)
+        required: false
+        type: string
+        default: ''
+
+
+    outputs:
+      projectRoot:
+        description: Resolved repository-relative Angular project directory
+        value: ${{ jobs.runtime-verification.outputs.projectRoot }}
 
 env:
 
@@ -52,6 +63,9 @@ jobs:
   runtime-verification:
 
     runs-on: ${{ inputs.runner }}
+
+    outputs:
+      projectRoot: ${{ steps.resolve_project_root.outputs.projectRoot }}
 
     steps:
 
@@ -71,6 +85,140 @@ jobs:
 
 
       ###########################################################################
+      # Always use report.sh from the verification workflow commit (not app branch)
+      ###########################################################################
+
+      - name: Overlay verification report.sh
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ github.repository }}
+          ref: ${{ github.sha }}
+          path: .hm-verification-overlay
+          sparse-checkout: |
+            .github/actions/common
+          sparse-checkout-cone-mode: false
+
+      - name: Install verification report.sh
+        shell: bash
+        run: |
+          mkdir -p .github/actions/common
+          cp -f .hm-verification-overlay/.github/actions/common/report.sh .github/actions/common/report.sh
+          chmod +x .github/actions/common/report.sh
+
+      ###########################################################################
+      # Determine Angular Application Directory
+      ###########################################################################
+
+      - name: Determine Angular Application Directory
+        id: resolve_project_root
+        shell: bash
+        env:
+          REQUESTED_PROJECT_ROOT: ${{ inputs.projectRoot }}
+        run: |
+
+          source .github/actions/common/report.sh
+
+          fail_project_root() {
+            post_fail \
+              "RUNTIME" \
+              "ANGULAR_APPLICATION" \
+              0 \
+              "Could not locate Angular application sources." \
+              "$1"
+
+            post_terminate_runtime
+            exit 1
+          }
+
+          has_build_file() {
+            [ -f "$1/package.json" ] && [ -f "$1/angular.json" ]
+          }
+
+          IFS= read -r -d '' REPOSITORY_ROOT < <(realpath -ez -- "${GITHUB_WORKSPACE:-.}") ||
+            fail_project_root "Could not resolve the repository root."
+
+          if [ -n "${REQUESTED_PROJECT_ROOT}" ]; then
+
+            # Explicit projectRoot is authoritative; never discover another project.
+            if [[ "${REQUESTED_PROJECT_ROOT}" == /* ||
+                  "${REQUESTED_PROJECT_ROOT}" == *\\* ||
+                  "${REQUESTED_PROJECT_ROOT}" == *:* ||
+                  "/${REQUESTED_PROJECT_ROOT}/" == */../* ||
+                  "${REQUESTED_PROJECT_ROOT}" =~ [[:cntrl:]] ||
+                  "${REQUESTED_PROJECT_ROOT}" =~ ^[[:space:]] ||
+                  "${REQUESTED_PROJECT_ROOT}" =~ [[:space:]]$ ]]; then
+              fail_project_root "projectRoot must be a repository-relative path without parent traversal or control characters."
+            fi
+
+            CANDIDATE_DIR="${REPOSITORY_ROOT}/${REQUESTED_PROJECT_ROOT}"
+
+          elif [ -n "${APP_NAME}" ] &&
+               [ -d "${REPOSITORY_ROOT}/${APP_NAME}" ] &&
+               has_build_file "${REPOSITORY_ROOT}/${APP_NAME}"; then
+
+            # Preserve legacy discovery order: appName first, then shallow manifest discovery.
+            CANDIDATE_DIR="${REPOSITORY_ROOT}/${APP_NAME}"
+
+          else
+
+            # Preserve the previous sorted shallow package.json discovery.
+            # Do not search dependency installations or the verification overlay.
+            mapfile -d '' -t MANIFESTS < <(
+              find "$REPOSITORY_ROOT" -maxdepth 2 \
+                -type f -name package.json \
+                -not -path "*/node_modules/*" \
+                -not -path "*/.hm-verification-overlay/*" \
+                -print0 | sort -z
+            )
+
+            CANDIDATE_DIR=""
+            for MANIFEST in "${MANIFESTS[@]}"; do
+              if has_build_file "${MANIFEST%/*}"; then
+                CANDIDATE_DIR="${MANIFEST%/*}"
+                break
+              fi
+            done
+
+            if [ -z "$CANDIDATE_DIR" ]; then
+              fail_project_root "Expected package.json and angular.json in the Angular project directory."
+            fi
+
+          fi
+
+          if [ ! -d "${CANDIDATE_DIR}" ]; then
+            fail_project_root "The declared projectRoot directory does not exist."
+          fi
+
+          IFS= read -r -d '' RESOLVED_DIR < <(realpath -ez -- "${CANDIDATE_DIR}") ||
+            fail_project_root "Could not resolve the application directory."
+
+          # Resolve symlinks before checking containment. Downstream jobs receive
+          # a relative path, not the absolute path of this particular runner.
+          if [ "${RESOLVED_DIR}" = "${REPOSITORY_ROOT}" ]; then
+            APP_DIR="."
+          elif [[ "${RESOLVED_DIR}" == "${REPOSITORY_ROOT}/"* ]]; then
+            APP_DIR="${RESOLVED_DIR#"${REPOSITORY_ROOT}/"}"
+          else
+            fail_project_root "The application directory resolves outside the repository."
+          fi
+
+          if [[ "${APP_DIR}" =~ [[:cntrl:]] ||
+                "${APP_DIR}" == *\\* || "${APP_DIR}" == *:* ||
+                "${APP_DIR}" =~ ^[[:space:]] || "${APP_DIR}" =~ [[:space:]]$ ]]; then
+            fail_project_root "The resolved application directory is not a portable relative path."
+          fi
+
+          if ! has_build_file "${RESOLVED_DIR}"; then
+            fail_project_root "The declared projectRoot must contain package.json and angular.json."
+          fi
+
+          printf 'APP_DIR=%s\n' "${APP_DIR}" >> "$GITHUB_ENV"
+          printf 'projectRoot=%s\n' "${APP_DIR}" >> "$GITHUB_OUTPUT"
+
+          echo "Resolved APP_DIR=${APP_DIR}"
+
+
+      ###########################################################################
       # Download pre-built Angular artifact
       #
       # IMPORTANT:
@@ -80,12 +228,24 @@ jobs:
       # application and uploaded BUILD_DIRECTORY as packaged-application.
       ###########################################################################
 
+      - name: Prepare Runtime Artifact Directory
+        shell: bash
+        run: |
+          source .github/actions/common/report.sh
+          if ! HM_ARTIFACT_DIR=$(mktemp -d "${RUNNER_TEMP}/hm-angular-artifact.XXXXXXXX"); then
+            post_fail "RUNTIME" "VERIFY_ARTIFACT" 0 "Unable to prepare the artifact directory."
+            post_terminate_runtime
+            exit 1
+          fi
+          printf 'HM_ARTIFACT_DIR=%s\n' "$HM_ARTIFACT_DIR" >> "$GITHUB_ENV"
+
       - name: Download Build Artifact
 
         uses: actions/download-artifact@v4
 
         with:
           name: packaged-application
+          path: ${{ env.HM_ARTIFACT_DIR }}
 
 
       ###########################################################################
@@ -101,7 +261,7 @@ jobs:
           source .github/actions/common/report.sh
 
           echo "Runtime artifact:"
-          find . -maxdepth 5 -type f | sort
+          find "$HM_ARTIFACT_DIR" -maxdepth 5 -type f | sort
 
 
       ###########################################################################
@@ -128,36 +288,39 @@ jobs:
 
           source .github/actions/common/report.sh
 
-          INDEX_FILE=$(find . \
-            -type f \
-            -name "index.html" \
-            | head -1)
+          fail_artifact() {
+            post_fail "RUNTIME" "VERIFY_ARTIFACT" 0 "No unique Angular application artifact found." "$1"
+            post_terminate_runtime
+            exit 1
+          }
 
-          if [ -z "$INDEX_FILE" ]; then
-
-            post_fail \
-              "RUNTIME" \
-              "VERIFY_ARTIFACT" \
-              0 \
-              "No Angular application artifact found." \
-              "VERIFY_ARTIFACT: Unable to locate index.html."
-
-            post_terminate_runtime "RUNTIME"
-
+          if [ -f "$HM_ARTIFACT_DIR/index.html" ]; then
+              INDEX_FILE="$HM_ARTIFACT_DIR/index.html"
+          else
+              # Support a legacy wrapped artifact only when unambiguous.
+              mapfile -d '' -t INDEX_FILES < <(
+                  find "$HM_ARTIFACT_DIR" -maxdepth 3 -type f -name index.html -print0
+              )
+              if [ "${#INDEX_FILES[@]}" -ne 1 ]; then
+                  fail_artifact "Expected one browser entry point; found ${#INDEX_FILES[@]}."
+              fi
+              INDEX_FILE="${INDEX_FILES[0]}"
           fi
 
-          echo "INDEX_FILE=${INDEX_FILE}" >> "$GITHUB_ENV"
+          APP_DIRECTORY="${INDEX_FILE%/*}"
 
-          APP_DIRECTORY=$(dirname "$INDEX_FILE")
+          if [[ "$INDEX_FILE" =~ [[:cntrl:]] || "$APP_DIRECTORY" =~ [[:cntrl:]] ]]; then
+              fail_artifact "The downloaded artifact contains an invalid path."
+          fi
 
-          echo "APP_DIRECTORY=${APP_DIRECTORY}" >> "$GITHUB_ENV"
+          printf 'INDEX_FILE=%s\nAPP_DIRECTORY=%s\n' "$INDEX_FILE" "$APP_DIRECTORY" >> "$GITHUB_ENV"
 
           post_pass \
-            "RUNTIME" \
-            "VERIFY_ARTIFACT" \
-            10 \
-            "Angular application artifact located." \
-            "VERIFY_ARTIFACT: ${INDEX_FILE}"
+              "RUNTIME" \
+              "VERIFY_ARTIFACT" \
+              10 \
+              "Angular application artifact located." \
+              "VERIFY_ARTIFACT: ${INDEX_FILE}"
 
 
       ###########################################################################
@@ -190,7 +353,8 @@ jobs:
               "Angular application entry point is empty." \
               "INDEX_HTML: ${INDEX_FILE}"
 
-            post_terminate_runtime "RUNTIME"
+            post_terminate_runtime
+            exit 1
 
           fi
 
@@ -212,42 +376,55 @@ jobs:
 
           source .github/actions/common/report.sh
 
-          echo "Starting Angular application from:"
-          echo "$APP_DIRECTORY"
+          echo "Starting Angular application from: $APP_DIRECTORY"
+          cd -- "$APP_DIRECTORY"
 
-          cd "$APP_DIRECTORY"
+          PORT_FILE=$(mktemp "${RUNNER_TEMP}/hm-angular-port.XXXXXXXX")
+          RUNTIME_LOG=$(mktemp "${RUNNER_TEMP}/hm-angular-runtime.XXXXXXXX")
 
-          python3 -m http.server 8080 \
-            --bind 127.0.0.1 \
-            > runtime.log 2>&1 &
+          # Port 0 lets the OS choose a free port, preventing collision with
+          # a Spring Boot or another Angular verification on the same runner.
+          python3 -u - "$PORT_FILE" > "$RUNTIME_LOG" 2>&1 <<'PYTHON' &
+          import sys
+          from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+          from pathlib import Path
+
+          with ThreadingHTTPServer(("127.0.0.1", 0), SimpleHTTPRequestHandler) as server:
+              Path(sys.argv[1]).write_text(str(server.server_port), encoding="utf-8")
+              server.serve_forever()
+          PYTHON
 
           APP_PID=$!
+          APP_START_TICKS=$(awk '{print $22}' "/proc/$APP_PID/stat" 2>/dev/null || true)
+          printf 'APP_PID=%s\nAPP_START_TICKS=%s\nRUNTIME_LOG=%s\n' "$APP_PID" "$APP_START_TICKS" "$RUNTIME_LOG" >> "$GITHUB_ENV"
 
-          echo "APP_PID=${APP_PID}" >> "$GITHUB_ENV"
+          APP_PORT=""
+          for attempt in {1..30}; do
+              if ! kill -0 "$APP_PID" 2>/dev/null; then
+                  break
+              fi
+              APP_PORT=$(cat "$PORT_FILE")
+              if [[ "$APP_PORT" =~ ^[0-9]+$ ]]; then
+                  break
+              fi
+              sleep 1
+          done
+          rm -f -- "$PORT_FILE"
 
-          sleep 3
+          if [[ ! "$APP_PORT" =~ ^[0-9]+$ ]] || ! kill -0 "$APP_PID" 2>/dev/null; then
+              post_fail "RUNTIME" "START_APPLICATION" 0 "Angular application failed to start." "$(tail -20 "$RUNTIME_LOG")"
+              post_terminate_runtime
+              exit 1
+          fi
 
-          if ps -p "${APP_PID}" > /dev/null 2>&1; then
+          printf 'APP_PORT=%s\n' "$APP_PORT" >> "$GITHUB_ENV"
 
-            post_pass \
+          post_pass \
               "RUNTIME" \
               "START_APPLICATION" \
               20 \
               "Angular application started." \
-              "START_APPLICATION: PID ${APP_PID}"
-
-          else
-
-            post_fail \
-              "RUNTIME" \
-              "START_APPLICATION" \
-              0 \
-              "Angular application failed to start." \
-              "$(cat runtime.log)"
-
-            post_terminate_runtime "RUNTIME"
-
-          fi
+              "START_APPLICATION: PID ${APP_PID}; loopback port ${APP_PORT}"
 
 
       ###########################################################################
@@ -255,88 +432,59 @@ jobs:
       ###########################################################################
 
       - name: Wait For Startup
-
         shell: bash
-
         run: |
-
           source .github/actions/common/report.sh
 
+          RESPONSE="000"
           for i in {1..30}; do
-
-            RESPONSE=$(curl \
-              --silent \
-              --write-out "%{http_code}" \
-              --output /dev/null \
-              http://127.0.0.1:8080/)
-
-            if [ "$RESPONSE" = "200" ]; then
-
-              post_pass \
-                "RUNTIME" \
-                "APPLICATION_STARTED" \
-                20 \
-                "Angular application started successfully." \
-                "HTTP ${RESPONSE}"
-
-              exit 0
-
-            fi
-
-            sleep 2
-
+              if ! kill -0 "$APP_PID" 2>/dev/null; then
+                  break
+              fi
+              if RESPONSE=$(curl --silent --connect-timeout 3 --max-time 5 \
+                  --write-out "%{http_code}" --output /dev/null \
+                  "http://127.0.0.1:${APP_PORT}/") &&
+                 [ "$RESPONSE" = "200" ]; then
+                  post_pass "RUNTIME" "APPLICATION_STARTED" 20 \
+                      "Angular application started successfully." "HTTP ${RESPONSE}"
+                  exit 0
+              fi
+              sleep 2
           done
 
-          post_fail \
-            "RUNTIME" \
-            "APPLICATION_STARTED" \
-            0 \
-            "Angular application failed to respond." \
-            "APPLICATION_STARTED: HTTP ${RESPONSE}"
-
-          post_terminate_runtime "RUNTIME"
+          post_fail "RUNTIME" "APPLICATION_STARTED" 0 \
+              "Angular application failed to respond." "HTTP ${RESPONSE}; $(tail -20 "$RUNTIME_LOG")"
+          post_terminate_runtime
+          exit 1
 
 
       ###########################################################################
-      # Smoke Test
+      # Smoke Test — serve the actual downloaded index, not a different project.
       ###########################################################################
 
       - name: Smoke Test
-
         shell: bash
-
         run: |
-
           source .github/actions/common/report.sh
 
-          RESPONSE=$(curl \
-            --silent \
-            --write-out "%{http_code}" \
-            --output smoke.out \
-            http://127.0.0.1:8080/)
+          SMOKE_FILE=$(mktemp "${RUNNER_TEMP}/hm-angular-smoke.XXXXXXXX")
+          RESPONSE="000"
 
-          if [ "$RESPONSE" = "200" ]; then
+          if RESPONSE=$(curl --silent --connect-timeout 5 --max-time 30 \
+              --write-out "%{http_code}" --output "$SMOKE_FILE" \
+              "http://127.0.0.1:${APP_PORT}/") &&
+             [ "$RESPONSE" = "200" ] &&
+             cmp -s "$SMOKE_FILE" "$INDEX_FILE"; then
 
-            post_pass \
-              "RUNTIME" \
-              "SMOKE_TEST" \
-              30 \
-              "Angular smoke test passed." \
-              ""
+              post_pass "RUNTIME" "SMOKE_TEST" 30 \
+                  "Angular smoke test passed." "HTTP 200; served index matches packaged artifact."
 
           else
-
-            DETAILS=$(cat smoke.out)
-
-            post_fail \
-              "RUNTIME" \
-              "SMOKE_TEST" \
-              0 \
-              "Angular smoke test failed." \
-              "SMOKE_TEST: HTTP ${RESPONSE}. ${DETAILS}"
-
-            post_terminate_runtime "RUNTIME"
-
+              DETAILS=$(head -c 2048 "$SMOKE_FILE")
+              post_fail "RUNTIME" "SMOKE_TEST" 0 \
+                  "Angular smoke test failed." "HTTP ${RESPONSE}; response did not match the packaged index. ${DETAILS}"
+              post_terminate_runtime
+              exit 1
           fi
 
 
@@ -356,8 +504,8 @@ jobs:
 
           if find "$APP_DIRECTORY" \
               -type f \
-              -name "*.ts" \
-              -print -quit | grep -q .; then
+              \( -name "*.js" -o -name "*.mjs" \) \
+              -size +0c -print -quit | grep -q .; then
 
             SCORE=$((SCORE + 4))
 
@@ -365,9 +513,9 @@ jobs:
 
             post_fail \
               "RUNTIME" \
-              "TYPECRIPT_ASSETS" \
+              "JAVASCRIPT_ASSETS" \
               0 \
-              "No TypeScript assets found." \
+              "No compiled JavaScript bundles found." \
               ""
 
           fi
@@ -409,6 +557,40 @@ jobs:
             "Application asset validation complete (${SCORE}/10)."
 
 
+      ###############################################################################
+      # Stop the application - 0 points
+      # Stop only the process launched by this job, even after runtime failure.
+      ###############################################################################
+
+      - name: Stop Application
+        if: ${{ always() && env.APP_PID != '' }}
+        shell: bash
+        run: |
+          if [[ ! "$APP_PID" =~ ^[0-9]+$ ]] || [ "$APP_PID" -le 1 ] ||
+             [ -z "$APP_START_TICKS" ]; then
+              exit 0
+          fi
+
+          same_process() {
+              local current
+              current=$(awk '{print $22}' "/proc/$APP_PID/stat" 2>/dev/null || true)
+              [ "$current" = "$APP_START_TICKS" ]
+          }
+
+          if same_process; then
+              kill "$APP_PID" 2>/dev/null || true
+              for attempt in {1..10}; do
+                  if ! same_process; then
+                      break
+                  fi
+                  sleep 1
+              done
+
+              if same_process; then
+                  kill -KILL "$APP_PID" 2>/dev/null || true
+              fi
+          fi
+
       ###########################################################################
       # Terminate Verification
       ###########################################################################
@@ -420,9 +602,5 @@ jobs:
         run: |
 
           source .github/actions/common/report.sh
-
-          if [ -n "${APP_PID:-}" ]; then
-            kill "${APP_PID}" 2>/dev/null || true
-          fi
 
           post_terminate_runtime false

@@ -40,6 +40,12 @@ on:
         required: true
         type: string
 
+      projectRoot:
+        description: Project directory relative to repository root (empty uses legacy discovery)
+        required: false
+        type: string
+        default: ''
+
       languageVersion:
         description: The core language version of the system
         required: false
@@ -66,6 +72,11 @@ on:
         default: "mongo:8.0"
         type: string
 
+    outputs:
+      projectRoot:
+        description: Resolved repository-relative Spring Boot project directory
+        value: ${{ jobs.build-verification.outputs.projectRoot }}
+
 env:
   RESULT_URL: ${{ inputs.resultUrl }}
   ACTION_TO_CALL: ${{ inputs.actionToCall }}
@@ -77,6 +88,9 @@ jobs:
   build-verification:
 
     runs-on: ${{ inputs.runner }}
+
+    outputs:
+      projectRoot: ${{ steps.resolve_project_root.outputs.projectRoot }}
 
     env:
       HM_MONGODB_CONTAINER_ID: ""
@@ -158,6 +172,105 @@ jobs:
 
           fi
 
+      ###########################################################################
+      # Determine Spring Boot Application Directory
+      ###########################################################################
+
+      - name: Determine Spring Boot Application Directory
+        id: resolve_project_root
+        shell: bash
+        env:
+          REQUESTED_PROJECT_ROOT: ${{ inputs.projectRoot }}
+        run: |
+
+          source .github/actions/common/report.sh
+
+          fail_project_root() {
+            post_fail \
+              "BUILD" \
+              "SPRING_BOOT_APPLICATION" \
+              0 \
+              "Could not locate Spring Boot application sources." \
+              "$1"
+
+            post_terminate_build
+            exit 1
+          }
+
+          has_build_file() {
+            [ -f "$1/pom.xml" ] ||
+            [ -f "$1/build.gradle" ] ||
+            [ -f "$1/build.gradle.kts" ]
+          }
+
+          IFS= read -r -d '' REPOSITORY_ROOT < <(realpath -ez -- "${GITHUB_WORKSPACE:-.}") ||
+            fail_project_root "Could not resolve the repository root."
+
+          if [ -n "${REQUESTED_PROJECT_ROOT}" ]; then
+
+            # Explicit projectRoot is authoritative; never discover another project.
+            if [[ "${REQUESTED_PROJECT_ROOT}" == /* ||
+                  "${REQUESTED_PROJECT_ROOT}" == *\\* ||
+                  "${REQUESTED_PROJECT_ROOT}" == *:* ||
+                  "/${REQUESTED_PROJECT_ROOT}/" == */../* ||
+                  "${REQUESTED_PROJECT_ROOT}" =~ [[:cntrl:]] ||
+                  "${REQUESTED_PROJECT_ROOT}" =~ ^[[:space:]] ||
+                  "${REQUESTED_PROJECT_ROOT}" =~ [[:space:]]$ ]]; then
+              fail_project_root "projectRoot must be a repository-relative path without parent traversal or control characters."
+            fi
+
+            CANDIDATE_DIR="${REPOSITORY_ROOT}/${REQUESTED_PROJECT_ROOT}"
+
+          elif [ -n "${APP_NAME}" ] &&
+               [ -d "${REPOSITORY_ROOT}/${APP_NAME}" ] &&
+               has_build_file "${REPOSITORY_ROOT}/${APP_NAME}"; then
+
+            # Preserve legacy discovery order: appName first, then repository root.
+            CANDIDATE_DIR="${REPOSITORY_ROOT}/${APP_NAME}"
+
+          elif has_build_file "${REPOSITORY_ROOT}"; then
+
+            CANDIDATE_DIR="${REPOSITORY_ROOT}"
+
+          else
+
+            fail_project_root "Expected ./${APP_NAME} or a Maven/Gradle build file."
+
+          fi
+
+          if [ ! -d "${CANDIDATE_DIR}" ]; then
+            fail_project_root "The declared projectRoot directory does not exist."
+          fi
+
+          IFS= read -r -d '' RESOLVED_DIR < <(realpath -ez -- "${CANDIDATE_DIR}") ||
+            fail_project_root "Could not resolve the application directory."
+
+          # Resolve symlinks before checking containment. Downstream jobs receive
+          # a relative path, not the absolute path of this particular runner.
+          if [ "${RESOLVED_DIR}" = "${REPOSITORY_ROOT}" ]; then
+            APP_DIR="."
+          elif [[ "${RESOLVED_DIR}" == "${REPOSITORY_ROOT}/"* ]]; then
+            APP_DIR="${RESOLVED_DIR#"${REPOSITORY_ROOT}/"}"
+          else
+            fail_project_root "The application directory resolves outside the repository."
+          fi
+
+          if [[ "${APP_DIR}" =~ [[:cntrl:]] ||
+                "${APP_DIR}" == *\\* || "${APP_DIR}" == *:* ||
+                "${APP_DIR}" =~ ^[[:space:]] || "${APP_DIR}" =~ [[:space:]]$ ]]; then
+            fail_project_root "The resolved application directory is not a portable relative path."
+          fi
+
+          if ! has_build_file "${RESOLVED_DIR}"; then
+            fail_project_root "No Maven or Gradle build file exists in the declared projectRoot."
+          fi
+
+          printf 'APP_DIR=%s\n' "${APP_DIR}" >> "$GITHUB_ENV"
+          printf 'projectRoot=%s\n' "${APP_DIR}" >> "$GITHUB_OUTPUT"
+
+          echo "Resolved APP_DIR=${APP_DIR}"
+
+
         ###########################################################################
         #   Determine if maven or gradle is in use
         ###########################################################################
@@ -168,6 +281,8 @@ jobs:
         run: |
 
           source .github/actions/common/report.sh
+
+          cd -- "./${APP_DIR}"
 
           if [ -f "pom.xml" ]; then
 
@@ -227,7 +342,17 @@ jobs:
         with:
           distribution: temurin
           java-version: ${{ inputs.languageVersion }}
-          cache: ${{ runner.environment == 'github-hosted' && 'maven' || '' }}
+          cache: ${{ runner.environment == 'github-hosted' && env.BUILD_SYSTEM || '' }}
+          cache-dependency-path: |
+            ${{ env.APP_DIR }}/**/pom.xml
+            ${{ env.APP_DIR }}/**/.mvn/wrapper/maven-wrapper.properties
+            ${{ env.APP_DIR }}/**/.mvn/extensions.xml
+            ${{ env.APP_DIR }}/**/*.gradle
+            ${{ env.APP_DIR }}/**/*.gradle.kts
+            ${{ env.APP_DIR }}/**/gradle.properties
+            ${{ env.APP_DIR }}/**/gradle-wrapper.properties
+            ${{ env.APP_DIR }}/**/*.versions.toml
+            ${{ env.APP_DIR }}/**/gradle.lockfile
 
       - name: Verify Java Version
         run: |
@@ -245,6 +370,8 @@ jobs:
         run: |
 
           source .github/actions/common/report.sh
+
+          cd -- "./${APP_DIR}"
 
           SCORE=0
 
@@ -348,6 +475,8 @@ jobs:
 
           source .github/actions/common/report.sh
 
+          cd -- "./${APP_DIR}"
+
           SCORE=0
 
           ###########################################################################
@@ -429,6 +558,8 @@ jobs:
         run: |
           source .github/actions/common/report.sh
 
+          cd -- "./${APP_DIR}"
+
           if [ "$BUILD_SYSTEM" = "maven" ]; then
               STEP="MAVEN_VALIDATE"
               COMMAND=(mvn -B validate)
@@ -468,6 +599,8 @@ jobs:
         run: |
           source .github/actions/common/report.sh
 
+          cd -- "./${APP_DIR}"
+
           if [ "$BUILD_SYSTEM" = "maven" ]; then
               STEP="MAVEN_COMPILE"
               COMMAND=(mvn -B clean compile)
@@ -505,7 +638,6 @@ jobs:
         if: inputs.databaseType == 'mongodb'
         shell: bash
         env:
-          MONGODB_VERSION: ${{ inputs.databaseVersion }}
           MONGO_IMAGE: ${{ inputs.mongoImage }}
         run: |
           source .github/actions/common/report.sh
@@ -615,6 +747,8 @@ jobs:
         run: |
           source .github/actions/common/report.sh
 
+          cd -- "./${APP_DIR}"
+
           if [ "$BUILD_SYSTEM" = "maven" ]; then
               STEP="MAVEN_UNIT_TEST"
               COMMAND=(mvn -B -ntp test)
@@ -716,14 +850,14 @@ jobs:
       # Upload unit test reports - 0 points
       ###############################################################################
       - name: Upload Unit Test Reports
-        if: always()
+        if: ${{ always() && steps.resolve_project_root.outcome == 'success' }}
         uses: actions/upload-artifact@v4
         with:
           name: unit-test-reports
           path: |
-            unit-test.log
-            **/target/surefire-reports/
-            **/build/test-results/test/
+            ${{ env.APP_DIR }}/unit-test.log
+            ${{ env.APP_DIR }}/**/target/surefire-reports/
+            ${{ env.APP_DIR }}/**/build/test-results/test/
           if-no-files-found: ignore
           retention-days: 3
 
@@ -738,6 +872,8 @@ jobs:
 
         run: |
           source .github/actions/common/report.sh
+
+          cd -- "./${APP_DIR}"
 
           if [ "$BUILD_SYSTEM" = "maven" ]; then
               STEP="MAVEN_DEPENDENCY_ANALYZE"
@@ -778,6 +914,8 @@ jobs:
 
         run: |
           source .github/actions/common/report.sh
+
+          cd -- "./${APP_DIR}"
 
           if [ "$BUILD_SYSTEM" = "maven" ]; then
               STEP="MAVEN_PACKAGE"
@@ -841,6 +979,8 @@ jobs:
 
           source .github/actions/common/report.sh
 
+          cd -- "./${APP_DIR}"
+
           echo "PWD=$(pwd)"
           echo "BUILD_DIRECTORY='${BUILD_DIRECTORY}'"
 
@@ -869,7 +1009,13 @@ jobs:
           # declare as env var to use in later steps
           ###########################################################################
 
-          echo "PACKAGE=${PACKAGE}" >> "$GITHUB_ENV"
+          # Keep the artifact path usable from other steps, which start at the
+          # repository root. Do not change the packaged-application artifact name.
+          if [ -n "$PACKAGE" ]; then
+              PACKAGE="${GITHUB_WORKSPACE}/${APP_DIR}/${PACKAGE}"
+          fi
+
+          printf 'PACKAGE=%s\n' "$PACKAGE" >> "$GITHUB_ENV"
 
           ###########################################################################
           # Validate Package Exists

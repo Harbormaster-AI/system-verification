@@ -39,6 +39,12 @@ on:
         required: true
         type: string
 
+      projectRoot:
+        description: Project directory relative to repository root (empty uses legacy discovery)
+        required: false
+        type: string
+        default: ''
+
       technology:
         description: Frontend technology
         required: true
@@ -56,6 +62,11 @@ on:
         required: false
         default: "TypeScript"
         type: string
+
+    outputs:
+      projectRoot:
+        description: Resolved repository-relative Node application directory
+        value: ${{ jobs.pre-build-verification.outputs.projectRoot }}
 
 env:
   RESULT_URL: ${{ inputs.resultUrl }}
@@ -75,6 +86,9 @@ jobs:
   pre-build-verification:
 
     runs-on: ${{ inputs.runner }}
+
+    outputs:
+      projectRoot: ${{ steps.resolve_project_root.outputs.projectRoot }}
 
     steps:
 
@@ -124,7 +138,11 @@ jobs:
       - name: Normalize technology
         shell: bash
         run: |
-          echo "TECHNOLOGY=${TECHNOLOGY^^}" >> "$GITHUB_ENV"
+          TECHNOLOGY="${TECHNOLOGY^^}"
+          if [ "$TECHNOLOGY" = "APOLLO" ]; then
+            TECHNOLOGY="APOLLOGRAPHQL"
+          fi
+          printf 'TECHNOLOGY=%s\n' "$TECHNOLOGY" >> "$GITHUB_ENV"
 
       ###########################################################################
       # Verify Checkout
@@ -154,51 +172,104 @@ jobs:
       ###########################################################################
 
       - name: Determine Frontend Application Directory
+        id: resolve_project_root
         shell: bash
+        env:
+          REQUESTED_PROJECT_ROOT: ${{ inputs.projectRoot }}
         run: |
 
           source .github/actions/common/report.sh
 
-          if [ -d "${APP_NAME}" ] && \
-             [ -f "${APP_NAME}/package.json" ]; then
-
-            APP_DIR="${APP_NAME}"
-
-          elif find . -maxdepth 2 \
-              -type f \
-              -name "package.json" \
-              -not -path "*/node_modules/*" \
-              -print -quit | grep -q .; then
-
-            APP_DIR=$(
-              dirname "$(
-                find . -maxdepth 2 \
-                  -type f \
-                  -name "package.json" \
-                  -not -path "*/node_modules/*" |
-                sort |
-                head -1
-              )"
-            )
-
-            if [ "${APP_DIR}" = "." ]; then
-              APP_DIR="."
-            fi
-
-          else
-
+          fail_project_root() {
             post_fail \
               "PRE_BUILD" \
               "FRONTEND_APPLICATION" \
               0 \
               "Could not locate frontend application sources." \
-              "Expected ./${APP_NAME}/package.json or a package.json in the repository."
+              "$1"
 
             post_terminate_prebuild
+            exit 1
+          }
+
+          has_build_file() {
+            [ -f "$1/package.json" ]
+          }
+
+          IFS= read -r -d '' REPOSITORY_ROOT < <(realpath -ez -- "${GITHUB_WORKSPACE:-.}") ||
+            fail_project_root "Could not resolve the repository root."
+
+          if [ -n "${REQUESTED_PROJECT_ROOT}" ]; then
+
+            # Explicit projectRoot is authoritative; never discover another project.
+            if [[ "${REQUESTED_PROJECT_ROOT}" == /* ||
+                  "${REQUESTED_PROJECT_ROOT}" == *\\* ||
+                  "${REQUESTED_PROJECT_ROOT}" == *:* ||
+                  "/${REQUESTED_PROJECT_ROOT}/" == */../* ||
+                  "${REQUESTED_PROJECT_ROOT}" =~ [[:cntrl:]] ||
+                  "${REQUESTED_PROJECT_ROOT}" =~ ^[[:space:]] ||
+                  "${REQUESTED_PROJECT_ROOT}" =~ [[:space:]]$ ]]; then
+              fail_project_root "projectRoot must be a repository-relative path without parent traversal or control characters."
+            fi
+
+            CANDIDATE_DIR="${REPOSITORY_ROOT}/${REQUESTED_PROJECT_ROOT}"
+
+          elif [ -n "${APP_NAME}" ] &&
+               [ -d "${REPOSITORY_ROOT}/${APP_NAME}" ] &&
+               has_build_file "${REPOSITORY_ROOT}/${APP_NAME}"; then
+
+            # Preserve legacy discovery order: appName first, then shallow manifest discovery.
+            CANDIDATE_DIR="${REPOSITORY_ROOT}/${APP_NAME}"
+
+          else
+
+            # Preserve the previous sorted shallow package.json discovery.
+            # Do not search dependency installations or the verification overlay.
+            mapfile -d '' -t MANIFESTS < <(
+              find "$REPOSITORY_ROOT" -maxdepth 2 \
+                -type f -name package.json \
+                -not -path "*/node_modules/*" \
+                -not -path "*/.hm-verification-overlay/*" \
+                -print0 | sort -z
+            )
+
+            if [ "${#MANIFESTS[@]}" -eq 0 ]; then
+              fail_project_root "Expected ./${APP_NAME}/package.json or a package.json in the repository."
+            fi
+
+            CANDIDATE_DIR="${MANIFESTS[0]%/*}"
 
           fi
 
-          echo "APP_DIR=${APP_DIR}" >> "$GITHUB_ENV"
+          if [ ! -d "${CANDIDATE_DIR}" ]; then
+            fail_project_root "The declared projectRoot directory does not exist."
+          fi
+
+          IFS= read -r -d '' RESOLVED_DIR < <(realpath -ez -- "${CANDIDATE_DIR}") ||
+            fail_project_root "Could not resolve the application directory."
+
+          # Resolve symlinks before checking containment. Downstream jobs receive
+          # a relative path, not the absolute path of this particular runner.
+          if [ "${RESOLVED_DIR}" = "${REPOSITORY_ROOT}" ]; then
+            APP_DIR="."
+          elif [[ "${RESOLVED_DIR}" == "${REPOSITORY_ROOT}/"* ]]; then
+            APP_DIR="${RESOLVED_DIR#"${REPOSITORY_ROOT}/"}"
+          else
+            fail_project_root "The application directory resolves outside the repository."
+          fi
+
+          if [[ "${APP_DIR}" =~ [[:cntrl:]] ||
+                "${APP_DIR}" == *\\* || "${APP_DIR}" == *:* ||
+                "${APP_DIR}" =~ ^[[:space:]] || "${APP_DIR}" =~ [[:space:]]$ ]]; then
+            fail_project_root "The resolved application directory is not a portable relative path."
+          fi
+
+          if ! has_build_file "${RESOLVED_DIR}"; then
+            fail_project_root "No package.json exists in the declared projectRoot."
+          fi
+
+          printf 'APP_DIR=%s\n' "${APP_DIR}" >> "$GITHUB_ENV"
+          printf 'projectRoot=%s\n' "${APP_DIR}" >> "$GITHUB_OUTPUT"
 
           echo "Resolved APP_DIR=${APP_DIR}"
 
@@ -220,7 +291,6 @@ jobs:
           echo "NODE_VERSION=${NODE_VERSION}" >> "$GITHUB_ENV"
 
           echo "Technology: ${TECHNOLOGY}"
-          echo "Technology version: ${{ inputs.technologyVersion }}"
           echo "Node.js version: ${NODE_VERSION}"
 
 
@@ -262,7 +332,7 @@ jobs:
 
           source .github/actions/common/report.sh
 
-          cd "${APP_DIR}"
+          cd -- "./${APP_DIR}"
 
           if [ ! -f "package.json" ]; then
 
@@ -348,7 +418,7 @@ jobs:
 
           source .github/actions/common/report.sh
 
-          cd "${APP_DIR}"
+          cd -- "./${APP_DIR}"
           
           if [ ! -d "src" ]; then
         
@@ -388,7 +458,7 @@ jobs:
 
           source .github/actions/common/report.sh
 
-          cd "${APP_DIR}"
+          cd -- "./${APP_DIR}"
 
           echo "Running Prettier..."
 
@@ -444,7 +514,42 @@ jobs:
           
           git status --short
           
-          git add -- .
+          # Stage only tracked formatter-supported files under the selected
+          # project. Do not stage node_modules or verification helper files.
+          #
+          # Enumerate actual changes rather than passing unmatched extension
+          # globs to git add (which can fail for a project without that file type).
+          STAGING_LIST=$(mktemp "${RUNNER_TEMP}/hm-frontend-stage.XXXXXXXX")
+          if ! git -C "./${APP_DIR}" ls-files -z --modified --deleted -- . > "$STAGING_LIST"; then
+            rm -f -- "$STAGING_LIST"
+            post_fail "PRE_BUILD" "COMMIT_FORMATTED_SOURCE" 0 "Unable to enumerate formatted source changes."
+            post_terminate_prebuild
+            exit 1
+          fi
+
+          FORMATTED_FILES=()
+          while IFS= read -r -d '' FILE; do
+            case "/$FILE" in
+              */node_modules/*|*/.hm-verification-overlay/*|*/.github/actions/common/*)
+                continue
+                ;;
+            esac
+
+            case "$FILE" in
+              *.ts|*.tsx|*.js|*.jsx|*.json|*.css|*.scss|*.html|*.graphql|*.gql)
+                FORMATTED_FILES+=("$FILE")
+                ;;
+            esac
+          done < "$STAGING_LIST"
+          rm -f -- "$STAGING_LIST"
+
+          if [ "${#FORMATTED_FILES[@]}" -gt 0 ]; then
+            if ! git -C "./${APP_DIR}" --literal-pathspecs add -u -- "${FORMATTED_FILES[@]}"; then
+              post_fail "PRE_BUILD" "COMMIT_FORMATTED_SOURCE" 0 "Unable to stage formatted source changes."
+              post_terminate_prebuild
+              exit 1
+            fi
+          fi
           
           echo "Files staged for commit:"
           git diff --cached --name-status
@@ -512,17 +617,19 @@ jobs:
           
           tar \
             --exclude='.git' \
-            -czf /tmp/formatted-source.tar.gz \
+            --exclude='node_modules' \
+            --exclude='.hm-verification-overlay' \
+            -czf "${RUNNER_TEMP}/formatted-source.tar.gz" \
             .
           
           echo "Formatted source packaged:"
-          ls -lh /tmp/formatted-source.tar.gz
+          ls -lh "${RUNNER_TEMP}/formatted-source.tar.gz"
 
       - name: Upload Formatted Source Artifact
         uses: actions/upload-artifact@v4
         with:
           name: formatted-source
-          path: /tmp/formatted-source.tar.gz
+          path: ${{ runner.temp }}/formatted-source.tar.gz
           if-no-files-found: error
           retention-days: 1
 
@@ -536,7 +643,7 @@ jobs:
 
           source .github/actions/common/report.sh
 
-          cd "${APP_DIR}"
+          cd -- "./${APP_DIR}"
 
           echo "Installing project dependencies..."
 
@@ -672,7 +779,9 @@ jobs:
 
           source .github/actions/common/report.sh
 
-          cd "${APP_DIR}"
+          cd -- "./${APP_DIR}"
+
+          set -o pipefail
 
           echo "Running Trivy vulnerability scan..."
 
@@ -694,6 +803,7 @@ jobs:
               "${MESSAGE}"
 
             post_terminate_prebuild
+            exit 1
 
           else
 

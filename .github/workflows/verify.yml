@@ -17,6 +17,15 @@ on:
 # Boolean values may be JSON booleans or strings "true"/"false".
 # Additional properties are accepted for forward compatibility but only mapped
 # properties affect the current reusable workflows.
+# projectRoot is an optional directory relative to the generated repository:
+# omitted or "" retains legacy discovery; "." explicitly selects the root.
+# A nonempty path must select that target, with no fallback to another project.
+# Reusable verification workflows resolve and validate it after checkout.
+# Spring Boot passes the canonical relative projectRoot from PRE_BUILD to
+# BUILD to RUNTIME to DELIVERY; a missing output deliberately fails closed.
+# Angular and Apollo BUILD consume the shared Node PRE_BUILD resolved path.
+# Angular additionally passes the canonical path through RUNTIME and DELIVERY.
+# PUBLISH and cloud publication remain repository/artifact scoped.
 # Database selection comes from databaseType and databaseVersion.
 # mongoImage is derived internally for the existing reusable workflows.
 # For non-MongoDB requests the existing mongoImage default is retained but unused.
@@ -72,6 +81,7 @@ jobs:
               "appName", "languageName", "languageVersion", "dockerHost", "dockerOrg",
               "dockerRepository", "dockerTag", "destinationRepoOwner",
               "destinationRepository", "databaseType", "databaseVersion",
+              "projectRoot",
           )
           flags = (
               "cloudDeploy", "cloudPublish", "dockerPublish", "dockerInUse",
@@ -94,6 +104,19 @@ jobs:
                   if not (isinstance(value, bool) or
                           isinstance(value, str) and value.lower() in ("true", "false")):
                       errors.append(f"{key} must be true or false.")
+
+          # projectRoot uses portable repository-relative paths, never a runner path.
+          # A blank value intentionally preserves existing project discovery.
+          # Directory existence and symlink containment require the actual checkout.
+          project_root = options.get("projectRoot", "")
+          if isinstance(project_root, str) and project_root:
+              if (project_root != project_root.strip()
+                      or project_root.startswith("/")
+                      or "\\" in project_root
+                      or ":" in project_root
+                      or ".." in project_root.split("/")
+                      or any(ord(c) < 32 or ord(c) == 127 for c in project_root)):
+                  errors.append("projectRoot must be a repository-relative path using forward slashes, without parent traversal or control characters.")
 
           # MongoDB expects a version/tag, not a Docker image reference.
           db_type = options.get("databaseType", "")
@@ -125,6 +148,7 @@ jobs:
       branch: ${{ (fromJSON(inputs.verificationOptions).branch || '') }}
       certificationIdentifier: ${{ (fromJSON(inputs.verificationOptions).certificationIdentifier || '') }}
       appName: ${{ (fromJSON(inputs.verificationOptions).appName || '') }}
+      projectRoot: ${{ (fromJSON(inputs.verificationOptions).projectRoot || '') }}
       languageName: ${{ (fromJSON(inputs.verificationOptions).languageName || '') }}
       languageVersion: ${{ (fromJSON(inputs.verificationOptions).languageVersion || '') }}
 
@@ -143,6 +167,7 @@ jobs:
       branch: ${{ (fromJSON(inputs.verificationOptions).branch || '') }}
       certificationIdentifier: ${{ (fromJSON(inputs.verificationOptions).certificationIdentifier || '') }}
       appName: ${{ (fromJSON(inputs.verificationOptions).appName || '') }}
+      projectRoot: ${{ needs.spring-prebuild.outputs.projectRoot || '/__hm_unresolved_project_root__' }}
       databaseType:              ${{ (fromJSON(inputs.verificationOptions).databaseType || '') }}
       mongoImage:                ${{ fromJSON(inputs.verificationOptions).databaseType == 'mongodb' && format('mongo:{0}', fromJSON(inputs.verificationOptions).databaseVersion || '8.0') || 'mongo:8.0' }}
       languageName: ${{ (fromJSON(inputs.verificationOptions).languageName || '') }}
@@ -163,6 +188,7 @@ jobs:
       branch: ${{ (fromJSON(inputs.verificationOptions).branch || '') }}
       certificationIdentifier: ${{ (fromJSON(inputs.verificationOptions).certificationIdentifier || '') }}
       appName: ${{ (fromJSON(inputs.verificationOptions).appName || '') }}
+      projectRoot: ${{ needs.spring-build.outputs.projectRoot || '/__hm_unresolved_project_root__' }}
       databaseType:              ${{ (fromJSON(inputs.verificationOptions).databaseType || '') }}
       mongoImage:                ${{ fromJSON(inputs.verificationOptions).databaseType == 'mongodb' && format('mongo:{0}', fromJSON(inputs.verificationOptions).databaseVersion || '8.0') || 'mongo:8.0' }}
       languageVersion: ${{ (fromJSON(inputs.verificationOptions).languageVersion || '') }}
@@ -182,6 +208,7 @@ jobs:
       branch: ${{ (fromJSON(inputs.verificationOptions).branch || '') }}
       certificationIdentifier: ${{ (fromJSON(inputs.verificationOptions).certificationIdentifier || '') }}
       appName: ${{ (fromJSON(inputs.verificationOptions).appName || '') }}
+      projectRoot: ${{ (fromJSON(inputs.verificationOptions).projectRoot || '') }}
       languageVersion: ${{ (fromJSON(inputs.verificationOptions).languageVersion || '') }}
 
   go-build:
@@ -199,6 +226,7 @@ jobs:
       branch: ${{ (fromJSON(inputs.verificationOptions).branch || '') }}
       certificationIdentifier: ${{ (fromJSON(inputs.verificationOptions).certificationIdentifier || '') }}
       appName: ${{ (fromJSON(inputs.verificationOptions).appName || '') }}
+      projectRoot: ${{ (fromJSON(inputs.verificationOptions).projectRoot || '') }}
       languageVersion: ${{ (fromJSON(inputs.verificationOptions).languageVersion || '') }}
 
   go-runtime:
@@ -216,6 +244,7 @@ jobs:
       branch: ${{ (fromJSON(inputs.verificationOptions).branch || '') }}
       certificationIdentifier: ${{ (fromJSON(inputs.verificationOptions).certificationIdentifier || '') }}
       appName: ${{ (fromJSON(inputs.verificationOptions).appName || '') }}
+      projectRoot: ${{ (fromJSON(inputs.verificationOptions).projectRoot || '') }}
       languageVersion: ${{ (fromJSON(inputs.verificationOptions).languageVersion || '') }}
 
   go-delivery:
@@ -234,6 +263,7 @@ jobs:
       actionToCall: ${{ (fromJSON(inputs.verificationOptions).actionToCall || 'updateSystemVerificationProgress') }}
       certificationIdentifier:   ${{ (fromJSON(inputs.verificationOptions).certificationIdentifier || '') }}
       appName:                   ${{ (fromJSON(inputs.verificationOptions).appName || '') }}
+      projectRoot:               ${{ (fromJSON(inputs.verificationOptions).projectRoot || '') }}
       dockerHost:                ${{ (fromJSON(inputs.verificationOptions).dockerHost || '') }}
       dockerOrg:                 ${{ (fromJSON(inputs.verificationOptions).dockerOrg || '') }}
       dockerRepository:          ${{ (fromJSON(inputs.verificationOptions).dockerRepository || '') }}
@@ -259,6 +289,7 @@ jobs:
       branch: ${{ (fromJSON(inputs.verificationOptions).branch || '') }}
       certificationIdentifier: ${{ (fromJSON(inputs.verificationOptions).certificationIdentifier || '') }}
       appName: ${{ (fromJSON(inputs.verificationOptions).appName || '') }}
+      projectRoot: ${{ (fromJSON(inputs.verificationOptions).projectRoot || '') }}
       languageName: ${{ (fromJSON(inputs.verificationOptions).languageName || '') }}
       languageVersion: ${{ (fromJSON(inputs.verificationOptions).languageVersion || '') }}
       technology: ${{ (fromJSON(inputs.verificationOptions).technology || '') }}
@@ -278,6 +309,7 @@ jobs:
       branch: ${{ (fromJSON(inputs.verificationOptions).branch || '') }}
       certificationIdentifier: ${{ (fromJSON(inputs.verificationOptions).certificationIdentifier || '') }}
       appName: ${{ (fromJSON(inputs.verificationOptions).appName || '') }}
+      projectRoot: ${{ needs.node-frontend-prebuild.outputs.projectRoot || '/__hm_unresolved_project_root__' }}
       languageVersion: ${{ (fromJSON(inputs.verificationOptions).languageVersion || '') }}
 
   angular-runtime:
@@ -295,6 +327,7 @@ jobs:
       branch: ${{ (fromJSON(inputs.verificationOptions).branch || '') }}
       certificationIdentifier: ${{ (fromJSON(inputs.verificationOptions).certificationIdentifier || '') }}
       appName: ${{ (fromJSON(inputs.verificationOptions).appName || '') }}
+      projectRoot: ${{ needs.angular-build.outputs.projectRoot || '/__hm_unresolved_project_root__' }}
 
   angular-delivery:
 
@@ -314,6 +347,7 @@ jobs:
       actionToCall: ${{ (fromJSON(inputs.verificationOptions).actionToCall || 'updateSystemVerificationProgress') }}
       certificationIdentifier:   ${{ (fromJSON(inputs.verificationOptions).certificationIdentifier || '') }}
       appName:                   ${{ (fromJSON(inputs.verificationOptions).appName || '') }}
+      projectRoot:               ${{ (fromJSON(inputs.verificationOptions).projectRoot || '') }}
       dockerHost:                ${{ (fromJSON(inputs.verificationOptions).dockerHost || '') }}
       dockerOrg:                 ${{ (fromJSON(inputs.verificationOptions).dockerOrg || '') }}
       dockerRepository:          ${{ (fromJSON(inputs.verificationOptions).dockerRepository || '') }}
@@ -334,6 +368,7 @@ jobs:
       branch: ${{ (fromJSON(inputs.verificationOptions).branch || '') }}
       certificationIdentifier: ${{ (fromJSON(inputs.verificationOptions).certificationIdentifier || '') }}
       appName: ${{ (fromJSON(inputs.verificationOptions).appName || '') }}
+      projectRoot: ${{ (fromJSON(inputs.verificationOptions).projectRoot || '') }}
       languageVersion: ${{ (fromJSON(inputs.verificationOptions).languageVersion || '') }}
 
   django-build:
@@ -351,6 +386,7 @@ jobs:
       branch: ${{ (fromJSON(inputs.verificationOptions).branch || '') }}
       certificationIdentifier: ${{ (fromJSON(inputs.verificationOptions).certificationIdentifier || '') }}
       appName: ${{ (fromJSON(inputs.verificationOptions).appName || '') }}
+      projectRoot: ${{ (fromJSON(inputs.verificationOptions).projectRoot || '') }}
       languageVersion: ${{ (fromJSON(inputs.verificationOptions).languageVersion || '') }}
 
   django-runtime:
@@ -368,6 +404,7 @@ jobs:
       branch: ${{ (fromJSON(inputs.verificationOptions).branch || '') }}
       certificationIdentifier: ${{ (fromJSON(inputs.verificationOptions).certificationIdentifier || '') }}
       appName: ${{ (fromJSON(inputs.verificationOptions).appName || '') }}
+      projectRoot: ${{ (fromJSON(inputs.verificationOptions).projectRoot || '') }}
 
   django-delivery:
 
@@ -387,6 +424,7 @@ jobs:
       actionToCall: ${{ (fromJSON(inputs.verificationOptions).actionToCall || 'updateSystemVerificationProgress') }}
       certificationIdentifier:   ${{ (fromJSON(inputs.verificationOptions).certificationIdentifier || '') }}
       appName:                   ${{ (fromJSON(inputs.verificationOptions).appName || '') }}
+      projectRoot:               ${{ (fromJSON(inputs.verificationOptions).projectRoot || '') }}
       dockerHost:                ${{ (fromJSON(inputs.verificationOptions).dockerHost || '') }}
       dockerOrg:                 ${{ (fromJSON(inputs.verificationOptions).dockerOrg || '') }}
       dockerRepository:          ${{ (fromJSON(inputs.verificationOptions).dockerRepository || '') }}
@@ -408,6 +446,7 @@ jobs:
       branch: ${{ (fromJSON(inputs.verificationOptions).branch || '') }}
       certificationIdentifier: ${{ (fromJSON(inputs.verificationOptions).certificationIdentifier || '') }}
       appName: ${{ (fromJSON(inputs.verificationOptions).appName || '') }}
+      projectRoot: ${{ (fromJSON(inputs.verificationOptions).projectRoot || '') }}
       languageName: ${{ (fromJSON(inputs.verificationOptions).languageName || '') }}
       languageVersion: ${{ (fromJSON(inputs.verificationOptions).languageVersion || '') }}
 
@@ -426,6 +465,7 @@ jobs:
       branch: ${{ (fromJSON(inputs.verificationOptions).branch || '') }}
       certificationIdentifier: ${{ (fromJSON(inputs.verificationOptions).certificationIdentifier || '') }}
       appName: ${{ (fromJSON(inputs.verificationOptions).appName || '') }}
+      projectRoot: ${{ (fromJSON(inputs.verificationOptions).projectRoot || '') }}
       languageName: ${{ (fromJSON(inputs.verificationOptions).languageName || '') }}
       languageVersion: ${{ (fromJSON(inputs.verificationOptions).languageVersion || '') }}
 
@@ -444,6 +484,7 @@ jobs:
       branch: ${{ (fromJSON(inputs.verificationOptions).branch || '') }}
       certificationIdentifier: ${{ (fromJSON(inputs.verificationOptions).certificationIdentifier || '') }}
       appName: ${{ (fromJSON(inputs.verificationOptions).appName || '') }}
+      projectRoot: ${{ (fromJSON(inputs.verificationOptions).projectRoot || '') }}
 
   rails-delivery:
 
@@ -462,6 +503,7 @@ jobs:
       actionToCall:             ${{ (fromJSON(inputs.verificationOptions).actionToCall || 'updateSystemVerificationProgress') }}
       certificationIdentifier:   ${{ (fromJSON(inputs.verificationOptions).certificationIdentifier || '') }}
       appName:                   ${{ (fromJSON(inputs.verificationOptions).appName || '') }}
+      projectRoot:               ${{ (fromJSON(inputs.verificationOptions).projectRoot || '') }}
       dockerHost:                ${{ (fromJSON(inputs.verificationOptions).dockerHost || '') }}
       dockerOrg:                 ${{ (fromJSON(inputs.verificationOptions).dockerOrg || '') }}
       dockerRepository:          ${{ (fromJSON(inputs.verificationOptions).dockerRepository || '') }}
@@ -483,6 +525,7 @@ jobs:
       branch: ${{ (fromJSON(inputs.verificationOptions).branch || '') }}
       certificationIdentifier: ${{ (fromJSON(inputs.verificationOptions).certificationIdentifier || '') }}
       appName: ${{ (fromJSON(inputs.verificationOptions).appName || '') }}
+      projectRoot: ${{ needs.node-frontend-prebuild.outputs.projectRoot || '/__hm_unresolved_project_root__' }}
       languageName: ${{ (fromJSON(inputs.verificationOptions).languageName || '') }}
       languageVersion: ${{ (fromJSON(inputs.verificationOptions).languageVersion || '') }}
 
@@ -501,6 +544,7 @@ jobs:
       branch: ${{ (fromJSON(inputs.verificationOptions).branch || '') }}
       certificationIdentifier: ${{ (fromJSON(inputs.verificationOptions).certificationIdentifier || '') }}
       appName: ${{ (fromJSON(inputs.verificationOptions).appName || '') }}
+      projectRoot: ${{ (fromJSON(inputs.verificationOptions).projectRoot || '') }}
 
   apollo-delivery:
 
@@ -519,6 +563,7 @@ jobs:
       actionToCall: ${{ (fromJSON(inputs.verificationOptions).actionToCall || 'updateSystemVerificationProgress') }}
       certificationIdentifier:   ${{ (fromJSON(inputs.verificationOptions).certificationIdentifier || '') }}
       appName:                   ${{ (fromJSON(inputs.verificationOptions).appName || '') }}
+      projectRoot:               ${{ (fromJSON(inputs.verificationOptions).projectRoot || '') }}
       dockerHost:                ${{ (fromJSON(inputs.verificationOptions).dockerHost || '') }}
       dockerOrg:                 ${{ (fromJSON(inputs.verificationOptions).dockerOrg || '') }}
       dockerRepository:          ${{ (fromJSON(inputs.verificationOptions).dockerRepository || '') }}
@@ -540,6 +585,7 @@ jobs:
       branch: ${{ (fromJSON(inputs.verificationOptions).branch || '') }}
       certificationIdentifier: ${{ (fromJSON(inputs.verificationOptions).certificationIdentifier || '') }}
       appName: ${{ (fromJSON(inputs.verificationOptions).appName || '') }}
+      projectRoot: ${{ (fromJSON(inputs.verificationOptions).projectRoot || '') }}
       languageName: ${{ (fromJSON(inputs.verificationOptions).languageName || '') }}
       languageVersion: ${{ (fromJSON(inputs.verificationOptions).languageVersion || '') }}
 
@@ -558,6 +604,7 @@ jobs:
       branch: ${{ (fromJSON(inputs.verificationOptions).branch || '') }}
       certificationIdentifier: ${{ (fromJSON(inputs.verificationOptions).certificationIdentifier || '') }}
       appName: ${{ (fromJSON(inputs.verificationOptions).appName || '') }}
+      projectRoot: ${{ (fromJSON(inputs.verificationOptions).projectRoot || '') }}
       languageName: ${{ (fromJSON(inputs.verificationOptions).languageName || '') }}
       languageVersion: ${{ (fromJSON(inputs.verificationOptions).languageVersion || '') }}
 
@@ -576,6 +623,7 @@ jobs:
       branch: ${{ (fromJSON(inputs.verificationOptions).branch || '') }}
       certificationIdentifier: ${{ (fromJSON(inputs.verificationOptions).certificationIdentifier || '') }}
       appName: ${{ (fromJSON(inputs.verificationOptions).appName || '') }}
+      projectRoot: ${{ (fromJSON(inputs.verificationOptions).projectRoot || '') }}
 
   delivery:
 
@@ -600,6 +648,7 @@ jobs:
       actionToCall: ${{ (fromJSON(inputs.verificationOptions).actionToCall || 'updateSystemVerificationProgress') }}
       certificationIdentifier:   ${{ (fromJSON(inputs.verificationOptions).certificationIdentifier || '') }}
       appName:                   ${{ (fromJSON(inputs.verificationOptions).appName || '') }}
+      projectRoot:               ${{ needs.spring-runtime.result == 'success' && (needs.spring-runtime.outputs.projectRoot || '/__hm_unresolved_project_root__') || (needs.angular-runtime.result == 'success' && (needs.angular-runtime.outputs.projectRoot || '/__hm_unresolved_project_root__')) || (fromJSON(inputs.verificationOptions).projectRoot || '') }}
       databaseType:              ${{ (fromJSON(inputs.verificationOptions).databaseType || '') }}
       mongoImage:                ${{ fromJSON(inputs.verificationOptions).databaseType == 'mongodb' && format('mongo:{0}', fromJSON(inputs.verificationOptions).databaseVersion || '8.0') || 'mongo:8.0' }}
       saveDockerImage:           ${{ (format('{0}', fromJSON(inputs.verificationOptions).saveDockerImage) == 'true') }}

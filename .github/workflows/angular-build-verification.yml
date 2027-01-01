@@ -40,6 +40,12 @@ on:
         required: true
         type: string
 
+      projectRoot:
+        description: Project directory relative to repository root (empty uses legacy discovery)
+        required: false
+        type: string
+        default: ''
+
       languageVersion:
         description: Node.js version
         required: false
@@ -52,6 +58,11 @@ on:
         default: "TypeScript"
         type: string
 
+
+    outputs:
+      projectRoot:
+        description: Resolved repository-relative Angular project directory
+        value: ${{ jobs.build-verification.outputs.projectRoot }}
 
 env:
   RESULT_URL: ${{ inputs.resultUrl }}
@@ -66,6 +77,9 @@ jobs:
 
     runs-on: ${{ inputs.runner }}
 
+    outputs:
+      projectRoot: ${{ steps.resolve_project_root.outputs.projectRoot }}
+
     steps:
 
       ###############################################################################
@@ -78,13 +92,26 @@ jobs:
           ref: ${{ inputs.branch != '' && inputs.branch || github.ref_name }}
 
 
-      ###############################################################################
-      # Load Reporting Library
-      ###############################################################################
+      ###########################################################################
+      # Always use report.sh from the verification workflow commit (not app branch)
+      ###########################################################################
 
-      - name: Make report.sh executable
-        run: chmod +x .github/actions/common/report.sh
+      - name: Overlay verification report.sh
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ github.repository }}
+          ref: ${{ github.sha }}
+          path: .hm-verification-overlay
+          sparse-checkout: |
+            .github/actions/common
+          sparse-checkout-cone-mode: false
 
+      - name: Install verification report.sh
+        shell: bash
+        run: |
+          mkdir -p .github/actions/common
+          cp -f .hm-verification-overlay/.github/actions/common/report.sh .github/actions/common/report.sh
+          chmod +x .github/actions/common/report.sh
 
       ###############################################################################
       # Verify Checkout
@@ -109,6 +136,119 @@ jobs:
               post_terminate_build
 
           fi
+
+
+      ###########################################################################
+      # Determine Angular Application Directory
+      ###########################################################################
+
+      - name: Determine Angular Application Directory
+        id: resolve_project_root
+        shell: bash
+        env:
+          REQUESTED_PROJECT_ROOT: ${{ inputs.projectRoot }}
+        run: |
+
+          source .github/actions/common/report.sh
+
+          fail_project_root() {
+            post_fail \
+              "BUILD" \
+              "ANGULAR_APPLICATION" \
+              0 \
+              "Could not locate Angular application sources." \
+              "$1"
+
+            post_terminate_build
+            exit 1
+          }
+
+          has_build_file() {
+            [ -f "$1/package.json" ] && [ -f "$1/angular.json" ]
+          }
+
+          IFS= read -r -d '' REPOSITORY_ROOT < <(realpath -ez -- "${GITHUB_WORKSPACE:-.}") ||
+            fail_project_root "Could not resolve the repository root."
+
+          if [ -n "${REQUESTED_PROJECT_ROOT}" ]; then
+
+            # Explicit projectRoot is authoritative; never discover another project.
+            if [[ "${REQUESTED_PROJECT_ROOT}" == /* ||
+                  "${REQUESTED_PROJECT_ROOT}" == *\\* ||
+                  "${REQUESTED_PROJECT_ROOT}" == *:* ||
+                  "/${REQUESTED_PROJECT_ROOT}/" == */../* ||
+                  "${REQUESTED_PROJECT_ROOT}" =~ [[:cntrl:]] ||
+                  "${REQUESTED_PROJECT_ROOT}" =~ ^[[:space:]] ||
+                  "${REQUESTED_PROJECT_ROOT}" =~ [[:space:]]$ ]]; then
+              fail_project_root "projectRoot must be a repository-relative path without parent traversal or control characters."
+            fi
+
+            CANDIDATE_DIR="${REPOSITORY_ROOT}/${REQUESTED_PROJECT_ROOT}"
+
+          elif [ -n "${APP_NAME}" ] &&
+               [ -d "${REPOSITORY_ROOT}/${APP_NAME}" ] &&
+               has_build_file "${REPOSITORY_ROOT}/${APP_NAME}"; then
+
+            # Preserve legacy discovery order: appName first, then shallow manifest discovery.
+            CANDIDATE_DIR="${REPOSITORY_ROOT}/${APP_NAME}"
+
+          else
+
+            # Preserve the previous sorted shallow package.json discovery.
+            # Do not search dependency installations or the verification overlay.
+            mapfile -d '' -t MANIFESTS < <(
+              find "$REPOSITORY_ROOT" -maxdepth 2 \
+                -type f -name package.json \
+                -not -path "*/node_modules/*" \
+                -not -path "*/.hm-verification-overlay/*" \
+                -print0 | sort -z
+            )
+
+            CANDIDATE_DIR=""
+            for MANIFEST in "${MANIFESTS[@]}"; do
+              if has_build_file "${MANIFEST%/*}"; then
+                CANDIDATE_DIR="${MANIFEST%/*}"
+                break
+              fi
+            done
+
+            if [ -z "$CANDIDATE_DIR" ]; then
+              fail_project_root "Expected package.json and angular.json in the Angular project directory."
+            fi
+
+          fi
+
+          if [ ! -d "${CANDIDATE_DIR}" ]; then
+            fail_project_root "The declared projectRoot directory does not exist."
+          fi
+
+          IFS= read -r -d '' RESOLVED_DIR < <(realpath -ez -- "${CANDIDATE_DIR}") ||
+            fail_project_root "Could not resolve the application directory."
+
+          # Resolve symlinks before checking containment. Downstream jobs receive
+          # a relative path, not the absolute path of this particular runner.
+          if [ "${RESOLVED_DIR}" = "${REPOSITORY_ROOT}" ]; then
+            APP_DIR="."
+          elif [[ "${RESOLVED_DIR}" == "${REPOSITORY_ROOT}/"* ]]; then
+            APP_DIR="${RESOLVED_DIR#"${REPOSITORY_ROOT}/"}"
+          else
+            fail_project_root "The application directory resolves outside the repository."
+          fi
+
+          if [[ "${APP_DIR}" =~ [[:cntrl:]] ||
+                "${APP_DIR}" == *\\* || "${APP_DIR}" == *:* ||
+                "${APP_DIR}" =~ ^[[:space:]] || "${APP_DIR}" =~ [[:space:]]$ ]]; then
+            fail_project_root "The resolved application directory is not a portable relative path."
+          fi
+
+          if ! has_build_file "${RESOLVED_DIR}"; then
+            fail_project_root "The declared projectRoot must contain package.json and angular.json."
+          fi
+
+          printf 'APP_DIR=%s\n' "${APP_DIR}" >> "$GITHUB_ENV"
+          printf 'projectRoot=%s\n' "${APP_DIR}" >> "$GITHUB_OUTPUT"
+
+          echo "Resolved APP_DIR=${APP_DIR}"
 
 
       ###############################################################################
@@ -169,6 +309,8 @@ jobs:
         run: |
 
           source .github/actions/common/report.sh
+
+          cd -- "./${APP_DIR}"
 
           SCORE=0
 
@@ -310,6 +452,8 @@ jobs:
 
           source .github/actions/common/report.sh
 
+          cd -- "./${APP_DIR}"
+
           SCORE=0
 
 
@@ -449,6 +593,8 @@ jobs:
 
           source .github/actions/common/report.sh
 
+          cd -- "./${APP_DIR}"
+
 
           ###########################################################################
           # package-lock.json
@@ -504,6 +650,8 @@ jobs:
         run: |
 
           source .github/actions/common/report.sh
+
+          cd -- "./${APP_DIR}"
 
           SCORE=0
 
@@ -577,6 +725,8 @@ jobs:
 
           source .github/actions/common/report.sh
 
+          cd -- "./${APP_DIR}"
+
 
           ###########################################################################
           # Angular Production Build
@@ -621,34 +771,58 @@ jobs:
 
           source .github/actions/common/report.sh
 
-          BUILD_DIRECTORY="dist"
+          cd -- "./${APP_DIR}"
 
-          if [ -d "dist/${APP_NAME}/browser" ]; then
+          fail_build_output() {
+            post_fail "BUILD" "BUILD_OUTPUT" 0 "Unable to locate Angular build output." "$1"
+            post_terminate_build
+            exit 1
+          }
+
+          # Use existing dist conventions, requiring an actual browser entry point.
+          # If the appName is not the Angular project name, discover one unambiguous
+          # browser output from the selected workspace only.
+          if [ -f "dist/${APP_NAME}/browser/index.html" ]; then
               BUILD_DIRECTORY="dist/${APP_NAME}/browser"
-
-          elif [ -d "dist/${APP_NAME}" ]; then
+          elif [ -f "dist/${APP_NAME}/index.html" ]; then
               BUILD_DIRECTORY="dist/${APP_NAME}"
-
-          elif [ -d "dist/browser" ]; then
+          elif [ -f "dist/browser/index.html" ]; then
               BUILD_DIRECTORY="dist/browser"
-
-          elif [ -d "dist" ]; then
+          elif [ -f "dist/index.html" ]; then
               BUILD_DIRECTORY="dist"
-
           else
-
-              post_fail \
-                  "BUILD" \
-                  "BUILD_OUTPUT" \
-                  0 \
-                  "Unable to locate Angular build output."
-
-              post_terminate_build
-
+              [ -d dist ] || fail_build_output "No dist directory exists in the selected Angular workspace."
+              CANDIDATES=()
+              for CANDIDATE in dist/*/browser dist/*; do
+                  if [ -f "$CANDIDATE/index.html" ]; then
+                      CANDIDATES+=("$CANDIDATE")
+                  fi
+              done
+              if [ "${#CANDIDATES[@]}" -ne 1 ]; then
+                  fail_build_output "Expected one browser output directory; found ${#CANDIDATES[@]}."
+              fi
+              BUILD_DIRECTORY="${CANDIDATES[0]}"
           fi
 
-          echo "BUILD_DIRECTORY=${BUILD_DIRECTORY}" >> "$GITHUB_ENV"
+          IFS= read -r -d '' PROJECT_DIR < <(realpath -ez -- ".") ||
+              fail_build_output "Could not resolve the Angular project directory."
+          IFS= read -r -d '' DIST_DIR < <(realpath -ez -- "dist") ||
+              fail_build_output "Could not resolve dist."
+          IFS= read -r -d '' BUILD_DIRECTORY < <(realpath -ez -- "$BUILD_DIRECTORY") ||
+              fail_build_output "Could not resolve the browser build output."
 
+          if [[ "$DIST_DIR" != "$PROJECT_DIR/"* ]] ||
+             { [ "$BUILD_DIRECTORY" != "$DIST_DIR" ] && [[ "$BUILD_DIRECTORY" != "$DIST_DIR/"* ]]; }; then
+              fail_build_output "The browser output resolves outside the selected project's dist directory."
+          fi
+
+          if [[ "$BUILD_DIRECTORY" =~ [[:cntrl:]] ]]; then
+              fail_build_output "The browser build directory contains control characters."
+          fi
+
+          # Use a runner-local absolute directory because artifact actions and
+          # subsequent steps run from the repository root.
+          printf 'BUILD_DIRECTORY=%s\n' "$BUILD_DIRECTORY" >> "$GITHUB_ENV"
           echo "Angular build directory: ${BUILD_DIRECTORY}"
 
 
@@ -657,135 +831,63 @@ jobs:
       ###############################################################################
 
       - name: Validate Build Artifact
-
         shell: bash
-
         run: |
 
           source .github/actions/common/report.sh
 
+          fail_artifact() {
+            post_fail "BUILD" "BUILD_ARTIFACT" 0 "$1"
+            post_terminate_build
+            exit 1
+          }
 
-          ###########################################################################
-          # Output Directory
-          ###########################################################################
+          [ -d "$BUILD_DIRECTORY" ] || fail_artifact "Angular build directory does not exist."
+          [ -s "$BUILD_DIRECTORY/index.html" ] || fail_artifact "Missing or empty Angular browser index.html."
 
-          if [ -d "${BUILD_DIRECTORY}" ]; then
+          JS_FILE=$(find "$BUILD_DIRECTORY" -type f \
+              \( -name "*.js" -o -name "*.mjs" \) -size +0c -print -quit)
+          [ -n "$JS_FILE" ] || fail_artifact "No nonempty JavaScript bundle found in Angular build output."
 
-              echo "Contents of ${BUILD_DIRECTORY}:"
-              find "${BUILD_DIRECTORY}" -maxdepth 2 -type f | head -50
+          FILE_COUNT=$(find "$BUILD_DIRECTORY" -type f | wc -l)
+          TOTAL_SIZE=$(du -sh "$BUILD_DIRECTORY" | cut -f1)
 
-          else
-
-              post_fail \
-                  "BUILD" \
-                  "BUILD_ARTIFACT" \
-                  0 \
-                  "Angular build directory does not exist."
-
-              post_terminate_build
-
-          fi
-
-
-          ###########################################################################
-          # index.html
-          ###########################################################################
-
-          echo "Build directory: ${BUILD_DIRECTORY}"
-          
-          INDEX_FILE=$(find "${BUILD_DIRECTORY}" \
-          -type f \
-          -name "index.html" \
-          -print \
-          -quit)
-          
-          if [ -z "$INDEX_FILE" ]; then
-          
-          echo "Contents of build directory:"
-          ls -laR "${BUILD_DIRECTORY}"
-          
-          post_fail \
-          "BUILD" \
-          "BUILD_ARTIFACT" \
-          0 \
-          "No index.html found in Angular build output."
-          
-          post_terminate_build
-          
-          exit 1
-          
-          fi
-
-          echo "Angular build artifact found: ${INDEX_FILE}"
-
-
-          ###########################################################################
-          # JavaScript
-          ###########################################################################
-
-          JS_FILE=$(find "${BUILD_DIRECTORY}" \
-              -type f \
-              -name "*.js" \
-              | head -1)
-
-          if [ -z "$JS_FILE" ]; then
-
-              post_fail \
-                  "BUILD" \
-                  "BUILD_ARTIFACT" \
-                  0 \
-                  "No JavaScript bundle found in Angular build output."
-
-              post_terminate_build
-
-          fi
-
-
-          ###########################################################################
-          # Non-empty output
-          ###########################################################################
-
-          if [ -z "$(find "${BUILD_DIRECTORY}" -type f -size +0c -print -quit)" ]; then
-
-              post_fail \
-                  "BUILD" \
-                  "BUILD_ARTIFACT" \
-                  0 \
-                  "Angular build output is empty."
-
-              post_terminate_build
-
-          fi
-
-
-          ###########################################################################
-          # Gather Information
-          ###########################################################################
-
-          FILE_COUNT=$(find "${BUILD_DIRECTORY}" -type f | wc -l)
-          TOTAL_SIZE=$(du -sh "${BUILD_DIRECTORY}" | cut -f1)
-
-          post_pass \
-              "BUILD" \
-              "BUILD_ARTIFACT" \
-              20 \
-              "Angular build artifact successfully validated." \
-              "BUILD_ARTIFACT: ${FILE_COUNT} files (${TOTAL_SIZE})."
-
+          printf 'ARTIFACT_FILE_COUNT=%s\nARTIFACT_TOTAL_SIZE=%s\n' "$FILE_COUNT" "$TOTAL_SIZE" >> "$GITHUB_ENV"
+          echo "Angular browser output validated: ${FILE_COUNT} files (${TOTAL_SIZE})."
 
       ###############################################################################
-      # Upload Angular Build Artifact
+      # Upload exactly the browser output (index.html at the artifact root).
       ###############################################################################
 
       - name: Upload Build Artifact
-
+        id: upload_build_artifact
         uses: actions/upload-artifact@v4
-
         with:
           name: packaged-application
           path: ${{ env.BUILD_DIRECTORY }}
+          if-no-files-found: error
           retention-days: 1
 
+      - name: Report Artifact Upload Failure
+        if: ${{ failure() && steps.upload_build_artifact.outcome == 'failure' }}
+        shell: bash
+        run: |
+          source .github/actions/common/report.sh
+          post_fail "BUILD" "BUILD_ARTIFACT" 0 "Angular build artifact upload failed."
+          post_terminate_build
+          exit 1
+
+      - name: Report Build Artifact
+        shell: bash
+        run: |
+          source .github/actions/common/report.sh
+
+          post_pass \
+            "BUILD" \
+            "BUILD_ARTIFACT" \
+            20 \
+            "Angular build artifact successfully validated and uploaded." \
+            "BUILD_ARTIFACT: ${ARTIFACT_FILE_COUNT} files (${ARTIFACT_TOTAL_SIZE})."
 
       ###############################################################################
       # Terminate Verification

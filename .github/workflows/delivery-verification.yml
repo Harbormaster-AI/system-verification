@@ -44,6 +44,12 @@ on:
         required: true
         type: string
 
+      projectRoot:
+        description: Project directory relative to repository root (empty uses legacy discovery)
+        required: false
+        type: string
+        default: ''
+
       dockerPublish:
         description: Flag indicating to publish the docker image
         required: false
@@ -199,15 +205,6 @@ jobs:
 
           source .github/actions/common/report.sh
 
-      ###########################################################################
-      #   Download pre-built artifact
-      ###########################################################################
-
-      - uses: actions/download-artifact@v4
-        with:
-          name: packaged-application
-
-
       ###############################################################################
       # DELIVERY scoring (full success = 100)
       # Dockerfile 5 + login 10 + build 20 + image verification 10
@@ -220,50 +217,108 @@ jobs:
       ###############################################################################
 
       - name: Verify Dockerfile
-
+        id: resolve_project_root
         shell: bash
-
+        env:
+          REQUESTED_PROJECT_ROOT: ${{ inputs.projectRoot }}
         run: |
 
           source .github/actions/common/report.sh
 
-          if [ -f "Dockerfile" ]; then
-
-            DOCKERFILE_PATH="Dockerfile"
-
-            post_pass \
-              "DELIVERY" \
-              "VERIFY_DOCKERFILE" \
-              5 \
-              "Dockerfile located at repository root." \
-              "VERIFY_DOCKERFILE: ${DOCKERFILE_PATH}"
-
-          elif [ -f "${APP_NAME}/Dockerfile" ]; then
-
-            DOCKERFILE_PATH="${APP_NAME}/Dockerfile"
-
-            post_pass \
-              "DELIVERY" \
-              "VERIFY_DOCKERFILE" \
-              5 \
-              "Dockerfile located in application directory." \
-              "VERIFY_DOCKERFILE: ${DOCKERFILE_PATH}"
-
-          else
-
+          fail_dockerfile() {
             post_fail \
               "DELIVERY" \
               "VERIFY_DOCKERFILE" \
               0 \
-              "Dockerfile not found." \
-              "Expected Dockerfile at ./Dockerfile or ./${APP_NAME}/Dockerfile."
+              "Dockerfile not found or project directory invalid." \
+              "$1"
 
             post_terminate_delivery
             exit 1
+          }
+
+          IFS= read -r -d '' REPOSITORY_ROOT < <(realpath -ez -- "${GITHUB_WORKSPACE:-.}") ||
+            fail_dockerfile "Could not resolve the repository root."
+
+          if [ -n "${REQUESTED_PROJECT_ROOT}" ]; then
+
+            # An explicit projectRoot selects both the Dockerfile and context.
+            # Do not accept a Dockerfile discovered in another project.
+            if [[ "${REQUESTED_PROJECT_ROOT}" == /* ||
+                  "${REQUESTED_PROJECT_ROOT}" == *\\* ||
+                  "${REQUESTED_PROJECT_ROOT}" == *:* ||
+                  "/${REQUESTED_PROJECT_ROOT}/" == */../* ||
+                  "${REQUESTED_PROJECT_ROOT}" =~ [[:cntrl:]] ||
+                  "${REQUESTED_PROJECT_ROOT}" =~ ^[[:space:]] ||
+                  "${REQUESTED_PROJECT_ROOT}" =~ [[:space:]]$ ]]; then
+              fail_dockerfile "projectRoot must be repository-relative without parent traversal or control characters."
+            fi
+
+            CANDIDATE_DIR="${REPOSITORY_ROOT}/${REQUESTED_PROJECT_ROOT}"
+            [ -d "$CANDIDATE_DIR" ] ||
+              fail_dockerfile "The declared projectRoot directory does not exist."
+
+            IFS= read -r -d '' DOCKER_BUILD_CONTEXT < <(realpath -ez -- "$CANDIDATE_DIR") ||
+              fail_dockerfile "Could not resolve the Docker build context."
+
+            if [ "$DOCKER_BUILD_CONTEXT" != "$REPOSITORY_ROOT" ] &&
+               [[ "$DOCKER_BUILD_CONTEXT" != "$REPOSITORY_ROOT/"* ]]; then
+              fail_dockerfile "The Docker build context resolves outside the repository."
+            fi
+
+            DOCKERFILE_PATH="${DOCKER_BUILD_CONTEXT}/Dockerfile"
+            [ -f "$DOCKERFILE_PATH" ] ||
+              fail_dockerfile "No Dockerfile exists in the declared projectRoot."
+
+          else
+
+            # Legacy callers: preserve root-first Dockerfile discovery and the
+            # repository-wide Docker context/artifact location.
+            DOCKER_BUILD_CONTEXT="$REPOSITORY_ROOT"
+
+            if [ -f "${REPOSITORY_ROOT}/Dockerfile" ]; then
+                DOCKERFILE_PATH="${REPOSITORY_ROOT}/Dockerfile"
+            elif [ -n "${APP_NAME}" ] &&
+                 [ -f "${REPOSITORY_ROOT}/${APP_NAME}/Dockerfile" ]; then
+                DOCKERFILE_PATH="${REPOSITORY_ROOT}/${APP_NAME}/Dockerfile"
+            else
+                fail_dockerfile "Expected Dockerfile at ./Dockerfile or ./${APP_NAME}/Dockerfile."
+            fi
 
           fi
 
-          echo "DOCKERFILE_PATH=${DOCKERFILE_PATH}" >> "$GITHUB_ENV"
+          # Reject symlinked Dockerfiles escaping the selected build context.
+          IFS= read -r -d '' DOCKERFILE_REAL_PATH < <(realpath -ez -- "$DOCKERFILE_PATH") ||
+            fail_dockerfile "Could not resolve the Dockerfile."
+          if [[ "$DOCKERFILE_REAL_PATH" != "$DOCKER_BUILD_CONTEXT/"* ]]; then
+            fail_dockerfile "The Dockerfile resolves outside the Docker build context."
+          fi
+
+          if [[ "$DOCKERFILE_PATH" =~ [[:cntrl:]] ||
+                "$DOCKER_BUILD_CONTEXT" =~ [[:cntrl:]] ]]; then
+            fail_dockerfile "The resolved Dockerfile or context contains control characters."
+          fi
+
+          printf 'DOCKERFILE_PATH=%s\n' "$DOCKERFILE_PATH" >> "$GITHUB_ENV"
+          printf 'DOCKER_BUILD_CONTEXT=%s\n' "$DOCKER_BUILD_CONTEXT" >> "$GITHUB_ENV"
+
+          post_pass \
+              "DELIVERY" \
+              "VERIFY_DOCKERFILE" \
+              5 \
+              "Dockerfile located in the verification build context." \
+              "VERIFY_DOCKERFILE: ${DOCKERFILE_PATH#"${REPOSITORY_ROOT}/"}"
+
+      ###########################################################################
+      # Download the target's artifact into its Docker context. This keeps
+      # existing Dockerfiles that COPY the packaged application from . working.
+      ###########################################################################
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: packaged-application
+          path: ${{ env.DOCKER_BUILD_CONTEXT }}
+
 
       ###############################################################################
       # Setting up Docker
@@ -347,9 +402,12 @@ jobs:
         run: |
           source .github/actions/common/report.sh
 
-          echo "Running docker build..."
+          # Do not allow tee's successful exit to hide a failed docker build.
+          set -o pipefail
 
-          if docker build --progress=plain -t "$IMAGE_REF" -f "$DOCKERFILE_PATH" . 2>&1 | tee docker-build.log; then
+          echo "Running docker build in $DOCKER_BUILD_CONTEXT..."
+
+          if docker build --progress=plain -t "$IMAGE_REF" -f "$DOCKERFILE_PATH" "$DOCKER_BUILD_CONTEXT" 2>&1 | tee docker-build.log; then
 
               post_pass \
                   "DELIVERY" \

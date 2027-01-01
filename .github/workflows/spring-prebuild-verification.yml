@@ -39,6 +39,12 @@ on:
         required: true
         type: string
 
+      projectRoot:
+        description: Project directory relative to repository root (empty uses legacy discovery)
+        required: false
+        type: string
+        default: ''
+
       languageName:
         description: Core language
         required: false
@@ -49,6 +55,11 @@ on:
         description: Java version
         required: true
         type: string
+
+    outputs:
+      projectRoot:
+        description: Resolved repository-relative Spring Boot project directory
+        value: ${{ jobs.pre-build-verification.outputs.projectRoot }}
 
 env:
   RESULT_URL: ${{ inputs.resultUrl }}
@@ -66,6 +77,9 @@ jobs:
   pre-build-verification:
 
     runs-on: ${{ inputs.runner }}
+
+    outputs:
+      projectRoot: ${{ steps.resolve_project_root.outputs.projectRoot }}
 
     steps:
 
@@ -135,39 +149,96 @@ jobs:
       ###########################################################################
 
       - name: Determine Spring Boot Application Directory
+        id: resolve_project_root
         shell: bash
+        env:
+          REQUESTED_PROJECT_ROOT: ${{ inputs.projectRoot }}
         run: |
 
           source .github/actions/common/report.sh
 
-          if [ -d "${APP_NAME}" ] && {
-              [ -f "${APP_NAME}/pom.xml" ] ||
-              [ -f "${APP_NAME}/build.gradle" ] ||
-              [ -f "${APP_NAME}/build.gradle.kts" ];
-          }; then
-
-            APP_DIR="${APP_NAME}"
-
-          elif [ -f "pom.xml" ] ||
-               [ -f "build.gradle" ] ||
-               [ -f "build.gradle.kts" ]; then
-
-            APP_DIR="."
-
-          else
-
+          fail_project_root() {
             post_fail \
               "PRE_BUILD" \
               "SPRING_BOOT_APPLICATION" \
               0 \
               "Could not locate Spring Boot application sources." \
-              "Expected ./${APP_NAME} or a Maven/Gradle build file."
+              "$1"
 
             post_terminate_prebuild
+            exit 1
+          }
+
+          has_build_file() {
+            [ -f "$1/pom.xml" ] ||
+            [ -f "$1/build.gradle" ] ||
+            [ -f "$1/build.gradle.kts" ]
+          }
+
+          IFS= read -r -d '' REPOSITORY_ROOT < <(realpath -ez -- "${GITHUB_WORKSPACE:-.}") ||
+            fail_project_root "Could not resolve the repository root."
+
+          if [ -n "${REQUESTED_PROJECT_ROOT}" ]; then
+
+            # Explicit projectRoot is authoritative; never discover another project.
+            if [[ "${REQUESTED_PROJECT_ROOT}" == /* ||
+                  "${REQUESTED_PROJECT_ROOT}" == *\\* ||
+                  "${REQUESTED_PROJECT_ROOT}" == *:* ||
+                  "/${REQUESTED_PROJECT_ROOT}/" == */../* ||
+                  "${REQUESTED_PROJECT_ROOT}" =~ [[:cntrl:]] ||
+                  "${REQUESTED_PROJECT_ROOT}" =~ ^[[:space:]] ||
+                  "${REQUESTED_PROJECT_ROOT}" =~ [[:space:]]$ ]]; then
+              fail_project_root "projectRoot must be a repository-relative path without parent traversal or control characters."
+            fi
+
+            CANDIDATE_DIR="${REPOSITORY_ROOT}/${REQUESTED_PROJECT_ROOT}"
+
+          elif [ -n "${APP_NAME}" ] &&
+               [ -d "${REPOSITORY_ROOT}/${APP_NAME}" ] &&
+               has_build_file "${REPOSITORY_ROOT}/${APP_NAME}"; then
+
+            # Preserve legacy discovery order: appName first, then repository root.
+            CANDIDATE_DIR="${REPOSITORY_ROOT}/${APP_NAME}"
+
+          elif has_build_file "${REPOSITORY_ROOT}"; then
+
+            CANDIDATE_DIR="${REPOSITORY_ROOT}"
+
+          else
+
+            fail_project_root "Expected ./${APP_NAME} or a Maven/Gradle build file."
 
           fi
 
-          echo "APP_DIR=${APP_DIR}" >> "$GITHUB_ENV"
+          if [ ! -d "${CANDIDATE_DIR}" ]; then
+            fail_project_root "The declared projectRoot directory does not exist."
+          fi
+
+          IFS= read -r -d '' RESOLVED_DIR < <(realpath -ez -- "${CANDIDATE_DIR}") ||
+            fail_project_root "Could not resolve the application directory."
+
+          # Resolve symlinks before checking containment. Downstream jobs receive
+          # a relative path, not the absolute path of this particular runner.
+          if [ "${RESOLVED_DIR}" = "${REPOSITORY_ROOT}" ]; then
+            APP_DIR="."
+          elif [[ "${RESOLVED_DIR}" == "${REPOSITORY_ROOT}/"* ]]; then
+            APP_DIR="${RESOLVED_DIR#"${REPOSITORY_ROOT}/"}"
+          else
+            fail_project_root "The application directory resolves outside the repository."
+          fi
+
+          if [[ "${APP_DIR}" =~ [[:cntrl:]] ||
+                "${APP_DIR}" == *\\* || "${APP_DIR}" == *:* ||
+                "${APP_DIR}" =~ ^[[:space:]] || "${APP_DIR}" =~ [[:space:]]$ ]]; then
+            fail_project_root "The resolved application directory is not a portable relative path."
+          fi
+
+          if ! has_build_file "${RESOLVED_DIR}"; then
+            fail_project_root "No Maven or Gradle build file exists in the declared projectRoot."
+          fi
+
+          printf 'APP_DIR=%s\n' "${APP_DIR}" >> "$GITHUB_ENV"
+          printf 'projectRoot=%s\n' "${APP_DIR}" >> "$GITHUB_OUTPUT"
 
           echo "Resolved APP_DIR=${APP_DIR}"
 
@@ -228,7 +299,7 @@ jobs:
 
           source .github/actions/common/report.sh
 
-          cd "${APP_DIR}"
+          cd -- "./${APP_DIR}"
 
           BUILD_TOOL=""
 
@@ -266,7 +337,7 @@ jobs:
 
           source .github/actions/common/report.sh
 
-          cd "${APP_DIR}"
+          cd -- "./${APP_DIR}"
 
           if [ "${BUILD_TOOL}" = "maven" ]; then
 
@@ -338,7 +409,7 @@ jobs:
 
           source .github/actions/common/report.sh
 
-          cd "${APP_DIR}"
+          cd -- "./${APP_DIR}"
 
           if [ ! -d "src" ]; then
 
@@ -384,7 +455,7 @@ jobs:
           
           set -euo pipefail
           
-          cd "${APP_DIR}"
+          cd -- "./${APP_DIR}"
           
           echo "Running Spring Boot source formatter..."
           
@@ -448,7 +519,7 @@ jobs:
           # DO NOT use git add -A.
           #######################################################################
 
-          git add -- '*.java'
+          git -C "${APP_DIR}" add -- '*.java'
 
           echo "Files staged for commit:"
 
@@ -495,7 +566,7 @@ jobs:
           # Re-stage only Java source
           #######################################################################
 
-          git add -- '*.java'
+          git -C "${APP_DIR}" add -- '*.java'
 
           echo "Final staged files:"
 
@@ -557,21 +628,23 @@ jobs:
         run: |
           set -e
           
+          # Keep the entire repository layout in the archive, including shared
+          # files and the resolved project's relative directory.
           echo "Packaging formatted source..."
           
           tar \
             --exclude='.git' \
-            -czf /tmp/formatted-source.tar.gz \
+            -czf "${RUNNER_TEMP}/formatted-source.tar.gz" \
             .
           
           echo "Formatted source packaged:"
-          ls -lh /tmp/formatted-source.tar.gz
+          ls -lh "${RUNNER_TEMP}/formatted-source.tar.gz"
 
       - name: Upload Formatted Source Artifact
         uses: actions/upload-artifact@v4
         with:
           name: formatted-source
-          path: /tmp/formatted-source.tar.gz
+          path: ${{ runner.temp }}/formatted-source.tar.gz
           if-no-files-found: error
           retention-days: 1
 
@@ -586,7 +659,7 @@ jobs:
           
           source .github/actions/common/report.sh
           
-          cd "${APP_DIR}"
+          cd -- "./${APP_DIR}"
                     
           if [ "${BUILD_TOOL}" = "maven" ]; then
           
@@ -733,6 +806,8 @@ jobs:
           source .github/actions/common/report.sh
           
           set -o pipefail
+
+          cd -- "./${APP_DIR}"
           
           echo "Running Trivy vulnerability scan..."
           
@@ -740,6 +815,8 @@ jobs:
   
           if [ -f .trivyignore.yaml ]; then
             TRIVY_IGNORE_ARGS=(--ignorefile .trivyignore.yaml --show-suppressed)
+          elif [ -f "${GITHUB_WORKSPACE}/.trivyignore.yaml" ]; then
+            TRIVY_IGNORE_ARGS=(--ignorefile "${GITHUB_WORKSPACE}/.trivyignore.yaml" --show-suppressed)
           fi
           
           if ! trivy fs "${TRIVY_IGNORE_ARGS[@]}" . \
