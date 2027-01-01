@@ -1,8 +1,8 @@
 package com.globalbank.controllers;
 
+import com.globalbank.dtos.DomainPayload;
 import com.globalbank.entities.KycProfile;
 import com.globalbank.services.KycProfileService;
-import com.globalbank.dtos.DomainPayload;
 import jakarta.validation.Valid;
 import java.net.URI;
 import java.util.List;
@@ -13,20 +13,28 @@ import org.springframework.web.bind.annotation.*;
 @RequestMapping("/api/domain/kycProfile")
 public class KycProfileController {
   private final KycProfileService service;
-  public KycProfileController(KycProfileService service) { this.service = service; }
+
+  public KycProfileController(KycProfileService service) {
+    this.service = service;
+  }
 
   @GetMapping
-  public List<KycProfile> list() { return service.findAll(); }
+  public List<KycProfile> list() {
+    return service.findAll();
+  }
 
   @GetMapping("/{id}")
-  public KycProfile detail(@PathVariable Long id) { return service.findById(id); }
+  public KycProfile detail(@PathVariable Long id) {
+    return service.findById(id);
+  }
 
   @PostMapping
   public ResponseEntity<KycProfile> create(@Valid @RequestBody DomainPayload payload) {
     KycProfile value = new KycProfile();
     payload.apply(value);
     KycProfile saved = service.create(value);
-    return ResponseEntity.created(URI.create("/api/domain/kycProfile/" + saved.getId())).body(saved);
+    return ResponseEntity.created(URI.create("/api/domain/kycProfile/" + saved.getId()))
+        .body(saved);
   }
 
   @PutMapping("/{id}")

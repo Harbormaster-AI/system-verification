@@ -1,8 +1,8 @@
 package com.globalbank.services;
 
 import com.globalbank.entities.Consent;
-import com.globalbank.repositories.ConsentRepository;
 import com.globalbank.exceptions.NotFoundException;
+import com.globalbank.repositories.ConsentRepository;
 import jakarta.validation.Valid;
 import java.util.List;
 import org.springframework.cache.annotation.CacheEvict;
@@ -15,10 +15,15 @@ import org.springframework.validation.annotation.Validated;
 @Validated
 public class ConsentService {
   private final ConsentRepository repository;
-  public ConsentService(ConsentRepository repository) { this.repository = repository; }
+
+  public ConsentService(ConsentRepository repository) {
+    this.repository = repository;
+  }
 
   @Cacheable(cacheNames = "domain", keyGenerator = "cacheKeyGenerator")
-  public List<Consent> findAll() { return repository.findAll(); }
+  public List<Consent> findAll() {
+    return repository.findAll();
+  }
 
   @Cacheable(cacheNames = "domain", keyGenerator = "cacheKeyGenerator")
   public Consent findById(Long id) {
@@ -27,7 +32,9 @@ public class ConsentService {
 
   @Transactional
   @CacheEvict(cacheNames = "domain", allEntries = true)
-  public Consent create(@Valid Consent value) { return repository.save(value); }
+  public Consent create(@Valid Consent value) {
+    return repository.save(value);
+  }
 
   @Transactional
   @CacheEvict(cacheNames = "domain", allEntries = true)

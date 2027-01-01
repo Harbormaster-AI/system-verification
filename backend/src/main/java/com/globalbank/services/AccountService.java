@@ -1,8 +1,8 @@
 package com.globalbank.services;
 
 import com.globalbank.entities.Account;
-import com.globalbank.repositories.AccountRepository;
 import com.globalbank.exceptions.NotFoundException;
+import com.globalbank.repositories.AccountRepository;
 import jakarta.validation.Valid;
 import java.util.List;
 import org.springframework.cache.annotation.CacheEvict;
@@ -15,10 +15,15 @@ import org.springframework.validation.annotation.Validated;
 @Validated
 public class AccountService {
   private final AccountRepository repository;
-  public AccountService(AccountRepository repository) { this.repository = repository; }
+
+  public AccountService(AccountRepository repository) {
+    this.repository = repository;
+  }
 
   @Cacheable(cacheNames = "domain", keyGenerator = "cacheKeyGenerator")
-  public List<Account> findAll() { return repository.findAll(); }
+  public List<Account> findAll() {
+    return repository.findAll();
+  }
 
   @Cacheable(cacheNames = "domain", keyGenerator = "cacheKeyGenerator")
   public Account findById(Long id) {
@@ -27,7 +32,9 @@ public class AccountService {
 
   @Transactional
   @CacheEvict(cacheNames = "domain", allEntries = true)
-  public Account create(@Valid Account value) { return repository.save(value); }
+  public Account create(@Valid Account value) {
+    return repository.save(value);
+  }
 
   @Transactional
   @CacheEvict(cacheNames = "domain", allEntries = true)

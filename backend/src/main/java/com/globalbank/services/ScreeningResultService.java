@@ -1,8 +1,8 @@
 package com.globalbank.services;
 
 import com.globalbank.entities.ScreeningResult;
-import com.globalbank.repositories.ScreeningResultRepository;
 import com.globalbank.exceptions.NotFoundException;
+import com.globalbank.repositories.ScreeningResultRepository;
 import jakarta.validation.Valid;
 import java.util.List;
 import org.springframework.cache.annotation.CacheEvict;
@@ -15,10 +15,15 @@ import org.springframework.validation.annotation.Validated;
 @Validated
 public class ScreeningResultService {
   private final ScreeningResultRepository repository;
-  public ScreeningResultService(ScreeningResultRepository repository) { this.repository = repository; }
+
+  public ScreeningResultService(ScreeningResultRepository repository) {
+    this.repository = repository;
+  }
 
   @Cacheable(cacheNames = "domain", keyGenerator = "cacheKeyGenerator")
-  public List<ScreeningResult> findAll() { return repository.findAll(); }
+  public List<ScreeningResult> findAll() {
+    return repository.findAll();
+  }
 
   @Cacheable(cacheNames = "domain", keyGenerator = "cacheKeyGenerator")
   public ScreeningResult findById(Long id) {
@@ -27,7 +32,9 @@ public class ScreeningResultService {
 
   @Transactional
   @CacheEvict(cacheNames = "domain", allEntries = true)
-  public ScreeningResult create(@Valid ScreeningResult value) { return repository.save(value); }
+  public ScreeningResult create(@Valid ScreeningResult value) {
+    return repository.save(value);
+  }
 
   @Transactional
   @CacheEvict(cacheNames = "domain", allEntries = true)
