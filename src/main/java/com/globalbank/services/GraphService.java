@@ -17,40 +17,44 @@ public class GraphService {
   private final DatabaseSelectionProvider database;
   private final int searchLimit;
   private final int graphLimit;
-  private final Map<String,GraphSearchRepository<?>> repositories = new TreeMap<>();
-  private final Map<String,Set<String>> fields = new HashMap<>();
+  private final Map<String, GraphSearchRepository<?>> repositories = new TreeMap<>();
+  private final Map<String, Set<String>> fields = new HashMap<>();
 
-  public GraphService(Neo4jClient client, Driver driver, DatabaseSelectionProvider database,
+  public GraphService(
+      Neo4jClient client,
+      Driver driver,
+      DatabaseSelectionProvider database,
       @Value("${graph.search-limit:50}") int searchLimit,
-      @Value("${graph.relationship-limit:100}") int graphLimit
-      , BankRepository repoBank
-      , BranchRepository repoBranch
-      , ATMRepository repoATM
-      , CustomerRepository repoCustomer
-      , KycProfileRepository repoKycProfile
-      , IdentityDocumentRepository repoIdentityDocument
-      , RiskAssessmentRepository repoRiskAssessment
-      , ScreeningResultRepository repoScreeningResult
-      , BankingProductRepository repoBankingProduct
-      , AccountRepository repoAccount
-      , AccountStatementRepository repoAccountStatement
-      , TransactionRepository repoTransaction
-      , ExternalAccountRepository repoExternalAccount
-      , FundsTransferRepository repoFundsTransfer
-      , StandingInstructionRepository repoStandingInstruction
-      , PaymentCardRepository repoPaymentCard
-      , LoanAccountRepository repoLoanAccount
-      , RepaymentScheduleRepository repoRepaymentSchedule
-      , LoanPaymentRepository repoLoanPayment
-      , CollateralRepository repoCollateral
-      , FeeChargeRepository repoFeeCharge
-      , ExchangeRateRepository repoExchangeRate
-      , FXTradeRepository repoFXTrade
-      , DisputeRepository repoDispute
-      , ConsentRepository repoConsent
-      , ThirdPartyProviderRepository repoThirdPartyProvider
-  ) {
-    this.client = client; this.driver = driver; this.database = database;
+      @Value("${graph.relationship-limit:100}") int graphLimit,
+      BankRepository repoBank,
+      BranchRepository repoBranch,
+      ATMRepository repoATM,
+      CustomerRepository repoCustomer,
+      KycProfileRepository repoKycProfile,
+      IdentityDocumentRepository repoIdentityDocument,
+      RiskAssessmentRepository repoRiskAssessment,
+      ScreeningResultRepository repoScreeningResult,
+      BankingProductRepository repoBankingProduct,
+      AccountRepository repoAccount,
+      AccountStatementRepository repoAccountStatement,
+      TransactionRepository repoTransaction,
+      ExternalAccountRepository repoExternalAccount,
+      FundsTransferRepository repoFundsTransfer,
+      StandingInstructionRepository repoStandingInstruction,
+      PaymentCardRepository repoPaymentCard,
+      LoanAccountRepository repoLoanAccount,
+      RepaymentScheduleRepository repoRepaymentSchedule,
+      LoanPaymentRepository repoLoanPayment,
+      CollateralRepository repoCollateral,
+      FeeChargeRepository repoFeeCharge,
+      ExchangeRateRepository repoExchangeRate,
+      FXTradeRepository repoFXTrade,
+      DisputeRepository repoDispute,
+      ConsentRepository repoConsent,
+      ThirdPartyProviderRepository repoThirdPartyProvider) {
+    this.client = client;
+    this.driver = driver;
+    this.database = database;
     this.searchLimit = Math.max(1, Math.min(searchLimit, 500));
     this.graphLimit = Math.max(1, Math.min(graphLimit, 500));
     repositories.put("Bank", repoBank);
@@ -252,10 +256,13 @@ public class GraphService {
     fields.get("ThirdPartyProvider").add("website");
   }
 
-  public List<String> labels() { return new ArrayList<>(repositories.keySet()); }
+  public List<String> labels() {
+    return new ArrayList<>(repositories.keySet());
+  }
 
   public List<?> search(String label, String query) {
-    String selected = label == null || label.isBlank() ? labels().stream().findFirst().orElse("") : label;
+    String selected =
+        label == null || label.isBlank() ? labels().stream().findFirst().orElse("") : label;
     GraphSearchRepository<?> repository = repositories.get(selected);
     if (repository == null) throw new IllegalArgumentException("Unknown graph label");
     String term = query == null ? "" : query.trim();
@@ -264,54 +271,89 @@ public class GraphService {
     return repository.search(term, searchLimit);
   }
 
-  public Optional<Map<String,Object>> details(String label, String id) {
+  public Optional<Map<String, Object>> details(String label, String id) {
     if (!repositories.containsKey(label)) throw new IllegalArgumentException("Unknown graph label");
     String query = "MATCH (n:`" + label + "`) WHERE n.graphId = $id RETURN properties(n) AS data";
-    return client.query(query).in(database()).bindAll(Map.of("id", id)).fetch().one().map(row -> {
-      Map<String,Object> result = new LinkedHashMap<>();
-      result.put("id", id);
-      Map<String,Object> attributes = new LinkedHashMap<>();
-      if (row.get("data") instanceof Map<?,?> data) {
-        for (var entry : data.entrySet()) {
-          if (entry.getKey() instanceof String key && visible(label, key)) attributes.put(key, entry.getValue());
-        }
-      }
-      result.put("attributes", attributes);
-      return result;
-    });
+    return client
+        .query(query)
+        .in(database())
+        .bindAll(Map.of("id", id))
+        .fetch()
+        .one()
+        .map(
+            row -> {
+              Map<String, Object> result = new LinkedHashMap<>();
+              result.put("id", id);
+              Map<String, Object> attributes = new LinkedHashMap<>();
+              if (row.get("data") instanceof Map<?, ?> data) {
+                for (var entry : data.entrySet()) {
+                  if (entry.getKey() instanceof String key && visible(label, key))
+                    attributes.put(key, entry.getValue());
+                }
+              }
+              result.put("attributes", attributes);
+              return result;
+            });
   }
 
-  public Map<String,List<Object>> graph() {
+  public Map<String, List<Object>> graph() {
     List<Object> nodes = new ArrayList<>();
     List<Object> links = new ArrayList<>();
-    Map<String,Integer> indexes = new HashMap<>();
+    Map<String, Integer> indexes = new HashMap<>();
     String databaseName = database();
-    try (Session session = databaseName == null ? driver.session() : driver.session(SessionConfig.forDatabase(databaseName))) {
-      var records = session.executeRead(tx -> tx.run("""
+    try (Session session =
+        databaseName == null
+            ? driver.session()
+            : driver.session(SessionConfig.forDatabase(databaseName))) {
+      var records =
+          session.executeRead(
+              tx ->
+                  tx.run(
+                          """
           MATCH (a)-[r]->(b)
           WHERE any(label IN labels(a) WHERE label IN $labels)
             AND any(label IN labels(b) WHERE label IN $labels)
           RETURN elementId(a) AS source, labels(a)[0] AS sourceLabel,
                  elementId(b) AS target, labels(b)[0] AS targetLabel, type(r) AS type
           LIMIT $limit
-          """, Map.of("labels", labels(), "limit", graphLimit)).list());
+          """,
+                          Map.of("labels", labels(), "limit", graphLimit))
+                      .list());
       for (var record : records) {
         String source = record.get("source").asString();
         String target = record.get("target").asString();
-        int sourceIndex = indexes.computeIfAbsent(source, key -> {
-          int index = nodes.size(); nodes.add(Map.of("id", key, "label", record.get("sourceLabel").asString())); return index;
-        });
-        int targetIndex = indexes.computeIfAbsent(target, key -> {
-          int index = nodes.size(); nodes.add(Map.of("id", key, "label", record.get("targetLabel").asString())); return index;
-        });
-        links.add(Map.of("source", sourceIndex, "target", targetIndex, "type", record.get("type").asString()));
+        int sourceIndex =
+            indexes.computeIfAbsent(
+                source,
+                key -> {
+                  int index = nodes.size();
+                  nodes.add(Map.of("id", key, "label", record.get("sourceLabel").asString()));
+                  return index;
+                });
+        int targetIndex =
+            indexes.computeIfAbsent(
+                target,
+                key -> {
+                  int index = nodes.size();
+                  nodes.add(Map.of("id", key, "label", record.get("targetLabel").asString()));
+                  return index;
+                });
+        links.add(
+            Map.of(
+                "source",
+                sourceIndex,
+                "target",
+                targetIndex,
+                "type",
+                record.get("type").asString()));
       }
     }
     return Map.of("nodes", nodes, "links", links);
   }
 
   private boolean visible(String label, String key) {
-    return fields.getOrDefault(label, Set.of()).stream().anyMatch(field -> key.equals(field) || key.startsWith(field + "."));
+    return fields.getOrDefault(label, Set.of()).stream()
+        .anyMatch(field -> key.equals(field) || key.startsWith(field + "."));
   }
 
   private String database() {

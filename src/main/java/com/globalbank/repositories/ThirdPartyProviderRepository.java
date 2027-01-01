@@ -6,9 +6,14 @@ import org.springframework.data.neo4j.repository.query.Query;
 import org.springframework.data.repository.query.Param;
 
 public interface ThirdPartyProviderRepository extends GraphSearchRepository<ThirdPartyProvider> {
-  @Override default String nodeLabel() { return "ThirdPartyProvider"; }
   @Override
-  @Query("""
+  default String nodeLabel() {
+    return "ThirdPartyProvider";
+  }
+
+  @Override
+  @Query(
+      """
     MATCH (n:`ThirdPartyProvider`)
     WHERE
       toLower(toString(n.`name`)) CONTAINS toLower($query)

@@ -6,9 +6,14 @@ import org.springframework.data.neo4j.repository.query.Query;
 import org.springframework.data.repository.query.Param;
 
 public interface ScreeningResultRepository extends GraphSearchRepository<ScreeningResult> {
-  @Override default String nodeLabel() { return "ScreeningResult"; }
   @Override
-  @Query("""
+  default String nodeLabel() {
+    return "ScreeningResult";
+  }
+
+  @Override
+  @Query(
+      """
     MATCH (n:`ScreeningResult`)
     WHERE
       toLower(toString(n.`provider`)) CONTAINS toLower($query)
