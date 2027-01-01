@@ -1,8 +1,8 @@
 package com.globalbank.services;
 
 import com.globalbank.entities.RepaymentSchedule;
-import com.globalbank.repositories.RepaymentScheduleRepository;
 import com.globalbank.exceptions.NotFoundException;
+import com.globalbank.repositories.RepaymentScheduleRepository;
 import jakarta.validation.Valid;
 import java.util.List;
 import org.springframework.cache.annotation.CacheEvict;
@@ -15,19 +15,28 @@ import org.springframework.validation.annotation.Validated;
 @Validated
 public class RepaymentScheduleService {
   private final RepaymentScheduleRepository repository;
-  public RepaymentScheduleService(RepaymentScheduleRepository repository) { this.repository = repository; }
+
+  public RepaymentScheduleService(RepaymentScheduleRepository repository) {
+    this.repository = repository;
+  }
 
   @Cacheable(cacheNames = "domain", keyGenerator = "cacheKeyGenerator")
-  public List<RepaymentSchedule> findAll() { return repository.findAll(); }
+  public List<RepaymentSchedule> findAll() {
+    return repository.findAll();
+  }
 
   @Cacheable(cacheNames = "domain", keyGenerator = "cacheKeyGenerator")
   public RepaymentSchedule findById(Long id) {
-    return repository.findById(id).orElseThrow(() -> new NotFoundException("RepaymentSchedule", id));
+    return repository
+        .findById(id)
+        .orElseThrow(() -> new NotFoundException("RepaymentSchedule", id));
   }
 
   @Transactional
   @CacheEvict(cacheNames = "domain", allEntries = true)
-  public RepaymentSchedule create(@Valid RepaymentSchedule value) { return repository.save(value); }
+  public RepaymentSchedule create(@Valid RepaymentSchedule value) {
+    return repository.save(value);
+  }
 
   @Transactional
   @CacheEvict(cacheNames = "domain", allEntries = true)

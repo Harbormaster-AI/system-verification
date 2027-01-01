@@ -1,8 +1,8 @@
 package com.globalbank.controllers;
 
+import com.globalbank.dtos.DomainPayload;
 import com.globalbank.entities.Consent;
 import com.globalbank.services.ConsentService;
-import com.globalbank.dtos.DomainPayload;
 import jakarta.validation.Valid;
 import java.net.URI;
 import java.util.List;
@@ -13,13 +13,20 @@ import org.springframework.web.bind.annotation.*;
 @RequestMapping("/api/domain/consent")
 public class ConsentController {
   private final ConsentService service;
-  public ConsentController(ConsentService service) { this.service = service; }
+
+  public ConsentController(ConsentService service) {
+    this.service = service;
+  }
 
   @GetMapping
-  public List<Consent> list() { return service.findAll(); }
+  public List<Consent> list() {
+    return service.findAll();
+  }
 
   @GetMapping("/{id}")
-  public Consent detail(@PathVariable Long id) { return service.findById(id); }
+  public Consent detail(@PathVariable Long id) {
+    return service.findById(id);
+  }
 
   @PostMapping
   public ResponseEntity<Consent> create(@Valid @RequestBody DomainPayload payload) {

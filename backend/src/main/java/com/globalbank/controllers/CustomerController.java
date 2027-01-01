@@ -1,8 +1,8 @@
 package com.globalbank.controllers;
 
+import com.globalbank.dtos.DomainPayload;
 import com.globalbank.entities.Customer;
 import com.globalbank.services.CustomerService;
-import com.globalbank.dtos.DomainPayload;
 import jakarta.validation.Valid;
 import java.net.URI;
 import java.util.List;
@@ -13,13 +13,20 @@ import org.springframework.web.bind.annotation.*;
 @RequestMapping("/api/domain/customer")
 public class CustomerController {
   private final CustomerService service;
-  public CustomerController(CustomerService service) { this.service = service; }
+
+  public CustomerController(CustomerService service) {
+    this.service = service;
+  }
 
   @GetMapping
-  public List<Customer> list() { return service.findAll(); }
+  public List<Customer> list() {
+    return service.findAll();
+  }
 
   @GetMapping("/{id}")
-  public Customer detail(@PathVariable Long id) { return service.findById(id); }
+  public Customer detail(@PathVariable Long id) {
+    return service.findById(id);
+  }
 
   @PostMapping
   public ResponseEntity<Customer> create(@Valid @RequestBody DomainPayload payload) {
