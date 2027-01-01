@@ -6,9 +6,14 @@ import org.springframework.data.neo4j.repository.query.Query;
 import org.springframework.data.repository.query.Param;
 
 public interface RiskAssessmentRepository extends GraphSearchRepository<RiskAssessment> {
-  @Override default String nodeLabel() { return "RiskAssessment"; }
   @Override
-  @Query("""
+  default String nodeLabel() {
+    return "RiskAssessment";
+  }
+
+  @Override
+  @Query(
+      """
     MATCH (n:`RiskAssessment`)
     WHERE
       toLower(toString(n.graphId)) CONTAINS toLower($query)

@@ -8,17 +8,20 @@ import org.springframework.data.neo4j.core.convert.Neo4jConversionService;
 import org.springframework.data.neo4j.core.convert.Neo4jPersistentPropertyToMapConverter;
 
 public class BICConverter implements Neo4jPersistentPropertyToMapConverter<String, BIC> {
-  @Override public Map<String,Value> decompose(BIC value, Neo4jConversionService conversion) {
-    Map<String,Value> data = new LinkedHashMap<>();
+  @Override
+  public Map<String, Value> decompose(BIC value, Neo4jConversionService conversion) {
+    Map<String, Value> data = new LinkedHashMap<>();
     if (value == null) return data;
     if (value.getValue() != null) data.put("value", Values.value(value.getValue()));
     return data;
   }
 
-  @Override public BIC compose(Map<String,Value> data, Neo4jConversionService conversion) {
+  @Override
+  public BIC compose(Map<String, Value> data, Neo4jConversionService conversion) {
     if (data == null || data.isEmpty()) return null;
     BIC value = new BIC();
-    if (data.get("value") != null && !data.get("value").isNull()) value.setValue(data.get("value"). asString());
+    if (data.get("value") != null && !data.get("value").isNull())
+      value.setValue(data.get("value").asString());
     return value;
   }
 }

@@ -1,4 +1,8 @@
 package com.globalbank.entities;
 
 public enum AccountStatus {
-  Open,  Frozen,  Dormant,  Closed}
+  Open,
+  Frozen,
+  Dormant,
+  Closed
+}

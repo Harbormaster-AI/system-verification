@@ -6,9 +6,14 @@ import org.springframework.data.neo4j.repository.query.Query;
 import org.springframework.data.repository.query.Param;
 
 public interface BankingProductRepository extends GraphSearchRepository<BankingProduct> {
-  @Override default String nodeLabel() { return "BankingProduct"; }
   @Override
-  @Query("""
+  default String nodeLabel() {
+    return "BankingProduct";
+  }
+
+  @Override
+  @Query(
+      """
     MATCH (n:`BankingProduct`)
     WHERE
       toLower(toString(n.`productCode`)) CONTAINS toLower($query)
