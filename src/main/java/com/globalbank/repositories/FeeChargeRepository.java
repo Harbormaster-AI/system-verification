@@ -6,9 +6,14 @@ import org.springframework.data.neo4j.repository.query.Query;
 import org.springframework.data.repository.query.Param;
 
 public interface FeeChargeRepository extends GraphSearchRepository<FeeCharge> {
-  @Override default String nodeLabel() { return "FeeCharge"; }
   @Override
-  @Query("""
+  default String nodeLabel() {
+    return "FeeCharge";
+  }
+
+  @Override
+  @Query(
+      """
     MATCH (n:`FeeCharge`)
     WHERE
       toLower(toString(n.`feeCode`)) CONTAINS toLower($query)

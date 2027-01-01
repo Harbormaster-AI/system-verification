@@ -6,9 +6,14 @@ import org.springframework.data.neo4j.repository.query.Query;
 import org.springframework.data.repository.query.Param;
 
 public interface FXTradeRepository extends GraphSearchRepository<FXTrade> {
-  @Override default String nodeLabel() { return "FXTrade"; }
   @Override
-  @Query("""
+  default String nodeLabel() {
+    return "FXTrade";
+  }
+
+  @Override
+  @Query(
+      """
     MATCH (n:`FXTrade`)
     WHERE
       toLower(toString(n.`tradeReference`)) CONTAINS toLower($query)
