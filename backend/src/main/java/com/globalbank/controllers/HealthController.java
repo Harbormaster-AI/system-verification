@@ -9,10 +9,16 @@ import org.springframework.web.bind.annotation.RestController;
 @RestController
 public class HealthController {
   private final HealthEndpoint endpoint;
-  public HealthController(HealthEndpoint endpoint) { this.endpoint = endpoint; }
+
+  public HealthController(HealthEndpoint endpoint) {
+    this.endpoint = endpoint;
+  }
+
   @GetMapping({"/health", "/actuator/health"})
   public ResponseEntity<String> health() {
     var status = endpoint.health().getStatus();
-    return status.equals(Status.UP) ? ResponseEntity.ok("OK") : ResponseEntity.status(503).body(status.getCode());
+    return status.equals(Status.UP)
+        ? ResponseEntity.ok("OK")
+        : ResponseEntity.status(503).body(status.getCode());
   }
 }

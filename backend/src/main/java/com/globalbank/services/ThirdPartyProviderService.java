@@ -1,8 +1,8 @@
 package com.globalbank.services;
 
 import com.globalbank.entities.ThirdPartyProvider;
-import com.globalbank.repositories.ThirdPartyProviderRepository;
 import com.globalbank.exceptions.NotFoundException;
+import com.globalbank.repositories.ThirdPartyProviderRepository;
 import jakarta.validation.Valid;
 import java.util.List;
 import org.springframework.cache.annotation.CacheEvict;
@@ -15,19 +15,28 @@ import org.springframework.validation.annotation.Validated;
 @Validated
 public class ThirdPartyProviderService {
   private final ThirdPartyProviderRepository repository;
-  public ThirdPartyProviderService(ThirdPartyProviderRepository repository) { this.repository = repository; }
+
+  public ThirdPartyProviderService(ThirdPartyProviderRepository repository) {
+    this.repository = repository;
+  }
 
   @Cacheable(cacheNames = "domain", keyGenerator = "cacheKeyGenerator")
-  public List<ThirdPartyProvider> findAll() { return repository.findAll(); }
+  public List<ThirdPartyProvider> findAll() {
+    return repository.findAll();
+  }
 
   @Cacheable(cacheNames = "domain", keyGenerator = "cacheKeyGenerator")
   public ThirdPartyProvider findById(Long id) {
-    return repository.findById(id).orElseThrow(() -> new NotFoundException("ThirdPartyProvider", id));
+    return repository
+        .findById(id)
+        .orElseThrow(() -> new NotFoundException("ThirdPartyProvider", id));
   }
 
   @Transactional
   @CacheEvict(cacheNames = "domain", allEntries = true)
-  public ThirdPartyProvider create(@Valid ThirdPartyProvider value) { return repository.save(value); }
+  public ThirdPartyProvider create(@Valid ThirdPartyProvider value) {
+    return repository.save(value);
+  }
 
   @Transactional
   @CacheEvict(cacheNames = "domain", allEntries = true)

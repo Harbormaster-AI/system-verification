@@ -1,8 +1,8 @@
 package com.globalbank.services;
 
 import com.globalbank.entities.Collateral;
-import com.globalbank.repositories.CollateralRepository;
 import com.globalbank.exceptions.NotFoundException;
+import com.globalbank.repositories.CollateralRepository;
 import jakarta.validation.Valid;
 import java.util.List;
 import org.springframework.cache.annotation.CacheEvict;
@@ -15,10 +15,15 @@ import org.springframework.validation.annotation.Validated;
 @Validated
 public class CollateralService {
   private final CollateralRepository repository;
-  public CollateralService(CollateralRepository repository) { this.repository = repository; }
+
+  public CollateralService(CollateralRepository repository) {
+    this.repository = repository;
+  }
 
   @Cacheable(cacheNames = "domain", keyGenerator = "cacheKeyGenerator")
-  public List<Collateral> findAll() { return repository.findAll(); }
+  public List<Collateral> findAll() {
+    return repository.findAll();
+  }
 
   @Cacheable(cacheNames = "domain", keyGenerator = "cacheKeyGenerator")
   public Collateral findById(Long id) {
@@ -27,7 +32,9 @@ public class CollateralService {
 
   @Transactional
   @CacheEvict(cacheNames = "domain", allEntries = true)
-  public Collateral create(@Valid Collateral value) { return repository.save(value); }
+  public Collateral create(@Valid Collateral value) {
+    return repository.save(value);
+  }
 
   @Transactional
   @CacheEvict(cacheNames = "domain", allEntries = true)

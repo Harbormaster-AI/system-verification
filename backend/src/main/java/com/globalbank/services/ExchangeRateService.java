@@ -1,8 +1,8 @@
 package com.globalbank.services;
 
 import com.globalbank.entities.ExchangeRate;
-import com.globalbank.repositories.ExchangeRateRepository;
 import com.globalbank.exceptions.NotFoundException;
+import com.globalbank.repositories.ExchangeRateRepository;
 import jakarta.validation.Valid;
 import java.util.List;
 import org.springframework.cache.annotation.CacheEvict;
@@ -15,10 +15,15 @@ import org.springframework.validation.annotation.Validated;
 @Validated
 public class ExchangeRateService {
   private final ExchangeRateRepository repository;
-  public ExchangeRateService(ExchangeRateRepository repository) { this.repository = repository; }
+
+  public ExchangeRateService(ExchangeRateRepository repository) {
+    this.repository = repository;
+  }
 
   @Cacheable(cacheNames = "domain", keyGenerator = "cacheKeyGenerator")
-  public List<ExchangeRate> findAll() { return repository.findAll(); }
+  public List<ExchangeRate> findAll() {
+    return repository.findAll();
+  }
 
   @Cacheable(cacheNames = "domain", keyGenerator = "cacheKeyGenerator")
   public ExchangeRate findById(Long id) {
@@ -27,7 +32,9 @@ public class ExchangeRateService {
 
   @Transactional
   @CacheEvict(cacheNames = "domain", allEntries = true)
-  public ExchangeRate create(@Valid ExchangeRate value) { return repository.save(value); }
+  public ExchangeRate create(@Valid ExchangeRate value) {
+    return repository.save(value);
+  }
 
   @Transactional
   @CacheEvict(cacheNames = "domain", allEntries = true)
