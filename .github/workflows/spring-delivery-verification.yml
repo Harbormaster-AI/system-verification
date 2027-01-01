@@ -1,4 +1,4 @@
-name: Spring Boot Delivery Verification
+name: Delivery Verification
 
 on:
 
@@ -32,7 +32,7 @@ on:
 
       gitHubToken:
         description: Token to securely access APIs and other capabilities on behalf of the caller
-        required: true
+        required: false
         default: ""
         type: string
 
@@ -43,6 +43,18 @@ on:
       appName:
         required: true
         type: string
+
+      projectRoot:
+        description: Project directory relative to repository root (empty uses legacy discovery)
+        required: false
+        type: string
+        default: ''
+
+      dockerPublish:
+        description: Flag indicating to publish the docker image
+        required: false
+        default: false
+        type: boolean
 
       dockerHost:
         description: Docker registry host
@@ -56,26 +68,8 @@ on:
         default: ""
         type: string
 
-      dockerPublish:
-        description: Flag indicating to publish the docker image
-        required: false
-        default: false
-        type: boolean
-
       dockerRepository:
         description: Docker repository
-        required: false
-        default: ""
-        type: string
-
-      dockerUsername:
-        description: Docker username
-        required: false
-        default: ""
-        type: string
-
-      dockerPassword:
-        description: Docker password
         required: false
         default: ""
         type: string
@@ -86,10 +80,22 @@ on:
         default: latest
         type: string
 
-      # Passed explicitly by the calling verification workflow for MongoDB systems.
-      # Empty preserves the non-MongoDB behavior of existing callers.
+      cloudDeploy:
+        description: When false, delivery deletes the verification branch at the end
+        required: false
+        default: true
+        type: boolean
+
+
+      # Empty retains the existing MySQL behavior.
       databaseType:
-        description: Persistence technology selected for verification (mongodb enables MongoDB)
+        description: Persistence technology selected for verification (mongodb or neo4j; otherwise legacy MySQL)
+        required: false
+        default: ""
+        type: string
+
+      databaseVersion:
+        description: Database version/tag; required when databaseType is neo4j
         required: false
         default: ""
         type: string
@@ -113,15 +119,16 @@ env:
   ACTION_TO_CALL:               ${{ inputs.actionToCall }}
   CERTIFICATION_IDENTIFIER:     ${{ inputs.certificationIdentifier }}
   APP_NAME:                     ${{ inputs.appName }}
-  HM_EXIT_WORKFLOW:             "false"
+
   REGISTRY_HOST:                ${{ inputs.dockerHost }}
   REGISTRY_ORG:                 ${{ inputs.dockerOrg }}
   REGISTRY_REPOSITORY:          ${{ inputs.dockerRepository }}
+  REGISTRY_TAG:                 ${{ inputs.dockerTag }}
   DOCKER_USERNAME:              ${{ vars.HM_DOCKER_USERNAME }}
   DOCKER_PASSWORD:              ${{ secrets.HM_DOCKER_PASSWORD }}
-  REGISTRY_TAG:                 ${{ inputs.dockerTag }}
   DOCKER_PUBLISH:               ${{ inputs.dockerPublish }}
-  CONTAINER_NAME:              harbormaster-verification
+  CONTAINER_NAME:               harbormaster-verification
+  DOCKER_IMAGE_ARTIFACT_FILE:   harbormaster-verification.tar
 
 jobs:
 
@@ -132,6 +139,8 @@ jobs:
     env:
       HM_MONGODB_NETWORK_ID: ""
       HM_MONGODB_CONTAINER_ID: ""
+      HM_NEO4J_CONTAINER_ID: ""
+      HM_NEO4J_NETWORK_ID: ""
       HM_APP_CONTAINER_ID: ""
       HM_APP_PORT: ""
       HM_IMAGE_PUBLICATION_STATUS: ""
@@ -140,8 +149,8 @@ jobs:
 
       mysql:
 
-        # Retain the existing MySQL path for non-MongoDB callers.
-        image: ${{ inputs.databaseType != 'mongodb' && 'mysql:8.4' || '' }}
+        # Preserve existing MySQL service except for MongoDB and Neo4j.
+        image: ${{ inputs.databaseType != 'mongodb' && inputs.databaseType != 'neo4j' && 'mysql:8.4' || '' }}
 
         env:
 
@@ -150,7 +159,7 @@ jobs:
 
         ports:
 
-          - 3306:3306
+          - 3307:3306
 
         options: >-
           --health-cmd="mysqladmin ping -h localhost -uroot -proot"
@@ -203,56 +212,120 @@ jobs:
 
           source .github/actions/common/report.sh
 
-          post_pass \
-                        "DELIVERY" \
-                        "STARTING_DELIVERY" \
-                        0 \
-                        "Delivery verification starting..." \
-                        ""
-
-      ###########################################################################
-      #   Download pre-built artifact
-      ###########################################################################
-
-      - uses: actions/download-artifact@v4
-        with:
-          name: packaged-application
-
+      ###############################################################################
+      # DELIVERY scoring (full success = 100)
+      # Dockerfile 5 + login 10 + build 20 + image verification 10
+      # + run container 15 + health check 25 + publication 15 = 100.
+      # Database provisioning and cleanup are prerequisites, worth 0 points.
+      ###############################################################################
 
       ###############################################################################
       # Verify Dockerfile
       ###############################################################################
 
       - name: Verify Dockerfile
-
+        id: resolve_project_root
         shell: bash
-
+        env:
+          REQUESTED_PROJECT_ROOT: ${{ inputs.projectRoot }}
         run: |
 
           source .github/actions/common/report.sh
 
-          if [ -f Dockerfile ]; then
+          fail_dockerfile() {
+            post_fail \
+              "DELIVERY" \
+              "VERIFY_DOCKERFILE" \
+              0 \
+              "Dockerfile not found or project directory invalid." \
+              "$1"
 
-              post_pass \
-                  "DELIVERY" \
-                  "VERIFY_DOCKERFILE" \
-                  5 \
-                  "Dockerfile located." \
-                  "VERIFY_DOCKERFILE: Dockerfile exists."
+            post_terminate_delivery
+            exit 1
+          }
+
+          IFS= read -r -d '' REPOSITORY_ROOT < <(realpath -ez -- "${GITHUB_WORKSPACE:-.}") ||
+            fail_dockerfile "Could not resolve the repository root."
+
+          if [ -n "${REQUESTED_PROJECT_ROOT}" ]; then
+
+            # An explicit projectRoot selects both the Dockerfile and context.
+            # Do not accept a Dockerfile discovered in another project.
+            if [[ "${REQUESTED_PROJECT_ROOT}" == /* ||
+                  "${REQUESTED_PROJECT_ROOT}" == *\\* ||
+                  "${REQUESTED_PROJECT_ROOT}" == *:* ||
+                  "/${REQUESTED_PROJECT_ROOT}/" == */../* ||
+                  "${REQUESTED_PROJECT_ROOT}" =~ [[:cntrl:]] ||
+                  "${REQUESTED_PROJECT_ROOT}" =~ ^[[:space:]] ||
+                  "${REQUESTED_PROJECT_ROOT}" =~ [[:space:]]$ ]]; then
+              fail_dockerfile "projectRoot must be repository-relative without parent traversal or control characters."
+            fi
+
+            CANDIDATE_DIR="${REPOSITORY_ROOT}/${REQUESTED_PROJECT_ROOT}"
+            [ -d "$CANDIDATE_DIR" ] ||
+              fail_dockerfile "The declared projectRoot directory does not exist."
+
+            IFS= read -r -d '' DOCKER_BUILD_CONTEXT < <(realpath -ez -- "$CANDIDATE_DIR") ||
+              fail_dockerfile "Could not resolve the Docker build context."
+
+            if [ "$DOCKER_BUILD_CONTEXT" != "$REPOSITORY_ROOT" ] &&
+               [[ "$DOCKER_BUILD_CONTEXT" != "$REPOSITORY_ROOT/"* ]]; then
+              fail_dockerfile "The Docker build context resolves outside the repository."
+            fi
+
+            DOCKERFILE_PATH="${DOCKER_BUILD_CONTEXT}/Dockerfile"
+            [ -f "$DOCKERFILE_PATH" ] ||
+              fail_dockerfile "No Dockerfile exists in the declared projectRoot."
 
           else
 
-              post_fail \
-                  "DELIVERY" \
-                  "VERIFY_DOCKERFILE" \
-                  0 \
-                  "Dockerfile not found." \
-                  "VERIFY_DOCKERFILE: Unable to locate Dockerfile."
+            # Legacy callers: preserve root-first Dockerfile discovery and the
+            # repository-wide Docker context/artifact location.
+            DOCKER_BUILD_CONTEXT="$REPOSITORY_ROOT"
 
-              post_terminate_delivery
-              exit 1
+            if [ -f "${REPOSITORY_ROOT}/Dockerfile" ]; then
+                DOCKERFILE_PATH="${REPOSITORY_ROOT}/Dockerfile"
+            elif [ -n "${APP_NAME}" ] &&
+                 [ -f "${REPOSITORY_ROOT}/${APP_NAME}/Dockerfile" ]; then
+                DOCKERFILE_PATH="${REPOSITORY_ROOT}/${APP_NAME}/Dockerfile"
+            else
+                fail_dockerfile "Expected Dockerfile at ./Dockerfile or ./${APP_NAME}/Dockerfile."
+            fi
 
           fi
+
+          # Reject symlinked Dockerfiles escaping the selected build context.
+          IFS= read -r -d '' DOCKERFILE_REAL_PATH < <(realpath -ez -- "$DOCKERFILE_PATH") ||
+            fail_dockerfile "Could not resolve the Dockerfile."
+          if [[ "$DOCKERFILE_REAL_PATH" != "$DOCKER_BUILD_CONTEXT/"* ]]; then
+            fail_dockerfile "The Dockerfile resolves outside the Docker build context."
+          fi
+
+          if [[ "$DOCKERFILE_PATH" =~ [[:cntrl:]] ||
+                "$DOCKER_BUILD_CONTEXT" =~ [[:cntrl:]] ]]; then
+            fail_dockerfile "The resolved Dockerfile or context contains control characters."
+          fi
+
+          printf 'DOCKERFILE_PATH=%s\n' "$DOCKERFILE_PATH" >> "$GITHUB_ENV"
+          printf 'DOCKER_BUILD_CONTEXT=%s\n' "$DOCKER_BUILD_CONTEXT" >> "$GITHUB_ENV"
+
+          post_pass \
+              "DELIVERY" \
+              "VERIFY_DOCKERFILE" \
+              5 \
+              "Dockerfile located in the verification build context." \
+              "VERIFY_DOCKERFILE: ${DOCKERFILE_PATH#"${REPOSITORY_ROOT}/"}"
+
+      ###########################################################################
+      # Download the target's artifact into its Docker context. This keeps
+      # existing Dockerfiles that COPY the packaged application from . working.
+      ###########################################################################
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: packaged-application
+          path: ${{ env.DOCKER_BUILD_CONTEXT }}
+
 
       ###############################################################################
       # Setting up Docker
@@ -265,13 +338,6 @@ jobs:
         run: |
 
           source .github/actions/common/report.sh
-
-            post_pass \
-                "DELIVERY" \
-                "SETTING_UP_DOCKER" \
-                0 \
-                "Setting up Docker..." \
-                ""
 
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@v3
@@ -287,13 +353,6 @@ jobs:
         run: |
 
           source .github/actions/common/report.sh
-
-            post_pass \
-                "DELIVERY" \
-                "DOCKER_LOGIN" \
-                0 \
-                "Logging into Docker..." \
-                ""
 
       - name: Log in to Docker Hub
         id: docker_login
@@ -338,6 +397,7 @@ jobs:
 
           fi
 
+
       ###############################################################################
       # Docker Build
       ###############################################################################
@@ -349,15 +409,18 @@ jobs:
         run: |
           source .github/actions/common/report.sh
 
-          echo "Running docker build..."
+          # Do not allow tee's successful exit to hide a failed docker build.
+          set -o pipefail
 
-          if docker build --progress=plain -t "$IMAGE_REF" . 2>&1 | tee docker-build.log; then
+          echo "Running docker build in $DOCKER_BUILD_CONTEXT..."
+
+          if docker build --progress=plain -t "$IMAGE_REF" -f "$DOCKERFILE_PATH" "$DOCKER_BUILD_CONTEXT" 2>&1 | tee docker-build.log; then
 
               post_pass \
                   "DELIVERY" \
                   "DOCKER_BUILD" \
                   20 \
-                  "Docker image built successfully." \
+                  "Docker image built successfully for verification workflow usage." \
                   "DOCKER_BUILD: $IMAGE_REF"
 
           else
@@ -393,8 +456,8 @@ jobs:
               post_pass \
                   "DELIVERY" \
                   "VERIFY_IMAGE" \
-                  15 \
-                  "Docker image verified." \
+                  10 \
+                  "Local Docker image verified." \
                   "VERIFY_IMAGE: ${IMAGE}"
 
           else
@@ -412,32 +475,22 @@ jobs:
           fi
 
       ###############################################################################
-      # Wait for MySQL (required by Spring Boot app in container)
+      # Wait for MySQL
       ###############################################################################
 
       - name: Wait For MySQL
-        if: inputs.databaseType != 'mongodb'
+        if: inputs.databaseType != 'mongodb' && inputs.databaseType != 'neo4j'
 
         shell: bash
 
         run: |
           source .github/actions/common/report.sh
 
-          post_pass \
-              "DELIVERY" \
-              "WAITING_FOR_MYSQL" \
-              0 \
-              "Waiting for MySQL to start." \
-              ""
+          echo "Waiting for MySQL to start."
 
           for i in {1..60}; do
-              if bash -c "</dev/tcp/127.0.0.1/3306" >/dev/null 2>&1; then
-                  post_pass \
-                      "DELIVERY" \
-                      "MYSQL_READY" \
-                      0 \
-                      "MySQL is ready." \
-                      "MySQL service is accepting connections."
+              if bash -c "</dev/tcp/127.0.0.1/3307" >/dev/null 2>&1; then
+                  echo "MySQL service is accepting connections."
                   exit 0
               fi
               sleep 2
@@ -542,6 +595,107 @@ jobs:
               "MongoDB ping passed on the job-specific Docker network."
 
       ###############################################################################
+      # Neo4j provisioning - prerequisite, 0 points
+      # A job-owned bridge network connects Neo4j and the application. No database port is published.
+      ###############################################################################
+
+      - name: Start Neo4j
+        if: inputs.databaseType == 'neo4j'
+        shell: bash
+        env:
+          DATABASE_VERSION: ${{ inputs.databaseVersion }}
+        run: |
+          source .github/actions/common/report.sh
+
+          fail_neo4j() {
+              local detail="$1"
+              echo "$detail"
+              if [ -n "${HM_NEO4J_CONTAINER_ID:-}" ]; then
+                  docker logs --tail 30 "$HM_NEO4J_CONTAINER_ID" || true
+              fi
+              post_fail "DELIVERY" "NEO4J_PROVISIONING" 0 "Neo4j provisioning failed." "$detail"
+              post_terminate_delivery
+              exit 1
+          }
+
+          # Accept only an image tag, not an arbitrary registry or image reference.
+          if [[ ! "$DATABASE_VERSION" =~ ^[A-Za-z0-9_][A-Za-z0-9_.-]{0,127}$ ]]; then
+              fail_neo4j "An explicit Neo4j databaseVersion (Docker tag) is required."
+          fi
+          NEO4J_IMAGE="neo4j:${DATABASE_VERSION}"
+
+          # Use a fresh, authenticated database. Never reuse a runner's persistent data.
+          if ! NEO4J_PASSWORD=$(cat /proc/sys/kernel/random/uuid); then
+              fail_neo4j "Unable to generate verification database credentials."
+          fi
+          if [ -z "$NEO4J_PASSWORD" ]; then
+              fail_neo4j "Unable to generate verification database credentials."
+          fi
+          printf '::add-mask::%s\n' "$NEO4J_PASSWORD"
+          export NEO4J_PASSWORD
+          export NEO4J_USERNAME=neo4j
+          export NEO4J_AUTH="neo4j/$NEO4J_PASSWORD"
+
+          NETWORK_NAME="hm-neo4j-$(cat /proc/sys/kernel/random/uuid)"
+          if ! HM_NEO4J_NETWORK_ID=$(docker network create --driver bridge \
+              --label "harbormaster.certification=${CERTIFICATION_IDENTIFIER}" \
+              -- "$NETWORK_NAME"); then
+              fail_neo4j "Unable to create the Neo4j verification network."
+          fi
+          if ! printf 'HM_NEO4J_NETWORK_ID=%s\n' "$HM_NEO4J_NETWORK_ID" >> "$GITHUB_ENV"; then
+              docker network rm "$HM_NEO4J_NETWORK_ID" || true
+              fail_neo4j "Unable to register the Neo4j network for cleanup."
+          fi
+          if ! HM_NEO4J_CONTAINER_ID=$(docker create \
+              --network "$HM_NEO4J_NETWORK_ID" --network-alias neo4j \
+              --env NEO4J_AUTH \
+              --label "harbormaster.certification=${CERTIFICATION_IDENTIFIER}" \
+              -- "$NEO4J_IMAGE"); then
+              fail_neo4j "Unable to create the Neo4j container."
+          fi
+
+          if ! printf 'HM_NEO4J_CONTAINER_ID=%s\n' "$HM_NEO4J_CONTAINER_ID" >> "$GITHUB_ENV"; then
+              docker rm -f -v "$HM_NEO4J_CONTAINER_ID" || true
+              fail_neo4j "Unable to register the Neo4j container for cleanup."
+          fi
+
+          if ! docker start "$HM_NEO4J_CONTAINER_ID" >/dev/null; then
+              fail_neo4j "Unable to start the Neo4j container."
+          fi
+
+          NEO4J_URI="bolt://neo4j:7687"
+
+          # Exercise the real database over Bolt with the same credentials as Spring.
+          NEO4J_READY=false
+          for attempt in {1..60}; do
+              if timeout 10s docker exec --env NEO4J_USERNAME --env NEO4J_PASSWORD \
+                  "$HM_NEO4J_CONTAINER_ID" cypher-shell \
+                  -a bolt://127.0.0.1:7687 -d neo4j 'RETURN 1;' \
+                  >/dev/null 2>&1; then
+                  NEO4J_READY=true
+                  break
+              fi
+              sleep 2
+          done
+
+          if [ "$NEO4J_READY" != "true" ]; then
+              fail_neo4j "Neo4j did not execute a Cypher readiness query."
+          fi
+
+          # These are verification-only overrides of Spring Boot's standard properties.
+          if ! {
+              printf 'SPRING_NEO4J_URI=%s\n' "$NEO4J_URI"
+              printf 'SPRING_NEO4J_AUTHENTICATION_USERNAME=%s\n' "$NEO4J_USERNAME"
+              printf 'SPRING_NEO4J_AUTHENTICATION_PASSWORD=%s\n' "$NEO4J_PASSWORD"
+          } >> "$GITHUB_ENV"; then
+              fail_neo4j "Unable to configure the Neo4j verification connection."
+          fi
+
+          post_pass "DELIVERY" "NEO4J_PROVISIONING" 0 \
+              "Neo4j verification database is ready." \
+              "Authenticated Cypher RETURN 1 query passed; Neo4j image: $NEO4J_IMAGE."
+
+      ###############################################################################
       # Run Container
       ###############################################################################
 
@@ -577,6 +731,31 @@ jobs:
               DATABASE_ARGS=(
                   -e "SPRING_DATA_MONGODB_URI=$SPRING_DATA_MONGODB_URI"
                   -e "SPRING_MONGODB_URI=$SPRING_MONGODB_URI"
+                  -e "MONGODB_URI=$SPRING_MONGODB_URI"
+                  -e DB_TYPE=mongodb
+                  -e DB_HOST=mongodb
+                  -e DB_PORT=27017
+                  -e DB_NAME=verification
+              )
+
+          elif [ "${HM_DATABASE_TYPE,,}" = "neo4j" ]; then
+
+              if [ -z "$HM_NEO4J_NETWORK_ID" ] ||
+                 [ -z "${SPRING_NEO4J_URI:-}" ] ||
+                 [ -z "${SPRING_NEO4J_AUTHENTICATION_USERNAME:-}" ] ||
+                 [ -z "${SPRING_NEO4J_AUTHENTICATION_PASSWORD:-}" ]; then
+                  fail_container "Neo4j verification network or connection settings are missing."
+              fi
+
+              NETWORK_ARGS=(--network "$HM_NEO4J_NETWORK_ID")
+              DATABASE_ARGS=(
+                  -e SPRING_NEO4J_URI
+                  -e SPRING_NEO4J_AUTHENTICATION_USERNAME
+                  -e SPRING_NEO4J_AUTHENTICATION_PASSWORD
+                  -e DB_TYPE=neo4j
+                  -e DB_HOST=neo4j
+                  -e DB_PORT=7687
+                  -e DB_NAME=neo4j
               )
 
           else
@@ -584,11 +763,17 @@ jobs:
               # Preserve the host-based MySQL connection for existing callers.
               NETWORK_ARGS=(--add-host=host.docker.internal:host-gateway)
               DATABASE_ARGS=(
-                  -e "SPRING_DATASOURCE_URL=jdbc:mysql://host.docker.internal:3306/harbormaster"
-                  -e "SPRING_DATASOURCE_USERNAME=root"
-                  -e "SPRING_DATASOURCE_PASSWORD=root"
-                  -e "SPRING_DATASOURCE_DRIVER_CLASS_NAME=com.mysql.cj.jdbc.Driver"
-                  -e "SPRING_JPA_DATABASE_PLATFORM=org.hibernate.dialect.MySQLDialect"
+                  -e "SPRING_DATASOURCE_URL=jdbc:mysql://host.docker.internal:3307/harbormaster"
+                  -e SPRING_DATASOURCE_USERNAME=root
+                  -e SPRING_DATASOURCE_PASSWORD=root
+                  -e DB_USER_NAME=root
+                  -e DB_PASSWORD=root
+                  -e DB_NAME=harbormaster
+                  -e DB_HOST=host.docker.internal
+                  -e DB_PORT=3307
+                  -e DB_TYPE=mysql
+                  -e "DB_ARGS=charset=utf8&parseTime=True&loc=Local"
+                  -e DB_DISABLE_FK_CONSTRAINTS=true
               )
 
           fi
@@ -603,6 +788,9 @@ jobs:
               --label "harbormaster.certification=${CERTIFICATION_IDENTIFIER}" \
               "${NETWORK_ARGS[@]}" \
               -e SERVER_PORT=8080 \
+              -e APP_PORT=8080 \
+              -e PORT=8080 \
+              -e hm.security.authentication=none \
               "${DATABASE_ARGS[@]}" \
               -- "$IMAGE_REF"); then
               fail_container "Docker application container creation failed."
@@ -631,7 +819,7 @@ jobs:
           post_pass \
               "DELIVERY" \
               "RUN_CONTAINER" \
-              20 \
+              15 \
               "Container ${CONTAINER_NAME} started." \
               "RUN_CONTAINER: ${CONTAINER_NAME}"
 
@@ -646,7 +834,7 @@ jobs:
         run: |
           source .github/actions/common/report.sh
 
-          HEALTH_URL="http://127.0.0.1:${HM_APP_PORT}/actuator/health"
+          HEALTH_URL="http://127.0.0.1:${HM_APP_PORT}/health"
 
           for attempt in {1..90}; do
 
@@ -662,7 +850,7 @@ jobs:
                   post_pass \
                       "DELIVERY" \
                       "CONTAINER_HEALTH" \
-                      15 \
+                      25 \
                       "Container health check passed." \
                       "CONTAINER_HEALTH: Application reported UP."
 
@@ -674,7 +862,13 @@ jobs:
 
           done
 
-          LOG=$(docker logs --tail 20 "$HM_APP_CONTAINER_ID" 2>&1 | tr '\n' ' ' || true)
+          echo "===== Container logs ====="
+          docker logs "$HM_APP_CONTAINER_ID" 2>&1 || true
+
+          echo "===== Testing health URL inside the container ====="
+          timeout 5s docker exec "$HM_APP_CONTAINER_ID" wget -S -O - http://localhost:8080/health || true
+
+          LOG=$(docker logs --tail 40 "$HM_APP_CONTAINER_ID" 2>&1 | tr '\n' ' ' || true)
           echo "$LOG"
 
           post_fail \
@@ -730,7 +924,7 @@ jobs:
         run: |
           source .github/actions/common/report.sh
 
-          if ! docker save -o "${CONTAINER_NAME}.tar" "$IMAGE_REF"; then
+          if ! docker save -o "$DOCKER_IMAGE_ARTIFACT_FILE" "$IMAGE_REF"; then
               post_fail "DELIVERY" "STORE_IMAGE" 0 "Unable to store the Docker image."
               post_terminate_delivery
               exit 1
@@ -742,7 +936,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: docker-image
-          path: ${{ env.CONTAINER_NAME }}.tar
+          path: ${{ env.DOCKER_IMAGE_ARTIFACT_FILE }}
           if-no-files-found: error
 
       - name: Report Docker Image Artifact Failure
@@ -797,17 +991,27 @@ jobs:
           # Never remove another job's containers by a shared name.
           remove_container "$HM_APP_CONTAINER_ID"
           remove_container "$HM_MONGODB_CONTAINER_ID"
+          remove_container "$HM_NEO4J_CONTAINER_ID"
 
-          if [ -n "$HM_MONGODB_NETWORK_ID" ]; then
-              if OUTPUT=$(docker network rm "$HM_MONGODB_NETWORK_ID" 2>&1); then
-                  echo "Removed MongoDB verification network."
-              elif [[ "$OUTPUT" == *"not found"* ]] || [[ "$OUTPUT" == *"No such network"* ]]; then
-                  echo "MongoDB verification network is already absent."
+          remove_network() {
+              local id="$1"
+              local database="$2"
+              local output
+              if [ -z "$id" ]; then
+                  return 0
+              fi
+              if output=$(docker network rm "$id" 2>&1); then
+                  echo "Removed $database verification network."
+              elif [[ "$output" == *"not found"* ]] || [[ "$output" == *"No such network"* ]]; then
+                  echo "$database verification network is already absent."
               else
-                  echo "$OUTPUT"
+                  echo "$output"
                   CLEANUP_FAILED=true
               fi
-          fi
+          }
+
+          remove_network "$HM_MONGODB_NETWORK_ID" MongoDB
+          remove_network "$HM_NEO4J_NETWORK_ID" Neo4j
 
           if [ "$DOCKER_LOGIN_OUTCOME" = "success" ]; then
               if [ -n "$REGISTRY_HOST" ]; then
@@ -835,19 +1039,21 @@ jobs:
           fi
 
       ###############################################################################
-      # Terminate Verification
+      # Delete verification branch only when cloud deploy is skipped
       ###############################################################################
 
       - name: Delete Verification Branch
-        if: always()
+        if: ${{ always() && inputs.cloudDeploy == false }}
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          curl -L \
-            -X DELETE \
-            -H "Accept: application/vnd.github+json" \
-            -H "Authorization: Bearer ${{ inputs.gitHubToken  }}" \
-            https://api.github.com/repos/${{ github.repository }}/git/refs/heads/${{ inputs.branch  }}
+          if [ -n "${{ inputs.branch }}" ] && [ -n "${{ inputs.gitHubToken }}" ]; then
+            curl -L \
+              -X DELETE \
+              -H "Accept: application/vnd.github+json" \
+              -H "Authorization: Bearer ${{ inputs.gitHubToken }}" \
+              https://api.github.com/repos/${{ github.repository }}/git/refs/heads/${{ inputs.branch }}
+          fi
 
       ###############################################################################
       # Terminate Verification

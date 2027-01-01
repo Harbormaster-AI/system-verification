@@ -31,6 +31,8 @@ on:
 # PUBLISH and cloud publication remain repository/artifact scoped.
 # Database selection comes from databaseType and databaseVersion.
 # mongoImage is derived internally for the existing reusable workflows.
+# Neo4j uses databaseVersion to select neo4j:<version> inside the Spring workflows.
+# A Neo4j request must explicitly declare its version; no silent MySQL fallback.
 # For non-MongoDB requests the existing mongoImage default is retained but unused.
 # Do not print the request; it can contain caller-specific credentials.
 
@@ -127,13 +129,18 @@ jobs:
                   and technology.lower() not in ("spring", "springboot", "spring-boot", "angular")):
               errors.append("Explicit projectRoot verification is not yet implemented for this technology. Use an empty projectRoot for legacy verification.")
 
-          # MongoDB expects a version/tag, not a Docker image reference.
+          # Database versions are Docker tags, not complete image references.
           db_type = options.get("databaseType", "")
           db_version = options.get("databaseVersion", "")
           if isinstance(db_type, str) and db_type.lower() == "mongodb":
               if isinstance(db_version, str) and db_version:
                   if not re.fullmatch(r"[A-Za-z0-9_][A-Za-z0-9_.-]{0,127}", db_version):
                       errors.append("databaseVersion must be a MongoDB version/tag, not an image reference.")
+          if isinstance(db_type, str) and db_type.lower() == "neo4j":
+              if not isinstance(db_version, str) or not re.fullmatch(r"[A-Za-z0-9_][A-Za-z0-9_.-]{0,127}", db_version):
+                  errors.append("Neo4j requires an explicit databaseVersion containing only a Docker version/tag.")
+              if not isinstance(technology, str) or technology.lower() not in ("spring", "springboot", "spring-boot"):
+                  errors.append("Neo4j verification is currently supported only for Spring Boot targets.")
 
           if errors:
               for error in errors:
@@ -178,6 +185,7 @@ jobs:
       appName: ${{ (fromJSON(inputs.verificationOptions).appName || '') }}
       projectRoot: ${{ needs.spring-prebuild.outputs.projectRoot || '/__hm_unresolved_project_root__' }}
       databaseType:              ${{ (fromJSON(inputs.verificationOptions).databaseType || '') }}
+      databaseVersion:           ${{ (fromJSON(inputs.verificationOptions).databaseVersion || '') }}
       mongoImage:                ${{ fromJSON(inputs.verificationOptions).databaseType == 'mongodb' && format('mongo:{0}', fromJSON(inputs.verificationOptions).databaseVersion || '8.0') || 'mongo:8.0' }}
       languageName: ${{ (fromJSON(inputs.verificationOptions).languageName || '') }}
       languageVersion: ${{ (fromJSON(inputs.verificationOptions).languageVersion || '') }}
@@ -199,6 +207,7 @@ jobs:
       appName: ${{ (fromJSON(inputs.verificationOptions).appName || '') }}
       projectRoot: ${{ needs.spring-build.outputs.projectRoot || '/__hm_unresolved_project_root__' }}
       databaseType:              ${{ (fromJSON(inputs.verificationOptions).databaseType || '') }}
+      databaseVersion:           ${{ (fromJSON(inputs.verificationOptions).databaseVersion || '') }}
       mongoImage:                ${{ fromJSON(inputs.verificationOptions).databaseType == 'mongodb' && format('mongo:{0}', fromJSON(inputs.verificationOptions).databaseVersion || '8.0') || 'mongo:8.0' }}
       languageVersion: ${{ (fromJSON(inputs.verificationOptions).languageVersion || '') }}
 
@@ -658,6 +667,7 @@ jobs:
       appName:                   ${{ (fromJSON(inputs.verificationOptions).appName || '') }}
       projectRoot:               ${{ needs.spring-runtime.result == 'success' && (needs.spring-runtime.outputs.projectRoot || '/__hm_unresolved_project_root__') || (needs.angular-runtime.result == 'success' && (needs.angular-runtime.outputs.projectRoot || '/__hm_unresolved_project_root__')) || (fromJSON(inputs.verificationOptions).projectRoot || '') }}
       databaseType:              ${{ (fromJSON(inputs.verificationOptions).databaseType || '') }}
+      databaseVersion:           ${{ (fromJSON(inputs.verificationOptions).databaseVersion || '') }}
       mongoImage:                ${{ fromJSON(inputs.verificationOptions).databaseType == 'mongodb' && format('mongo:{0}', fromJSON(inputs.verificationOptions).databaseVersion || '8.0') || 'mongo:8.0' }}
       saveDockerImage:           ${{ (format('{0}', fromJSON(inputs.verificationOptions).saveDockerImage) == 'true') }}
       dockerHost:                ${{ (fromJSON(inputs.verificationOptions).dockerHost || '') }}

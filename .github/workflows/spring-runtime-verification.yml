@@ -56,10 +56,15 @@ on:
         default: "11"
         type: string
 
-      # Passed explicitly by the calling verification workflow for MongoDB systems.
-      # Empty preserves the non-MongoDB behavior of existing callers.
+      # Empty retains the existing MySQL behavior.
       databaseType:
-        description: Persistence technology selected for verification (mongodb enables MongoDB)
+        description: Persistence technology selected for verification (mongodb or neo4j; otherwise legacy MySQL)
+        required: false
+        default: ""
+        type: string
+
+      databaseVersion:
+        description: Database version/tag; required when databaseType is neo4j
         required: false
         default: ""
         type: string
@@ -95,6 +100,7 @@ jobs:
 
     env:
       HM_MONGODB_CONTAINER_ID: ""
+      HM_NEO4J_CONTAINER_ID: ""
       APP_PID: ""
       APP_START_TICKS: ""
 
@@ -102,9 +108,9 @@ jobs:
 
       mysql:
 
-        # Retain the existing MySQL service for non-MongoDB callers.
-        # An empty service image disables MySQL for MongoDB systems.
-        image: ${{ inputs.databaseType != 'mongodb' && 'mysql:8.4' || '' }}
+        # Retain the existing MySQL service for legacy relational callers.
+        # An empty image disables MySQL for graph/document systems.
+        image: ${{ inputs.databaseType != 'mongodb' && inputs.databaseType != 'neo4j' && 'mysql:8.4' || '' }}
 
         env:
           MYSQL_ROOT_PASSWORD: root
@@ -492,6 +498,104 @@ jobs:
               "MongoDB verification database is ready." \
               "MongoDB ping passed on an isolated runner-local port."
 
+      ###############################################################################
+      # Neo4j provisioning - prerequisite, 0 points
+      # Use a dynamically assigned runner-loopback Bolt port to avoid database port collisions.
+      ###############################################################################
+
+      - name: Start Neo4j
+        if: inputs.databaseType == 'neo4j'
+        shell: bash
+        env:
+          DATABASE_VERSION: ${{ inputs.databaseVersion }}
+        run: |
+          source .github/actions/common/report.sh
+
+          fail_neo4j() {
+              local detail="$1"
+              echo "$detail"
+              if [ -n "${HM_NEO4J_CONTAINER_ID:-}" ]; then
+                  docker logs --tail 30 "$HM_NEO4J_CONTAINER_ID" || true
+              fi
+              post_fail "RUNTIME" "NEO4J_PROVISIONING" 0 "Neo4j provisioning failed." "$detail"
+              post_terminate_runtime
+              exit 1
+          }
+
+          # Accept only an image tag, not an arbitrary registry or image reference.
+          if [[ ! "$DATABASE_VERSION" =~ ^[A-Za-z0-9_][A-Za-z0-9_.-]{0,127}$ ]]; then
+              fail_neo4j "An explicit Neo4j databaseVersion (Docker tag) is required."
+          fi
+          NEO4J_IMAGE="neo4j:${DATABASE_VERSION}"
+
+          # Use a fresh, authenticated database. Never reuse a runner's persistent data.
+          if ! NEO4J_PASSWORD=$(cat /proc/sys/kernel/random/uuid); then
+              fail_neo4j "Unable to generate verification database credentials."
+          fi
+          if [ -z "$NEO4J_PASSWORD" ]; then
+              fail_neo4j "Unable to generate verification database credentials."
+          fi
+          printf '::add-mask::%s\n' "$NEO4J_PASSWORD"
+          export NEO4J_PASSWORD
+          export NEO4J_USERNAME=neo4j
+          export NEO4J_AUTH="neo4j/$NEO4J_PASSWORD"
+
+          if ! HM_NEO4J_CONTAINER_ID=$(docker create \
+              --publish 127.0.0.1::7687/tcp \
+              --env NEO4J_AUTH \
+              --label "harbormaster.certification=${CERTIFICATION_IDENTIFIER}" \
+              -- "$NEO4J_IMAGE"); then
+              fail_neo4j "Unable to create the Neo4j container."
+          fi
+
+          if ! printf 'HM_NEO4J_CONTAINER_ID=%s\n' "$HM_NEO4J_CONTAINER_ID" >> "$GITHUB_ENV"; then
+              docker rm -f -v "$HM_NEO4J_CONTAINER_ID" || true
+              fail_neo4j "Unable to register the Neo4j container for cleanup."
+          fi
+
+          if ! docker start "$HM_NEO4J_CONTAINER_ID" >/dev/null; then
+              fail_neo4j "Unable to start the Neo4j container."
+          fi
+
+          if ! NEO4J_BINDING=$(docker port "$HM_NEO4J_CONTAINER_ID" 7687/tcp); then
+              fail_neo4j "Unable to discover the mapped Neo4j Bolt port."
+          fi
+          if [[ ! "$NEO4J_BINDING" =~ ^127\.0\.0\.1:[0-9]+$ ]]; then
+              fail_neo4j "Neo4j did not receive the expected loopback port binding."
+          fi
+          NEO4J_PORT="${NEO4J_BINDING##*:}"
+          NEO4J_URI="bolt://127.0.0.1:${NEO4J_PORT}"
+
+          # Exercise the real database over Bolt with the same credentials as Spring.
+          NEO4J_READY=false
+          for attempt in {1..60}; do
+              if timeout 10s docker exec --env NEO4J_USERNAME --env NEO4J_PASSWORD \
+                  "$HM_NEO4J_CONTAINER_ID" cypher-shell \
+                  -a bolt://127.0.0.1:7687 -d neo4j 'RETURN 1;' \
+                  >/dev/null 2>&1; then
+                  NEO4J_READY=true
+                  break
+              fi
+              sleep 2
+          done
+
+          if [ "$NEO4J_READY" != "true" ]; then
+              fail_neo4j "Neo4j did not execute a Cypher readiness query."
+          fi
+
+          # These are verification-only overrides of Spring Boot's standard properties.
+          if ! {
+              printf 'SPRING_NEO4J_URI=%s\n' "$NEO4J_URI"
+              printf 'SPRING_NEO4J_AUTHENTICATION_USERNAME=%s\n' "$NEO4J_USERNAME"
+              printf 'SPRING_NEO4J_AUTHENTICATION_PASSWORD=%s\n' "$NEO4J_PASSWORD"
+          } >> "$GITHUB_ENV"; then
+              fail_neo4j "Unable to configure the Neo4j verification connection."
+          fi
+
+          post_pass "RUNTIME" "NEO4J_PROVISIONING" 0 \
+              "Neo4j verification database is ready." \
+              "Authenticated Cypher RETURN 1 query passed; Neo4j image: $NEO4J_IMAGE."
+
       ###########################################################################
       #   Launch Spring Boot
       ###########################################################################
@@ -520,8 +624,19 @@ jobs:
                   "-Dspring.data.mongodb.uri=$SPRING_DATA_MONGODB_URI"
                   "-Dspring.mongodb.uri=$SPRING_MONGODB_URI"
               )
+          elif [ "${HM_DATABASE_TYPE,,}" = "neo4j" ]; then
+              # Spring Boot consumes the three SPRING_NEO4J_* environment variables.
+              # Do not introduce JDBC properties or expose passwords in Java arguments.
+              if [ -z "${SPRING_NEO4J_URI:-}" ] ||
+                 [ -z "${SPRING_NEO4J_AUTHENTICATION_USERNAME:-}" ] ||
+                 [ -z "${SPRING_NEO4J_AUTHENTICATION_PASSWORD:-}" ]; then
+                  post_fail "RUNTIME" "START_APPLICATION" 0 \
+                      "Neo4j connection was not configured."
+                  post_terminate_runtime
+                  exit 1
+              fi
           else
-              # Preserve the existing MySQL connection for non-MongoDB callers.
+              # Preserve the existing MySQL connection for legacy callers.
               MYSQL_READY=false
               for attempt in {1..60}; do
                   if mysqladmin ping -h127.0.0.1 -P3307 -uroot -proot --silent; then
@@ -748,6 +863,27 @@ jobs:
           else
               echo "$OUTPUT"
               post_fail "RUNTIME" "MONGODB_CLEANUP" 0 "MongoDB cleanup failed." "$OUTPUT"
+              post_terminate_runtime
+              exit 1
+          fi
+
+      ###############################################################################
+      # Neo4j cleanup - 0 points
+      ###############################################################################
+
+      - name: Stop Neo4j
+        if: ${{ always() && inputs.databaseType == 'neo4j' && env.HM_NEO4J_CONTAINER_ID != '' }}
+        shell: bash
+        run: |
+          source .github/actions/common/report.sh
+
+          if OUTPUT=$(docker rm -f -v "$HM_NEO4J_CONTAINER_ID" 2>&1); then
+              echo "Neo4j verification container and anonymous volumes removed."
+          elif [[ "$OUTPUT" == *"No such container"* ]]; then
+              echo "Neo4j verification container has already been removed."
+          else
+              echo "$OUTPUT"
+              post_fail "RUNTIME" "NEO4J_CLEANUP" 0 "Neo4j cleanup failed." "$OUTPUT"
               post_terminate_runtime
               exit 1
           fi
