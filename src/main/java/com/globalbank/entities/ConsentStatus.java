@@ -1,4 +1,7 @@
 package com.globalbank.entities;
 
 public enum ConsentStatus {
-  Active,  Revoked,  Expired}
+  Active,
+  Revoked,
+  Expired
+}
