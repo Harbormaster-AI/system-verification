@@ -87,10 +87,15 @@ on:
         type: boolean
 
 
-      # Passed explicitly by the calling verification workflow for MongoDB systems.
-      # Empty preserves the non-MongoDB behavior of existing callers.
+      # Empty retains the existing MySQL behavior.
       databaseType:
-        description: Persistence technology selected for verification (mongodb enables MongoDB)
+        description: Persistence technology selected for verification (mongodb or neo4j; otherwise legacy MySQL)
+        required: false
+        default: ""
+        type: string
+
+      databaseVersion:
+        description: Database version/tag; required when databaseType is neo4j
         required: false
         default: ""
         type: string
@@ -134,6 +139,8 @@ jobs:
     env:
       HM_MONGODB_NETWORK_ID: ""
       HM_MONGODB_CONTAINER_ID: ""
+      HM_NEO4J_CONTAINER_ID: ""
+      HM_NEO4J_NETWORK_ID: ""
       HM_APP_CONTAINER_ID: ""
       HM_APP_PORT: ""
       HM_IMAGE_PUBLICATION_STATUS: ""
@@ -142,8 +149,8 @@ jobs:
 
       mysql:
 
-        # Preserve existing MySQL service for every non-MongoDB caller.
-        image: ${{ inputs.databaseType != 'mongodb' && 'mysql:8.4' || '' }}
+        # Preserve existing MySQL service except for MongoDB and Neo4j.
+        image: ${{ inputs.databaseType != 'mongodb' && inputs.databaseType != 'neo4j' && 'mysql:8.4' || '' }}
 
         env:
 
@@ -472,7 +479,7 @@ jobs:
       ###############################################################################
 
       - name: Wait For MySQL
-        if: inputs.databaseType != 'mongodb'
+        if: inputs.databaseType != 'mongodb' && inputs.databaseType != 'neo4j'
 
         shell: bash
 
@@ -588,6 +595,107 @@ jobs:
               "MongoDB ping passed on the job-specific Docker network."
 
       ###############################################################################
+      # Neo4j provisioning - prerequisite, 0 points
+      # A job-owned bridge network connects Neo4j and the application. No database port is published.
+      ###############################################################################
+
+      - name: Start Neo4j
+        if: inputs.databaseType == 'neo4j'
+        shell: bash
+        env:
+          DATABASE_VERSION: ${{ inputs.databaseVersion }}
+        run: |
+          source .github/actions/common/report.sh
+
+          fail_neo4j() {
+              local detail="$1"
+              echo "$detail"
+              if [ -n "${HM_NEO4J_CONTAINER_ID:-}" ]; then
+                  docker logs --tail 30 "$HM_NEO4J_CONTAINER_ID" || true
+              fi
+              post_fail "DELIVERY" "NEO4J_PROVISIONING" 0 "Neo4j provisioning failed." "$detail"
+              post_terminate_delivery
+              exit 1
+          }
+
+          # Accept only an image tag, not an arbitrary registry or image reference.
+          if [[ ! "$DATABASE_VERSION" =~ ^[A-Za-z0-9_][A-Za-z0-9_.-]{0,127}$ ]]; then
+              fail_neo4j "An explicit Neo4j databaseVersion (Docker tag) is required."
+          fi
+          NEO4J_IMAGE="neo4j:${DATABASE_VERSION}"
+
+          # Use a fresh, authenticated database. Never reuse a runner's persistent data.
+          if ! NEO4J_PASSWORD=$(cat /proc/sys/kernel/random/uuid); then
+              fail_neo4j "Unable to generate verification database credentials."
+          fi
+          if [ -z "$NEO4J_PASSWORD" ]; then
+              fail_neo4j "Unable to generate verification database credentials."
+          fi
+          printf '::add-mask::%s\n' "$NEO4J_PASSWORD"
+          export NEO4J_PASSWORD
+          export NEO4J_USERNAME=neo4j
+          export NEO4J_AUTH="neo4j/$NEO4J_PASSWORD"
+
+          NETWORK_NAME="hm-neo4j-$(cat /proc/sys/kernel/random/uuid)"
+          if ! HM_NEO4J_NETWORK_ID=$(docker network create --driver bridge \
+              --label "harbormaster.certification=${CERTIFICATION_IDENTIFIER}" \
+              -- "$NETWORK_NAME"); then
+              fail_neo4j "Unable to create the Neo4j verification network."
+          fi
+          if ! printf 'HM_NEO4J_NETWORK_ID=%s\n' "$HM_NEO4J_NETWORK_ID" >> "$GITHUB_ENV"; then
+              docker network rm "$HM_NEO4J_NETWORK_ID" || true
+              fail_neo4j "Unable to register the Neo4j network for cleanup."
+          fi
+          if ! HM_NEO4J_CONTAINER_ID=$(docker create \
+              --network "$HM_NEO4J_NETWORK_ID" --network-alias neo4j \
+              --env NEO4J_AUTH \
+              --label "harbormaster.certification=${CERTIFICATION_IDENTIFIER}" \
+              -- "$NEO4J_IMAGE"); then
+              fail_neo4j "Unable to create the Neo4j container."
+          fi
+
+          if ! printf 'HM_NEO4J_CONTAINER_ID=%s\n' "$HM_NEO4J_CONTAINER_ID" >> "$GITHUB_ENV"; then
+              docker rm -f -v "$HM_NEO4J_CONTAINER_ID" || true
+              fail_neo4j "Unable to register the Neo4j container for cleanup."
+          fi
+
+          if ! docker start "$HM_NEO4J_CONTAINER_ID" >/dev/null; then
+              fail_neo4j "Unable to start the Neo4j container."
+          fi
+
+          NEO4J_URI="bolt://neo4j:7687"
+
+          # Exercise the real database over Bolt with the same credentials as Spring.
+          NEO4J_READY=false
+          for attempt in {1..60}; do
+              if timeout 10s docker exec --env NEO4J_USERNAME --env NEO4J_PASSWORD \
+                  "$HM_NEO4J_CONTAINER_ID" cypher-shell \
+                  -a bolt://127.0.0.1:7687 -d neo4j 'RETURN 1;' \
+                  >/dev/null 2>&1; then
+                  NEO4J_READY=true
+                  break
+              fi
+              sleep 2
+          done
+
+          if [ "$NEO4J_READY" != "true" ]; then
+              fail_neo4j "Neo4j did not execute a Cypher readiness query."
+          fi
+
+          # These are verification-only overrides of Spring Boot's standard properties.
+          if ! {
+              printf 'SPRING_NEO4J_URI=%s\n' "$NEO4J_URI"
+              printf 'SPRING_NEO4J_AUTHENTICATION_USERNAME=%s\n' "$NEO4J_USERNAME"
+              printf 'SPRING_NEO4J_AUTHENTICATION_PASSWORD=%s\n' "$NEO4J_PASSWORD"
+          } >> "$GITHUB_ENV"; then
+              fail_neo4j "Unable to configure the Neo4j verification connection."
+          fi
+
+          post_pass "DELIVERY" "NEO4J_PROVISIONING" 0 \
+              "Neo4j verification database is ready." \
+              "Authenticated Cypher RETURN 1 query passed; Neo4j image: $NEO4J_IMAGE."
+
+      ###############################################################################
       # Run Container
       ###############################################################################
 
@@ -628,6 +736,26 @@ jobs:
                   -e DB_HOST=mongodb
                   -e DB_PORT=27017
                   -e DB_NAME=verification
+              )
+
+          elif [ "${HM_DATABASE_TYPE,,}" = "neo4j" ]; then
+
+              if [ -z "$HM_NEO4J_NETWORK_ID" ] ||
+                 [ -z "${SPRING_NEO4J_URI:-}" ] ||
+                 [ -z "${SPRING_NEO4J_AUTHENTICATION_USERNAME:-}" ] ||
+                 [ -z "${SPRING_NEO4J_AUTHENTICATION_PASSWORD:-}" ]; then
+                  fail_container "Neo4j verification network or connection settings are missing."
+              fi
+
+              NETWORK_ARGS=(--network "$HM_NEO4J_NETWORK_ID")
+              DATABASE_ARGS=(
+                  -e SPRING_NEO4J_URI
+                  -e SPRING_NEO4J_AUTHENTICATION_USERNAME
+                  -e SPRING_NEO4J_AUTHENTICATION_PASSWORD
+                  -e DB_TYPE=neo4j
+                  -e DB_HOST=neo4j
+                  -e DB_PORT=7687
+                  -e DB_NAME=neo4j
               )
 
           else
@@ -863,17 +991,27 @@ jobs:
           # Never remove another job's containers by a shared name.
           remove_container "$HM_APP_CONTAINER_ID"
           remove_container "$HM_MONGODB_CONTAINER_ID"
+          remove_container "$HM_NEO4J_CONTAINER_ID"
 
-          if [ -n "$HM_MONGODB_NETWORK_ID" ]; then
-              if OUTPUT=$(docker network rm "$HM_MONGODB_NETWORK_ID" 2>&1); then
-                  echo "Removed MongoDB verification network."
-              elif [[ "$OUTPUT" == *"not found"* ]] || [[ "$OUTPUT" == *"No such network"* ]]; then
-                  echo "MongoDB verification network is already absent."
+          remove_network() {
+              local id="$1"
+              local database="$2"
+              local output
+              if [ -z "$id" ]; then
+                  return 0
+              fi
+              if output=$(docker network rm "$id" 2>&1); then
+                  echo "Removed $database verification network."
+              elif [[ "$output" == *"not found"* ]] || [[ "$output" == *"No such network"* ]]; then
+                  echo "$database verification network is already absent."
               else
-                  echo "$OUTPUT"
+                  echo "$output"
                   CLEANUP_FAILED=true
               fi
-          fi
+          }
+
+          remove_network "$HM_MONGODB_NETWORK_ID" MongoDB
+          remove_network "$HM_NEO4J_NETWORK_ID" Neo4j
 
           if [ "$DOCKER_LOGIN_OUTCOME" = "success" ]; then
               if [ -n "$REGISTRY_HOST" ]; then
