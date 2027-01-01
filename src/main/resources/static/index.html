@@ -1,0 +1,7 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Graph Explorer</title><link rel="stylesheet" href="/app.css"></head>
+<body><main><h1>Graph Explorer</h1><p>Search generated graph nodes and inspect their declared relationships.</p>
+<form id="search"><label>Entity <select id="entity"></select></label><label>Search <input id="query" type="search"></label><button>Search</button></form>
+<section><h2>Results</h2><ul id="results"></ul></section><section><h2>Details</h2><pre id="details"></pre></section>
+<section><h2>Graph</h2><div id="graph"></div><pre id="links"></pre></section><p id="error" role="alert"></p></main>
+<script src="https://code.jquery.com/jquery-3.7.1.min.js"></script><script src="https://cdn.jsdelivr.net/npm/d3@7/dist/d3.min.js"></script><script src="/app.js"></script></body></html>
