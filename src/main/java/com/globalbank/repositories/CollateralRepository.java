@@ -6,9 +6,14 @@ import org.springframework.data.neo4j.repository.query.Query;
 import org.springframework.data.repository.query.Param;
 
 public interface CollateralRepository extends GraphSearchRepository<Collateral> {
-  @Override default String nodeLabel() { return "Collateral"; }
   @Override
-  @Query("""
+  default String nodeLabel() {
+    return "Collateral";
+  }
+
+  @Override
+  @Query(
+      """
     MATCH (n:`Collateral`)
     WHERE
       toLower(toString(n.`collateralIdentifier`)) CONTAINS toLower($query)

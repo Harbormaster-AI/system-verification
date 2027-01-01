@@ -6,9 +6,14 @@ import org.springframework.data.neo4j.repository.query.Query;
 import org.springframework.data.repository.query.Param;
 
 public interface ConsentRepository extends GraphSearchRepository<Consent> {
-  @Override default String nodeLabel() { return "Consent"; }
   @Override
-  @Query("""
+  default String nodeLabel() {
+    return "Consent";
+  }
+
+  @Override
+  @Query(
+      """
     MATCH (n:`Consent`)
     WHERE
       toLower(toString(n.graphId)) CONTAINS toLower($query)
