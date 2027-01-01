@@ -1,0 +1,13 @@
+{
+  "version": 1, "projects": {"frontend": {
+    "projectType": "application", "root": "", "sourceRoot": "src",
+    "architect": {"build": {"builder": "@angular/build:application", "options": {
+      "outputPath": "dist", "browser": "src/main.ts", "index": "src/index.html",
+      "tsConfig": "tsconfig.json", "styles": ["src/styles.css"]
+    }, "configurations": {"production": {"optimization": true, "outputHashing": "all"}},
+    "defaultConfiguration": "production"},
+    "test": {"builder": "@angular/build:karma", "options": {
+      "tsConfig": "tsconfig.spec.json", "karmaConfig": "karma.conf.cjs", "browsers": "ChromeHeadlessNoSandbox", "watch": false
+    }}}
+  }}
+}
