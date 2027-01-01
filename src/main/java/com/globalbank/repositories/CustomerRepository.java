@@ -6,9 +6,14 @@ import org.springframework.data.neo4j.repository.query.Query;
 import org.springframework.data.repository.query.Param;
 
 public interface CustomerRepository extends GraphSearchRepository<Customer> {
-  @Override default String nodeLabel() { return "Customer"; }
   @Override
-  @Query("""
+  default String nodeLabel() {
+    return "Customer";
+  }
+
+  @Override
+  @Query(
+      """
     MATCH (n:`Customer`)
     WHERE
       toLower(toString(n.`firstName`)) CONTAINS toLower($query)

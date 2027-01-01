@@ -6,9 +6,14 @@ import org.springframework.data.neo4j.repository.query.Query;
 import org.springframework.data.repository.query.Param;
 
 public interface FundsTransferRepository extends GraphSearchRepository<FundsTransfer> {
-  @Override default String nodeLabel() { return "FundsTransfer"; }
   @Override
-  @Query("""
+  default String nodeLabel() {
+    return "FundsTransfer";
+  }
+
+  @Override
+  @Query(
+      """
     MATCH (n:`FundsTransfer`)
     WHERE
       toLower(toString(n.`transferReference`)) CONTAINS toLower($query)

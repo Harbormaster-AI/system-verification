@@ -1,4 +1,9 @@
 package com.globalbank.entities;
 
 public enum TransactionStatus {
-  Pending,  Posted,  Reversed,  Failed,  Cancelled}
+  Pending,
+  Posted,
+  Reversed,
+  Failed,
+  Cancelled
+}

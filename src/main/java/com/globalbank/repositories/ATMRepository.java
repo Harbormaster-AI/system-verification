@@ -6,9 +6,14 @@ import org.springframework.data.neo4j.repository.query.Query;
 import org.springframework.data.repository.query.Param;
 
 public interface ATMRepository extends GraphSearchRepository<ATM> {
-  @Override default String nodeLabel() { return "ATM"; }
   @Override
-  @Query("""
+  default String nodeLabel() {
+    return "ATM";
+  }
+
+  @Override
+  @Query(
+      """
     MATCH (n:`ATM`)
     WHERE
       toLower(toString(n.`terminalId`)) CONTAINS toLower($query)

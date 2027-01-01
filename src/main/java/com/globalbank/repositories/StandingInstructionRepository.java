@@ -6,9 +6,14 @@ import org.springframework.data.neo4j.repository.query.Query;
 import org.springframework.data.repository.query.Param;
 
 public interface StandingInstructionRepository extends GraphSearchRepository<StandingInstruction> {
-  @Override default String nodeLabel() { return "StandingInstruction"; }
   @Override
-  @Query("""
+  default String nodeLabel() {
+    return "StandingInstruction";
+  }
+
+  @Override
+  @Query(
+      """
     MATCH (n:`StandingInstruction`)
     WHERE
       toLower(toString(n.`instructionId`)) CONTAINS toLower($query)

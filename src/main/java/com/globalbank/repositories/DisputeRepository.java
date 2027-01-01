@@ -6,9 +6,14 @@ import org.springframework.data.neo4j.repository.query.Query;
 import org.springframework.data.repository.query.Param;
 
 public interface DisputeRepository extends GraphSearchRepository<Dispute> {
-  @Override default String nodeLabel() { return "Dispute"; }
   @Override
-  @Query("""
+  default String nodeLabel() {
+    return "Dispute";
+  }
+
+  @Override
+  @Query(
+      """
     MATCH (n:`Dispute`)
     WHERE
       toLower(toString(n.`disputeReference`)) CONTAINS toLower($query)

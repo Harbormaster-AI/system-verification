@@ -6,9 +6,14 @@ import org.springframework.data.neo4j.repository.query.Query;
 import org.springframework.data.repository.query.Param;
 
 public interface RepaymentScheduleRepository extends GraphSearchRepository<RepaymentSchedule> {
-  @Override default String nodeLabel() { return "RepaymentSchedule"; }
   @Override
-  @Query("""
+  default String nodeLabel() {
+    return "RepaymentSchedule";
+  }
+
+  @Override
+  @Query(
+      """
     MATCH (n:`RepaymentSchedule`)
     WHERE
       toLower(toString(n.graphId)) CONTAINS toLower($query)
