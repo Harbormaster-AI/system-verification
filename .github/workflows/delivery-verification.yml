@@ -89,7 +89,7 @@ on:
 
       # Empty retains the existing MySQL behavior.
       databaseType:
-        description: Persistence technology selected for verification (mongodb or neo4j; otherwise legacy MySQL)
+        description: Persistence technology selected for verification (mongodb, neo4j, none; otherwise legacy MySQL)
         required: false
         default: ""
         type: string
@@ -106,6 +106,18 @@ on:
         default: "mongo:8.0"
         type: string
 
+      messagingType:
+        description: Optional messaging infrastructure (confluent or none)
+        required: false
+        default: ""
+        type: string
+
+      messagingVersion:
+        description: Exact Confluent Platform x.y.z release, required for confluent
+        required: false
+        default: ""
+        type: string
+
       saveDockerImage:
         description: Store the built application image as a workflow artifact
         required: false
@@ -114,6 +126,7 @@ on:
 
 env:
   HM_DATABASE_TYPE:             ${{ inputs.databaseType }}
+  HM_MESSAGING_TYPE:            ${{ inputs.messagingType }}
   IMAGE_REF:                    ${{ inputs.dockerOrg }}/${{ inputs.dockerRepository }}:${{ inputs.dockerTag }}
   RESULT_URL:                   ${{ inputs.resultUrl }}
   ACTION_TO_CALL:               ${{ inputs.actionToCall }}
@@ -141,6 +154,10 @@ jobs:
       HM_MONGODB_CONTAINER_ID: ""
       HM_NEO4J_CONTAINER_ID: ""
       HM_NEO4J_NETWORK_ID: ""
+      HM_CONFLUENT_RESOURCE_ID: ""
+      HM_CONFLUENT_NETWORK_NAME: ""
+      HM_CONFLUENT_KAFKA_ENDPOINT: ""
+      HM_CONFLUENT_SCHEMA_REGISTRY_URL: ""
       HM_APP_CONTAINER_ID: ""
       HM_APP_PORT: ""
       HM_IMAGE_PUBLICATION_STATUS: ""
@@ -149,8 +166,8 @@ jobs:
 
       mysql:
 
-        # Preserve existing MySQL service except for MongoDB and Neo4j.
-        image: ${{ inputs.databaseType != 'mongodb' && inputs.databaseType != 'neo4j' && 'mysql:8.4' || '' }}
+        # Preserve existing MySQL service except for MongoDB, Neo4j and database-free targets.
+        image: ${{ inputs.databaseType != 'mongodb' && inputs.databaseType != 'neo4j' && inputs.databaseType != 'none' && 'mysql:8.4' || '' }}
 
         env:
 
@@ -180,10 +197,10 @@ jobs:
           ref: ${{ inputs.branch }}
 
       ###########################################################################
-      # Always use report.sh from the verification workflow commit (not app branch)
+      # Always use verification actions from the workflow commit (not app branch)
       ###########################################################################
 
-      - name: Overlay verification report.sh
+      - name: Overlay verification actions
         uses: actions/checkout@v4
         with:
           repository: ${{ github.repository }}
@@ -191,6 +208,7 @@ jobs:
           path: .hm-verification-overlay
           sparse-checkout: |
             .github/actions/common
+            .github/actions/infrastructure/confluent
           sparse-checkout-cone-mode: false
 
       - name: Install verification report.sh
@@ -216,7 +234,7 @@ jobs:
       # DELIVERY scoring (full success = 100)
       # Dockerfile 5 + login 10 + build 20 + image verification 10
       # + run container 15 + health check 25 + publication 15 = 100.
-      # Database provisioning and cleanup are prerequisites, worth 0 points.
+      # Infrastructure provisioning and cleanup are prerequisites, worth 0 points.
       ###############################################################################
 
       ###############################################################################
@@ -479,7 +497,7 @@ jobs:
       ###############################################################################
 
       - name: Wait For MySQL
-        if: inputs.databaseType != 'mongodb' && inputs.databaseType != 'neo4j'
+        if: inputs.databaseType != 'mongodb' && inputs.databaseType != 'neo4j' && inputs.databaseType != 'none'
 
         shell: bash
 
@@ -696,6 +714,71 @@ jobs:
               "Authenticated Cypher RETURN 1 query passed; Neo4j image: $NEO4J_IMAGE."
 
       ###############################################################################
+      # Confluent provisioning - prerequisite, 0 points
+      # A fresh job-local Kafka broker and Schema Registry are provisioned by the
+      # trusted shared action. Database and messaging selections are independent.
+      ###############################################################################
+
+      - name: Provision Confluent
+        id: confluent
+        if: inputs.messagingType == 'confluent'
+        uses: ./.hm-verification-overlay/.github/actions/infrastructure/confluent
+        with:
+          version: ${{ inputs.messagingVersion }}
+
+      - name: Report Confluent Provisioning Failure
+        if: ${{ failure() && steps.confluent.outcome == 'failure' }}
+        shell: bash
+        run: |
+          source .github/actions/common/report.sh
+          post_fail "DELIVERY" "CONFLUENT_PROVISIONING" 0 \
+              "Confluent provisioning failed." \
+              "Kafka or Schema Registry did not become ready. See the infrastructure action logs."
+          post_terminate_delivery
+          exit 1
+
+      - name: Configure Confluent for Docker
+        if: inputs.messagingType == 'confluent'
+        shell: bash
+        env:
+          KAFKA_ENDPOINT: ${{ steps.confluent.outputs.dockerBootstrapServers }}
+          REGISTRY_ENDPOINT: ${{ steps.confluent.outputs.dockerSchemaRegistryUrl }}
+          CONFLUENT_NETWORK: ${{ steps.confluent.outputs.networkName }}
+          KAFKA_IMAGE: ${{ steps.confluent.outputs.kafkaImage }}
+          REGISTRY_IMAGE: ${{ steps.confluent.outputs.schemaRegistryImage }}
+        run: |
+          source .github/actions/common/report.sh
+
+          fail_confluent_configuration() {
+              post_fail "DELIVERY" "CONFLUENT_PROVISIONING" 0 \
+                  "Confluent verification configuration failed." "$1"
+              post_terminate_delivery
+              exit 1
+          }
+
+          # Docker clients must use the network-scoped aliases, never the
+          # runner's 127.0.0.1 endpoints. Verify ownership of the network name.
+          if [[ "$KAFKA_ENDPOINT" != "kafka:29092" ||
+                "$REGISTRY_ENDPOINT" != "http://schema-registry:8081" ||
+                ! "$HM_CONFLUENT_RESOURCE_ID" =~ ^[a-f0-9]{32}$ ||
+                "$CONFLUENT_NETWORK" != "hm-confluent-$HM_CONFLUENT_RESOURCE_ID" ||
+                -z "$KAFKA_IMAGE" || -z "$REGISTRY_IMAGE" ]]; then
+              fail_confluent_configuration "The infrastructure action did not return valid container-network endpoints and image details."
+          fi
+
+          if ! {
+              printf 'HM_CONFLUENT_NETWORK_NAME=%s\n' "$CONFLUENT_NETWORK"
+              printf 'HM_CONFLUENT_KAFKA_ENDPOINT=%s\n' "$KAFKA_ENDPOINT"
+              printf 'HM_CONFLUENT_SCHEMA_REGISTRY_URL=%s\n' "$REGISTRY_ENDPOINT"
+          } >> "$GITHUB_ENV"; then
+              fail_confluent_configuration "Unable to configure the Confluent Docker connection."
+          fi
+
+          post_pass "DELIVERY" "CONFLUENT_PROVISIONING" 0 \
+              "Confluent verification infrastructure is ready." \
+              "Kafka admin and Schema Registry subjects API passed; images: $KAFKA_IMAGE, $REGISTRY_IMAGE."
+
+      ###############################################################################
       # Run Container
       ###############################################################################
 
@@ -718,6 +801,7 @@ jobs:
 
           NETWORK_ARGS=()
           DATABASE_ARGS=()
+          MESSAGING_ARGS=()
 
           if [ "${HM_DATABASE_TYPE,,}" = "mongodb" ]; then
 
@@ -758,6 +842,10 @@ jobs:
                   -e DB_NAME=neo4j
               )
 
+          elif [ "${HM_DATABASE_TYPE,,}" = "none" ]; then
+              # Explicit database-free targets receive no database configuration.
+              NETWORK_ARGS=()
+              DATABASE_ARGS=()
           else
 
               # Preserve the host-based MySQL connection for existing callers.
@@ -778,6 +866,47 @@ jobs:
 
           fi
 
+          if [ "${HM_MESSAGING_TYPE,,}" = "confluent" ]; then
+              if [[ ! "$HM_CONFLUENT_RESOURCE_ID" =~ ^[a-f0-9]{32}$ ||
+                    "$HM_CONFLUENT_NETWORK_NAME" != "hm-confluent-$HM_CONFLUENT_RESOURCE_ID" ||
+                    "$HM_CONFLUENT_KAFKA_ENDPOINT" != "kafka:29092" ||
+                    "$HM_CONFLUENT_SCHEMA_REGISTRY_URL" != "http://schema-registry:8081" ]]; then
+                  fail_container "Confluent Docker network or connection settings are missing or invalid."
+              fi
+
+              # Docker Engine 25 / API 1.44 introduced creating a container
+              # with multiple --network flags. For MongoDB or Neo4j plus
+              # Confluent, fail closed on older clients/daemons rather than
+              # silently connecting to only one dependency network.
+              if [ "${HM_DATABASE_TYPE,,}" = "mongodb" ] || [ "${HM_DATABASE_TYPE,,}" = "neo4j" ]; then
+                  if ! DOCKER_APIS=$(docker version --format '{{.Client.APIVersion}} {{.Server.APIVersion}}'); then
+                      fail_container "Unable to determine Docker API versions for multi-network verification."
+                  fi
+                  read -r CLIENT_API SERVER_API <<< "$DOCKER_APIS"
+                  for API_VERSION in "$CLIENT_API" "$SERVER_API"; do
+                      if [[ ! "$API_VERSION" =~ ^([0-9]+)\.([0-9]+)$ ]]; then
+                          fail_container "Invalid Docker API version for multi-network verification."
+                      fi
+                      if (( 10#${BASH_REMATCH[1]} < 1 ||
+                            (10#${BASH_REMATCH[1]} == 1 && 10#${BASH_REMATCH[2]} < 44) )); then
+                          fail_container "Combined Confluent and MongoDB/Neo4j delivery requires Docker Engine and CLI 25 or later (API 1.44+)."
+                      fi
+                  done
+              fi
+
+              # Retain the existing database network (or MySQL host mapping)
+              # and join Confluent's network before the application starts.
+              NETWORK_ARGS+=(--network "$HM_CONFLUENT_NETWORK_NAME")
+              MESSAGING_ARGS=(
+                  -e "SPRING_KAFKA_BOOTSTRAP_SERVERS=$HM_CONFLUENT_KAFKA_ENDPOINT"
+                  -e "SPRING_KAFKA_PRODUCER_BOOTSTRAP_SERVERS=$HM_CONFLUENT_KAFKA_ENDPOINT"
+                  -e "SPRING_KAFKA_CONSUMER_BOOTSTRAP_SERVERS=$HM_CONFLUENT_KAFKA_ENDPOINT"
+                  -e "SPRING_KAFKA_PROPERTIES_SCHEMA_REGISTRY_URL=$HM_CONFLUENT_SCHEMA_REGISTRY_URL"
+                  -e "SPRING_KAFKA_PRODUCER_PROPERTIES_SCHEMA_REGISTRY_URL=$HM_CONFLUENT_SCHEMA_REGISTRY_URL"
+                  -e "SPRING_KAFKA_CONSUMER_PROPERTIES_SCHEMA_REGISTRY_URL=$HM_CONFLUENT_SCHEMA_REGISTRY_URL"
+              )
+          fi
+
           # Unique name plus dynamically assigned runner-loopback port avoids
           # collisions with application containers from other verification jobs.
           CONTAINER_NAME="harbormaster-verification-$(cat /proc/sys/kernel/random/uuid)"
@@ -792,6 +921,7 @@ jobs:
               -e PORT=8080 \
               -e hm.security.authentication=none \
               "${DATABASE_ARGS[@]}" \
+              "${MESSAGING_ARGS[@]}" \
               -- "$IMAGE_REF"); then
               fail_container "Docker application container creation failed."
           fi
@@ -1034,9 +1164,31 @@ jobs:
                   "DELIVERY" \
                   "CLEANUP" \
                   0 \
-                  "Verification containers and network cleaned up." \
-                  "CLEANUP: Docker resources cleaned up."
+                  "Application and database resources cleaned up." \
+                  "CLEANUP: Application/database Docker resources and registry session cleaned up."
           fi
+
+      ###############################################################################
+      # Confluent cleanup - 0 points
+      # The shared action registers a unique ownership ID before provisioning.
+      # The action rolls back partial startup; this always-run step also cleans
+      # up after application container, health, publication or other failures.
+      ###############################################################################
+
+      - name: Stop Confluent
+        id: confluent_cleanup
+        if: ${{ always() && inputs.messagingType == 'confluent' && env.HM_CONFLUENT_RESOURCE_ID != '' }}
+        uses: ./.hm-verification-overlay/.github/actions/infrastructure/confluent/cleanup
+
+      - name: Report Confluent Cleanup Failure
+        if: ${{ always() && steps.confluent_cleanup.outcome == 'failure' }}
+        shell: bash
+        run: |
+          source .github/actions/common/report.sh
+          post_fail "DELIVERY" "CONFLUENT_CLEANUP" 0 \
+              "Confluent cleanup failed." "See the shared infrastructure cleanup logs."
+          post_terminate_delivery
+          exit 1
 
       ###############################################################################
       # Delete verification branch only when cloud deploy is skipped

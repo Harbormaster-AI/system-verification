@@ -1,0 +1,10 @@
+name: Clean up Confluent Platform
+description: Remove only the Confluent infrastructure owned by this verification job.
+runs:
+  using: composite
+  steps:
+    - name: Remove Confluent containers and network
+      shell: bash
+      env:
+        HM_CONFLUENT_CLEANUP_ACTION_PATH: ${{ github.action_path }}
+      run: bash "$HM_CONFLUENT_CLEANUP_ACTION_PATH/../cleanup.sh"

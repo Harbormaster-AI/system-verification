@@ -34,6 +34,12 @@ on:
 # Neo4j uses databaseVersion to select neo4j:<version> inside the Spring workflows.
 # A Neo4j request must explicitly declare its version; no silent MySQL fallback.
 # For non-MongoDB requests the existing mongoImage default is retained but unused.
+# Spring Boot supports databaseType "none" to explicitly skip database provisioning;
+# an omitted or empty databaseType retains the legacy database default.
+# Messaging is independent of database selection. An omitted, empty, or "none"
+# messagingType disables messaging; "confluent" selects Confluent Platform.
+# messagingVersion must be a pinned x.y.z release shared by Kafka and Schema Registry.
+# BUILD, RUNTIME and DELIVERY receive these options; PRE_BUILD and PUBLISH do not.
 # Do not print the request; it can contain caller-specific credentials.
 
 env:
@@ -86,7 +92,7 @@ jobs:
               "appName", "languageName", "languageVersion", "dockerHost", "dockerOrg",
               "dockerRepository", "dockerTag", "destinationRepoOwner",
               "destinationRepository", "databaseType", "databaseVersion",
-              "projectRoot",
+              "projectRoot", "messagingType", "messagingVersion",
           )
           flags = (
               "cloudDeploy", "cloudPublish", "dockerPublish", "dockerInUse",
@@ -142,6 +148,34 @@ jobs:
               if not isinstance(technology, str) or technology.lower() not in ("spring", "springboot", "spring-boot"):
                   errors.append("Neo4j verification is currently supported only for Spring Boot targets.")
 
+          # Explicit no-database mode is initially implemented for Spring Boot only.
+          spring_target = isinstance(technology, str) and technology.lower() in (
+              "spring", "springboot", "spring-boot"
+          )
+          if isinstance(db_type, str) and db_type.lower() == "none":
+              if db_type != "none":
+                  errors.append('Use lowercase "none" for databaseType.')
+              if not spring_target:
+                  errors.append("Explicit no-database verification is currently supported only for Spring Boot targets.")
+              if isinstance(db_version, str) and db_version:
+                  errors.append('databaseVersion must be empty when databaseType is "none".')
+
+          # Messaging is optional and independent of database provisioning.
+          messaging_type = options.get("messagingType", "")
+          messaging_version = options.get("messagingVersion", "")
+          if isinstance(messaging_type, str):
+              if messaging_type not in ("", "none", "confluent"):
+                  errors.append('messagingType must be empty, "none", or "confluent".')
+              elif messaging_type == "confluent":
+                  if not spring_target:
+                      errors.append("Confluent verification is currently supported only for Spring Boot targets.")
+                  if (not isinstance(messaging_version, str)
+                          or len(messaging_version) > 128
+                          or not re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+", messaging_version)):
+                      errors.append("Confluent requires an explicit messagingVersion in x.y.z release format.")
+              elif isinstance(messaging_version, str) and messaging_version:
+                  errors.append('messagingVersion requires messagingType "confluent".')
+
           if errors:
               for error in errors:
                   print(error, file=sys.stderr)
@@ -186,6 +220,8 @@ jobs:
       projectRoot: ${{ needs.spring-prebuild.outputs.projectRoot || '/__hm_unresolved_project_root__' }}
       databaseType:              ${{ (fromJSON(inputs.verificationOptions).databaseType || '') }}
       databaseVersion:           ${{ (fromJSON(inputs.verificationOptions).databaseVersion || '') }}
+      messagingType:             ${{ (fromJSON(inputs.verificationOptions).messagingType || '') }}
+      messagingVersion:          ${{ (fromJSON(inputs.verificationOptions).messagingVersion || '') }}
       mongoImage:                ${{ fromJSON(inputs.verificationOptions).databaseType == 'mongodb' && format('mongo:{0}', fromJSON(inputs.verificationOptions).databaseVersion || '8.0') || 'mongo:8.0' }}
       languageName: ${{ (fromJSON(inputs.verificationOptions).languageName || '') }}
       languageVersion: ${{ (fromJSON(inputs.verificationOptions).languageVersion || '') }}
@@ -208,6 +244,8 @@ jobs:
       projectRoot: ${{ needs.spring-build.outputs.projectRoot || '/__hm_unresolved_project_root__' }}
       databaseType:              ${{ (fromJSON(inputs.verificationOptions).databaseType || '') }}
       databaseVersion:           ${{ (fromJSON(inputs.verificationOptions).databaseVersion || '') }}
+      messagingType:             ${{ (fromJSON(inputs.verificationOptions).messagingType || '') }}
+      messagingVersion:          ${{ (fromJSON(inputs.verificationOptions).messagingVersion || '') }}
       mongoImage:                ${{ fromJSON(inputs.verificationOptions).databaseType == 'mongodb' && format('mongo:{0}', fromJSON(inputs.verificationOptions).databaseVersion || '8.0') || 'mongo:8.0' }}
       languageVersion: ${{ (fromJSON(inputs.verificationOptions).languageVersion || '') }}
 
@@ -668,6 +706,8 @@ jobs:
       projectRoot:               ${{ needs.spring-runtime.result == 'success' && (needs.spring-runtime.outputs.projectRoot || '/__hm_unresolved_project_root__') || (needs.angular-runtime.result == 'success' && (needs.angular-runtime.outputs.projectRoot || '/__hm_unresolved_project_root__')) || (fromJSON(inputs.verificationOptions).projectRoot || '') }}
       databaseType:              ${{ (fromJSON(inputs.verificationOptions).databaseType || '') }}
       databaseVersion:           ${{ (fromJSON(inputs.verificationOptions).databaseVersion || '') }}
+      messagingType:             ${{ (fromJSON(inputs.verificationOptions).messagingType || '') }}
+      messagingVersion:          ${{ (fromJSON(inputs.verificationOptions).messagingVersion || '') }}
       mongoImage:                ${{ fromJSON(inputs.verificationOptions).databaseType == 'mongodb' && format('mongo:{0}', fromJSON(inputs.verificationOptions).databaseVersion || '8.0') || 'mongo:8.0' }}
       saveDockerImage:           ${{ (format('{0}', fromJSON(inputs.verificationOptions).saveDockerImage) == 'true') }}
       dockerHost:                ${{ (fromJSON(inputs.verificationOptions).dockerHost || '') }}

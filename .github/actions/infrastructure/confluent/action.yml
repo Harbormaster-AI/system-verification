@@ -1,0 +1,38 @@
+name: Provision Confluent Platform
+description: Start an isolated Confluent Kafka broker and Schema Registry for verification.
+inputs:
+  version:
+    description: Exact Confluent Platform release (x.y.z) for both Docker images.
+    required: true
+outputs:
+  bootstrapServers:
+    description: Kafka bootstrap servers for processes running on the runner host.
+    value: ${{ steps.provision.outputs.bootstrapServers }}
+  schemaRegistryUrl:
+    description: Schema Registry URL for processes running on the runner host.
+    value: ${{ steps.provision.outputs.schemaRegistryUrl }}
+  dockerBootstrapServers:
+    description: Kafka bootstrap servers for containers on the verification network.
+    value: ${{ steps.provision.outputs.dockerBootstrapServers }}
+  dockerSchemaRegistryUrl:
+    description: Schema Registry URL for containers on the verification network.
+    value: ${{ steps.provision.outputs.dockerSchemaRegistryUrl }}
+  networkName:
+    description: Isolated Docker network to which the application container may be attached.
+    value: ${{ steps.provision.outputs.networkName }}
+  kafkaImage:
+    description: Confluent Kafka image selected for verification.
+    value: ${{ steps.provision.outputs.kafkaImage }}
+  schemaRegistryImage:
+    description: Confluent Schema Registry image selected for verification.
+    value: ${{ steps.provision.outputs.schemaRegistryImage }}
+runs:
+  using: composite
+  steps:
+    - name: Provision and check Confluent
+      id: provision
+      shell: bash
+      env:
+        HM_CONFLUENT_VERSION: ${{ inputs.version }}
+        HM_CONFLUENT_ACTION_PATH: ${{ github.action_path }}
+      run: bash "$HM_CONFLUENT_ACTION_PATH/start.sh"

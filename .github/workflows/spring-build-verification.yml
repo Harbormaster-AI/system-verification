@@ -60,7 +60,7 @@ on:
 
       # Empty retains the existing MySQL behavior.
       databaseType:
-        description: Persistence technology selected for verification (mongodb or neo4j; otherwise legacy MySQL)
+        description: Persistence technology selected for verification (mongodb, neo4j, none; otherwise legacy MySQL)
         required: false
         default: ""
         type: string
@@ -75,6 +75,18 @@ on:
         description: MongoDB Docker image for isolated verification
         required: false
         default: "mongo:8.0"
+        type: string
+
+      messagingType:
+        description: Optional messaging infrastructure (confluent or none)
+        required: false
+        default: ""
+        type: string
+
+      messagingVersion:
+        description: Exact Confluent Platform x.y.z release, required for confluent
+        required: false
+        default: ""
         type: string
 
     outputs:
@@ -100,10 +112,11 @@ jobs:
     env:
       HM_MONGODB_CONTAINER_ID: ""
       HM_NEO4J_CONTAINER_ID: ""
+      HM_CONFLUENT_RESOURCE_ID: ""
 
     services:
       mysql:
-        image: ${{ inputs.databaseType != 'mongodb' && inputs.databaseType != 'neo4j' && 'mysql:8.4' || '' }}
+        image: ${{ inputs.databaseType != 'mongodb' && inputs.databaseType != 'neo4j' && inputs.databaseType != 'none' && 'mysql:8.4' || '' }}
 
         env:
           MYSQL_ROOT_PASSWORD: root
@@ -133,10 +146,10 @@ jobs:
           ref: ${{ inputs.branch != '' && inputs.branch || github.ref_name }}
 
       ###########################################################################
-      # Always use report.sh from the verification workflow commit (not app branch)
+      # Always use verification actions from the workflow commit (not app branch)
       ###########################################################################
 
-      - name: Overlay verification report.sh
+      - name: Overlay verification actions
         uses: actions/checkout@v4
         with:
           repository: ${{ github.repository }}
@@ -144,6 +157,7 @@ jobs:
           path: .hm-verification-overlay
           sparse-checkout: |
             .github/actions/common
+            .github/actions/infrastructure/confluent
           sparse-checkout-cone-mode: false
 
       - name: Install verification report.sh
@@ -828,6 +842,69 @@ jobs:
               "Authenticated Cypher RETURN 1 query passed; Neo4j image: $NEO4J_IMAGE."
 
       ###############################################################################
+      # Confluent provisioning - prerequisite, 0 points
+      # A fresh job-local Kafka broker and Schema Registry are provisioned by the
+      # trusted shared action. Database and messaging selections are independent.
+      ###############################################################################
+
+      - name: Provision Confluent
+        id: confluent
+        if: inputs.messagingType == 'confluent'
+        uses: ./.hm-verification-overlay/.github/actions/infrastructure/confluent
+        with:
+          version: ${{ inputs.messagingVersion }}
+
+      - name: Report Confluent Provisioning Failure
+        if: ${{ failure() && steps.confluent.outcome == 'failure' }}
+        shell: bash
+        run: |
+          source .github/actions/common/report.sh
+          post_fail "BUILD" "CONFLUENT_PROVISIONING" 0 \
+              "Confluent provisioning failed." \
+              "Kafka or Schema Registry did not become ready. See the infrastructure action logs."
+          post_terminate_build
+          exit 1
+
+      - name: Configure Confluent for Integration Testing
+        if: inputs.messagingType == 'confluent'
+        shell: bash
+        env:
+          KAFKA_ENDPOINT: ${{ steps.confluent.outputs.bootstrapServers }}
+          REGISTRY_ENDPOINT: ${{ steps.confluent.outputs.schemaRegistryUrl }}
+          KAFKA_IMAGE: ${{ steps.confluent.outputs.kafkaImage }}
+          REGISTRY_IMAGE: ${{ steps.confluent.outputs.schemaRegistryImage }}
+        run: |
+          source .github/actions/common/report.sh
+
+          fail_confluent_configuration() {
+              post_fail "BUILD" "CONFLUENT_PROVISIONING" 0 \
+                  "Confluent verification configuration failed." "$1"
+              post_terminate_build
+              exit 1
+          }
+
+          if [[ ! "$KAFKA_ENDPOINT" =~ ^127\.0\.0\.1:[0-9]+$ ]] ||
+             [[ ! "$REGISTRY_ENDPOINT" =~ ^http://127\.0\.0\.1:[0-9]+$ ]] ||
+             [[ -z "$KAFKA_IMAGE" || -z "$REGISTRY_IMAGE" ]]; then
+              fail_confluent_configuration "The infrastructure action did not return valid runner-local endpoints and image details."
+          fi
+
+          if ! {
+              printf 'SPRING_KAFKA_BOOTSTRAP_SERVERS=%s\n' "$KAFKA_ENDPOINT"
+              printf 'SPRING_KAFKA_PRODUCER_BOOTSTRAP_SERVERS=%s\n' "$KAFKA_ENDPOINT"
+              printf 'SPRING_KAFKA_CONSUMER_BOOTSTRAP_SERVERS=%s\n' "$KAFKA_ENDPOINT"
+              printf 'SPRING_KAFKA_PROPERTIES_SCHEMA_REGISTRY_URL=%s\n' "$REGISTRY_ENDPOINT"
+              printf 'SPRING_KAFKA_PRODUCER_PROPERTIES_SCHEMA_REGISTRY_URL=%s\n' "$REGISTRY_ENDPOINT"
+              printf 'SPRING_KAFKA_CONSUMER_PROPERTIES_SCHEMA_REGISTRY_URL=%s\n' "$REGISTRY_ENDPOINT"
+          } >> "$GITHUB_ENV"; then
+              fail_confluent_configuration "Unable to configure the Confluent verification connection."
+          fi
+
+          post_pass "BUILD" "CONFLUENT_PROVISIONING" 0 \
+              "Confluent verification infrastructure is ready." \
+              "Kafka admin and Schema Registry subjects API passed; images: $KAFKA_IMAGE, $REGISTRY_IMAGE."
+
+      ###############################################################################
       # Unit Testing - 20 points
       # A successful command alone does not prove that tests were executed.
       # Require freshly generated standard Surefire/Gradle XML test evidence,
@@ -835,7 +912,7 @@ jobs:
       ###############################################################################
 
       - name: Configure MySQL for Integration Testing
-        if: inputs.databaseType != 'mongodb' && inputs.databaseType != 'neo4j'
+        if: inputs.databaseType != 'mongodb' && inputs.databaseType != 'neo4j' && inputs.databaseType != 'none'
         shell: bash
         env:
           MYSQL_PORT: ${{ job.services.mysql.ports['3306'] }}
@@ -966,6 +1043,71 @@ jobs:
           retention-days: 3
 
       ###############################################################################
+      # Confluent schema evidence - prerequisite, 0 points
+      # Read the job's real (not mocked) Schema Registry after successful tests.
+      # The generated application's integration tests must leave at least one
+      # registered schema in this fresh registry and assert event round-trip
+      # behavior themselves. Registry evidence alone cannot prove consumption.
+      ###############################################################################
+
+      - name: Verify Confluent Schema Registry Evidence
+        if: inputs.messagingType == 'confluent'
+        shell: bash
+        env:
+          REGISTRY_ENDPOINT: ${{ steps.confluent.outputs.schemaRegistryUrl }}
+        run: |
+          source .github/actions/common/report.sh
+
+          if SCHEMA_SUMMARY=$(python3 - "$REGISTRY_ENDPOINT" 2>&1 <<'PYTHON'
+          import json
+          import re
+          import sys
+          from urllib.parse import quote
+          from urllib.request import build_opener, ProxyHandler
+
+          base = sys.argv[1]
+          if not re.fullmatch(r"http://127\.0\.0\.1:[0-9]+", base):
+              sys.exit("Invalid runner-local Schema Registry endpoint.")
+
+          opener = build_opener(ProxyHandler({}))
+
+          def get_json(path):
+              with opener.open(base + path, timeout=10) as response:
+                  return json.load(response)
+
+          try:
+              subjects = get_json("/subjects")
+              if not isinstance(subjects, list) or not subjects:
+                  sys.exit("No schemas were registered in the verification Schema Registry.")
+              if not all(isinstance(subject, str) and subject for subject in subjects):
+                  sys.exit("Schema Registry returned an invalid subject list.")
+
+              # Confirm actual schema metadata rather than just the HTTP status
+              # or existence of a subject. Do not log the schema or subject names.
+              metadata = get_json("/subjects/" + quote(subjects[0], safe="") + "/versions/latest")
+              if (not isinstance(metadata, dict)
+                      or type(metadata.get("id")) is not int or metadata["id"] <= 0
+                      or type(metadata.get("version")) is not int or metadata["version"] <= 0
+                      or not isinstance(metadata.get("schema"), str) or not metadata["schema"].strip()):
+                  sys.exit("Schema Registry did not return valid registered-schema metadata.")
+          except (OSError, ValueError) as error:
+              sys.exit(f"Unable to read registered-schema evidence: {error}")
+
+          print(f"Registered subjects: {len(subjects)}; confirmed schema ID: {metadata['id']}; version: {metadata['version']}.")
+          PYTHON
+          ); then
+              echo "$SCHEMA_SUMMARY"
+              post_pass "BUILD" "CONFLUENT_SCHEMA_VALIDATION" 0 \
+                  "Confluent Schema Registry contains registered-schema evidence." "$SCHEMA_SUMMARY"
+          else
+              echo "$SCHEMA_SUMMARY"
+              post_fail "BUILD" "CONFLUENT_SCHEMA_VALIDATION" 0 \
+                  "Confluent Schema Registry evidence is missing or invalid." "$SCHEMA_SUMMARY"
+              post_terminate_build
+              exit 1
+          fi
+
+      ###############################################################################
       # Dependency Validation - 10 points
       # After unit testing so Maven can analyze already-compiled test classes.
       ###############################################################################
@@ -1091,6 +1233,28 @@ jobs:
               post_terminate_build
               exit 1
           fi
+
+      ###############################################################################
+      # Confluent cleanup - 0 points
+      # The shared action registers a unique ownership ID before provisioning.
+      # The action rolls back partial startup; this always-run step also cleans
+      # up after test, dependency, packaging or other failures.
+      ###############################################################################
+
+      - name: Stop Confluent
+        id: confluent_cleanup
+        if: ${{ always() && inputs.messagingType == 'confluent' && env.HM_CONFLUENT_RESOURCE_ID != '' }}
+        uses: ./.hm-verification-overlay/.github/actions/infrastructure/confluent/cleanup
+
+      - name: Report Confluent Cleanup Failure
+        if: ${{ always() && steps.confluent_cleanup.outcome == 'failure' }}
+        shell: bash
+        run: |
+          source .github/actions/common/report.sh
+          post_fail "BUILD" "CONFLUENT_CLEANUP" 0 \
+              "Confluent cleanup failed." "See the shared infrastructure cleanup logs."
+          post_terminate_build
+          exit 1
 
       ###############################################################################
       # Validate Package

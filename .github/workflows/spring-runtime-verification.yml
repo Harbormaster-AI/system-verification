@@ -58,7 +58,7 @@ on:
 
       # Empty retains the existing MySQL behavior.
       databaseType:
-        description: Persistence technology selected for verification (mongodb or neo4j; otherwise legacy MySQL)
+        description: Persistence technology selected for verification (mongodb, neo4j, none; otherwise legacy MySQL)
         required: false
         default: ""
         type: string
@@ -75,6 +75,18 @@ on:
         default: "mongo:8.0"
         type: string
 
+
+      messagingType:
+        description: Optional messaging infrastructure (confluent or none)
+        required: false
+        default: ""
+        type: string
+
+      messagingVersion:
+        description: Exact Confluent Platform x.y.z release, required for confluent
+        required: false
+        default: ""
+        type: string
 
     outputs:
       projectRoot:
@@ -101,6 +113,7 @@ jobs:
     env:
       HM_MONGODB_CONTAINER_ID: ""
       HM_NEO4J_CONTAINER_ID: ""
+      HM_CONFLUENT_RESOURCE_ID: ""
       APP_PID: ""
       APP_START_TICKS: ""
 
@@ -109,8 +122,8 @@ jobs:
       mysql:
 
         # Retain the existing MySQL service for legacy relational callers.
-        # An empty image disables MySQL for graph/document systems.
-        image: ${{ inputs.databaseType != 'mongodb' && inputs.databaseType != 'neo4j' && 'mysql:8.4' || '' }}
+        # An empty image disables MySQL for graph/document or database-free systems.
+        image: ${{ inputs.databaseType != 'mongodb' && inputs.databaseType != 'neo4j' && inputs.databaseType != 'none' && 'mysql:8.4' || '' }}
 
         env:
           MYSQL_ROOT_PASSWORD: root
@@ -138,10 +151,10 @@ jobs:
           ref: ${{ inputs.branch }}
 
       ###########################################################################
-      # Always use report.sh from the verification workflow commit (not app branch)
+      # Always use verification actions from the workflow commit (not app branch)
       ###########################################################################
 
-      - name: Overlay verification report.sh
+      - name: Overlay verification actions
         uses: actions/checkout@v4
         with:
           repository: ${{ github.repository }}
@@ -149,6 +162,7 @@ jobs:
           path: .hm-verification-overlay
           sparse-checkout: |
             .github/actions/common
+            .github/actions/infrastructure/confluent
           sparse-checkout-cone-mode: false
 
       - name: Install verification report.sh
@@ -596,6 +610,69 @@ jobs:
               "Neo4j verification database is ready." \
               "Authenticated Cypher RETURN 1 query passed; Neo4j image: $NEO4J_IMAGE."
 
+      ###############################################################################
+      # Confluent provisioning - prerequisite, 0 points
+      # A fresh job-local Kafka broker and Schema Registry are provisioned by the
+      # trusted shared action. Database and messaging selections are independent.
+      ###############################################################################
+
+      - name: Provision Confluent
+        id: confluent
+        if: inputs.messagingType == 'confluent'
+        uses: ./.hm-verification-overlay/.github/actions/infrastructure/confluent
+        with:
+          version: ${{ inputs.messagingVersion }}
+
+      - name: Report Confluent Provisioning Failure
+        if: ${{ failure() && steps.confluent.outcome == 'failure' }}
+        shell: bash
+        run: |
+          source .github/actions/common/report.sh
+          post_fail "RUNTIME" "CONFLUENT_PROVISIONING" 0 \
+              "Confluent provisioning failed." \
+              "Kafka or Schema Registry did not become ready. See the infrastructure action logs."
+          post_terminate_runtime
+          exit 1
+
+      - name: Configure Confluent for Runtime
+        if: inputs.messagingType == 'confluent'
+        shell: bash
+        env:
+          KAFKA_ENDPOINT: ${{ steps.confluent.outputs.bootstrapServers }}
+          REGISTRY_ENDPOINT: ${{ steps.confluent.outputs.schemaRegistryUrl }}
+          KAFKA_IMAGE: ${{ steps.confluent.outputs.kafkaImage }}
+          REGISTRY_IMAGE: ${{ steps.confluent.outputs.schemaRegistryImage }}
+        run: |
+          source .github/actions/common/report.sh
+
+          fail_confluent_configuration() {
+              post_fail "RUNTIME" "CONFLUENT_PROVISIONING" 0 \
+                  "Confluent verification configuration failed." "$1"
+              post_terminate_runtime
+              exit 1
+          }
+
+          if [[ ! "$KAFKA_ENDPOINT" =~ ^127\.0\.0\.1:[0-9]+$ ]] ||
+             [[ ! "$REGISTRY_ENDPOINT" =~ ^http://127\.0\.0\.1:[0-9]+$ ]] ||
+             [[ -z "$KAFKA_IMAGE" || -z "$REGISTRY_IMAGE" ]]; then
+              fail_confluent_configuration "The infrastructure action did not return valid runner-local endpoints and image details."
+          fi
+
+          if ! {
+              printf 'SPRING_KAFKA_BOOTSTRAP_SERVERS=%s\n' "$KAFKA_ENDPOINT"
+              printf 'SPRING_KAFKA_PRODUCER_BOOTSTRAP_SERVERS=%s\n' "$KAFKA_ENDPOINT"
+              printf 'SPRING_KAFKA_CONSUMER_BOOTSTRAP_SERVERS=%s\n' "$KAFKA_ENDPOINT"
+              printf 'SPRING_KAFKA_PROPERTIES_SCHEMA_REGISTRY_URL=%s\n' "$REGISTRY_ENDPOINT"
+              printf 'SPRING_KAFKA_PRODUCER_PROPERTIES_SCHEMA_REGISTRY_URL=%s\n' "$REGISTRY_ENDPOINT"
+              printf 'SPRING_KAFKA_CONSUMER_PROPERTIES_SCHEMA_REGISTRY_URL=%s\n' "$REGISTRY_ENDPOINT"
+          } >> "$GITHUB_ENV"; then
+              fail_confluent_configuration "Unable to configure the Confluent verification connection."
+          fi
+
+          post_pass "RUNTIME" "CONFLUENT_PROVISIONING" 0 \
+              "Confluent verification infrastructure is ready." \
+              "Kafka admin and Schema Registry subjects API passed; images: $KAFKA_IMAGE, $REGISTRY_IMAGE."
+
       ###########################################################################
       #   Launch Spring Boot
       ###########################################################################
@@ -635,6 +712,10 @@ jobs:
                   post_terminate_runtime
                   exit 1
               fi
+          elif [ "${HM_DATABASE_TYPE,,}" = "none" ]; then
+              # Explicit database-free targets never wait for MySQL and receive
+              # no relational datasource overrides. Messaging is independent.
+              DATABASE_ARGS=()
           else
               # Preserve the existing MySQL connection for legacy callers.
               MYSQL_READY=false
@@ -887,6 +968,28 @@ jobs:
               post_terminate_runtime
               exit 1
           fi
+
+      ###############################################################################
+      # Confluent cleanup - 0 points
+      # The shared action registers a unique ownership ID before provisioning.
+      # The action rolls back partial startup; this always-run step also cleans
+      # up after application startup, smoke-test or other failures.
+      ###############################################################################
+
+      - name: Stop Confluent
+        id: confluent_cleanup
+        if: ${{ always() && inputs.messagingType == 'confluent' && env.HM_CONFLUENT_RESOURCE_ID != '' }}
+        uses: ./.hm-verification-overlay/.github/actions/infrastructure/confluent/cleanup
+
+      - name: Report Confluent Cleanup Failure
+        if: ${{ always() && steps.confluent_cleanup.outcome == 'failure' }}
+        shell: bash
+        run: |
+          source .github/actions/common/report.sh
+          post_fail "RUNTIME" "CONFLUENT_CLEANUP" 0 \
+              "Confluent cleanup failed." "See the shared infrastructure cleanup logs."
+          post_terminate_runtime
+          exit 1
 
       ###############################################################################
       # Terminate Verification
