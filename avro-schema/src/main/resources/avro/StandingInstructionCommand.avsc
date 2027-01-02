@@ -1,0 +1,8 @@
+{"type":"record","namespace":"com.globalbank.events","name":"StandingInstructionCommand","fields":[
+{"name":"instructionId","type":["null","string"
+],"default":null},{"name":"amount","type":["null",{"type":"record","name":"StandingInstructionCommandAmount","fields":[
+{"name":"amount","type":"string"},{"name":"currency","type":"string"}]}
+],"default":null},{"name":"frequency","type":["null","string"
+],"default":null},{"name":"nextExecutionDate","type":["null","string"
+],"default":null},{"name":"status","type":["null","string"
+],"default":null}]}
