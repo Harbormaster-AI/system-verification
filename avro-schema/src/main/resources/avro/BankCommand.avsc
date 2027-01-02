@@ -1,0 +1,8 @@
+{"type":"record","namespace":"com.globalbank.events","name":"BankCommand","fields":[
+{"name":"name","type":["null","string"
+],"default":null},{"name":"legalName","type":["null","string"
+],"default":null},{"name":"swiftBic","type":["null",{"type":"record","name":"BankCommandSwiftBic","fields":[
+{"name":"value","type":"string"}]}
+],"default":null},{"name":"headquartersCountry","type":["null","string"
+],"default":null},{"name":"website","type":["null","string"
+],"default":null}]}

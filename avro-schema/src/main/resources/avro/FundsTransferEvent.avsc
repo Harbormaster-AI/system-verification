@@ -1,0 +1,12 @@
+{"type":"record","namespace":"com.globalbank.events","name":"FundsTransferEvent","fields":[
+{"name":"transferReference","type":["null","string"
+],"default":null},{"name":"amount","type":["null",{"type":"record","name":"FundsTransferEventAmount","fields":[
+{"name":"amount","type":"string"},{"name":"currency","type":"string"}]}
+],"default":null},{"name":"requestedDate","type":["null","string"
+],"default":null},{"name":"executionDate","type":["null","string"
+],"default":null},{"name":"method","type":["null","string"
+],"default":null},{"name":"status","type":["null","string"
+],"default":null},{"name":"purpose","type":["null","string"
+],"default":null},{"name":"feeAmount","type":["null",{"type":"record","name":"FundsTransferEventFeeAmount","fields":[
+{"name":"amount","type":"string"},{"name":"currency","type":"string"}]}
+],"default":null}]}

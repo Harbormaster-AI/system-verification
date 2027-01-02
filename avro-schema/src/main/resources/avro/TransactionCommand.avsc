@@ -1,0 +1,11 @@
+{"type":"record","namespace":"com.globalbank.events","name":"TransactionCommand","fields":[
+{"name":"bookingDate","type":["null","string"
+],"default":null},{"name":"valueDate","type":["null","string"
+],"default":null},{"name":"amount","type":["null",{"type":"record","name":"TransactionCommandAmount","fields":[
+{"name":"amount","type":"string"},{"name":"currency","type":"string"}]}
+],"default":null},{"name":"direction","type":["null","string"
+],"default":null},{"name":"transactionType","type":["null","string"
+],"default":null},{"name":"status","type":["null","string"
+],"default":null},{"name":"description","type":["null","string"
+],"default":null},{"name":"channel","type":["null","string"
+],"default":null}]}

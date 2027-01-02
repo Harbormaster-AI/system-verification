@@ -1,0 +1,13 @@
+{"type":"record","namespace":"com.globalbank.events","name":"AccountEvent","fields":[
+{"name":"accountNumber","type":["null",{"type":"record","name":"AccountEventAccountNumber","fields":[
+{"name":"value","type":"string"}]}
+],"default":null},{"name":"iban","type":["null",{"type":"record","name":"AccountEventIban","fields":[
+{"name":"value","type":"string"}]}
+],"default":null},{"name":"accountName","type":["null","string"
+],"default":null},{"name":"accountType","type":["null","string"
+],"default":null},{"name":"ownershipType","type":["null","string"
+],"default":null},{"name":"currency","type":["null","string"
+],"default":null},{"name":"status","type":["null","string"
+],"default":null},{"name":"openedOn","type":["null","string"
+],"default":null},{"name":"closedOn","type":["null","string"
+],"default":null}]}
