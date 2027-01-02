@@ -1,0 +1,11 @@
+{"type":"record","namespace":"com.globalbank.events","name":"ExternalAccountEvent","fields":[
+{"name":"name","type":["null","string"
+],"default":null},{"name":"iban","type":["null",{"type":"record","name":"ExternalAccountEventIban","fields":[
+{"name":"value","type":"string"}]}
+],"default":null},{"name":"accountNumber","type":["null",{"type":"record","name":"ExternalAccountEventAccountNumber","fields":[
+{"name":"value","type":"string"}]}
+],"default":null},{"name":"bic","type":["null",{"type":"record","name":"ExternalAccountEventBic","fields":[
+{"name":"value","type":"string"}]}
+],"default":null},{"name":"bankName","type":["null","string"
+],"default":null},{"name":"country","type":["null","string"
+],"default":null}]}

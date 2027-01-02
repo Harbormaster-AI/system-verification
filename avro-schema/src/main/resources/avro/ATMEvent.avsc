@@ -1,0 +1,6 @@
+{"type":"record","namespace":"com.globalbank.events","name":"ATMEvent","fields":[
+{"name":"terminalId","type":["null","string"
+],"default":null},{"name":"location","type":["null",{"type":"record","name":"ATMEventLocation","fields":[
+{"name":"street","type":"string"},{"name":"city","type":"string"},{"name":"state","type":"string"},{"name":"postalCode","type":"string"},{"name":"country","type":"string"}]}
+],"default":null},{"name":"status","type":["null","string"
+],"default":null}]}

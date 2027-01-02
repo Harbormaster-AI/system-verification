@@ -1,0 +1,9 @@
+{"type":"record","namespace":"com.globalbank.events","name":"CollateralEvent","fields":[
+{"name":"collateralIdentifier","type":["null","string"
+],"default":null},{"name":"collateralType","type":["null","string"
+],"default":null},{"name":"appraisedValue","type":["null",{"type":"record","name":"CollateralEventAppraisedValue","fields":[
+{"name":"amount","type":"string"},{"name":"currency","type":"string"}]}
+],"default":null},{"name":"description","type":["null","string"
+],"default":null},{"name":"location","type":["null",{"type":"record","name":"CollateralEventLocation","fields":[
+{"name":"street","type":"string"},{"name":"city","type":"string"},{"name":"state","type":"string"},{"name":"postalCode","type":"string"},{"name":"country","type":"string"}]}
+],"default":null}]}
