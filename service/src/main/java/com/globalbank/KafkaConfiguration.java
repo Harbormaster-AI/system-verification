@@ -19,32 +19,45 @@ import org.springframework.kafka.support.serializer.ErrorHandlingDeserializer;
 
 @Configuration
 public class KafkaConfiguration {
-  @Bean public ConsumerFactory<String,GenericRecord> consumerFactory(KafkaOptions options) {
-    Map<String,Object> config = new HashMap<>();
+  @Bean
+  public ConsumerFactory<String, GenericRecord> consumerFactory(KafkaOptions options) {
+    Map<String, Object> config = new HashMap<>();
     config.put(ConsumerConfig.BOOTSTRAP_SERVERS_CONFIG, options.getBootstrapServers());
     config.put(ConsumerConfig.GROUP_ID_CONFIG, options.getGroupId());
     config.put(ConsumerConfig.KEY_DESERIALIZER_CLASS_CONFIG, ErrorHandlingDeserializer.class);
     config.put(ConsumerConfig.VALUE_DESERIALIZER_CLASS_CONFIG, ErrorHandlingDeserializer.class);
     config.put(ErrorHandlingDeserializer.KEY_DESERIALIZER_CLASS, StringDeserializer.class);
     config.put(ErrorHandlingDeserializer.VALUE_DESERIALIZER_CLASS, KafkaAvroDeserializer.class);
-    config.put(KafkaAvroDeserializerConfig.SCHEMA_REGISTRY_URL_CONFIG, options.getSchemaRegistryUrl());
+    config.put(
+        KafkaAvroDeserializerConfig.SCHEMA_REGISTRY_URL_CONFIG, options.getSchemaRegistryUrl());
     config.put(KafkaAvroDeserializerConfig.AUTO_REGISTER_SCHEMAS, false);
     config.put(KafkaAvroDeserializerConfig.SPECIFIC_AVRO_READER_CONFIG, true);
     return new DefaultKafkaConsumerFactory<>(config);
   }
-  @Bean public ConcurrentKafkaListenerContainerFactory<String,GenericRecord> kafkaListenerContainerFactory(ConsumerFactory<String,GenericRecord> factory) {
-    var result = new ConcurrentKafkaListenerContainerFactory<String,GenericRecord>();
+
+  @Bean
+  public ConcurrentKafkaListenerContainerFactory<String, GenericRecord>
+      kafkaListenerContainerFactory(ConsumerFactory<String, GenericRecord> factory) {
+    var result = new ConcurrentKafkaListenerContainerFactory<String, GenericRecord>();
     result.setConsumerFactory(factory);
     return result;
   }
-  @Bean public ProducerFactory<String,GenericRecord> producerFactory(KafkaOptions options) {
-    Map<String,Object> config = new HashMap<>();
+
+  @Bean
+  public ProducerFactory<String, GenericRecord> producerFactory(KafkaOptions options) {
+    Map<String, Object> config = new HashMap<>();
     config.put(ProducerConfig.BOOTSTRAP_SERVERS_CONFIG, options.getBootstrapServers());
     config.put(ProducerConfig.KEY_SERIALIZER_CLASS_CONFIG, StringSerializer.class);
     config.put(ProducerConfig.VALUE_SERIALIZER_CLASS_CONFIG, KafkaAvroSerializer.class);
-    config.put(KafkaAvroSerializerConfig.SCHEMA_REGISTRY_URL_CONFIG, options.getSchemaRegistryUrl());
+    config.put(
+        KafkaAvroSerializerConfig.SCHEMA_REGISTRY_URL_CONFIG, options.getSchemaRegistryUrl());
     config.put(KafkaAvroSerializerConfig.AUTO_REGISTER_SCHEMAS, false);
     return new DefaultKafkaProducerFactory<>(config);
   }
-  @Bean public KafkaTemplate<String,GenericRecord> kafkaTemplate(ProducerFactory<String,GenericRecord> factory) { return new KafkaTemplate<>(factory); }
+
+  @Bean
+  public KafkaTemplate<String, GenericRecord> kafkaTemplate(
+      ProducerFactory<String, GenericRecord> factory) {
+    return new KafkaTemplate<>(factory);
+  }
 }

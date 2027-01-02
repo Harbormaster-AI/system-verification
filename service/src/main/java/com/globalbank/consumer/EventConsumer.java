@@ -14,10 +14,22 @@ import org.springframework.stereotype.Component;
 public class EventConsumer {
   private static final Logger LOG = LoggerFactory.getLogger(EventConsumer.class);
   private final EventService service;
-  public EventConsumer(EventService service) { this.service = service; }
-  @KafkaListener(topics = "#{@eventCatalog.inboundTopic}", groupId = "#{@eventCatalog.groupId}", containerFactory = "kafkaListenerContainerFactory", autoStartup = "${kafka.listener-auto-startup:true}")
-  public void listen(@Header(KafkaHeaders.RECEIVED_KEY) String key, @Payload GenericRecord command) {
-    try { service.process(key, command); }
-    catch (Exception error) { LOG.error("Unable to process command", error); }
+
+  public EventConsumer(EventService service) {
+    this.service = service;
+  }
+
+  @KafkaListener(
+      topics = "#{@eventCatalog.inboundTopic}",
+      groupId = "#{@eventCatalog.groupId}",
+      containerFactory = "kafkaListenerContainerFactory",
+      autoStartup = "${kafka.listener-auto-startup:true}")
+  public void listen(
+      @Header(KafkaHeaders.RECEIVED_KEY) String key, @Payload GenericRecord command) {
+    try {
+      service.process(key, command);
+    } catch (Exception error) {
+      LOG.error("Unable to process command", error);
+    }
   }
 }
