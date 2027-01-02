@@ -1,0 +1,71 @@
+name: Prepare Trivy
+description: Reuse a pinned Trivy installation and vulnerability database on Linux verification runners.
+inputs:
+  version:
+    description: Exact approved Trivy release, including the v prefix.
+    required: false
+    default: 'v0.77.0'
+  java-db:
+    description: Prewarm and cache the Java index DB when scanning JARs. Otherwise Trivy downloads it only as needed.
+    required: false
+    default: 'false'
+outputs:
+  cache-dir:
+    description: Trivy cache directory for this job.
+    value: ${{ steps.prepare.outputs.cache-dir }}
+  version:
+    description: Selected scanner version.
+    value: ${{ inputs.version }}
+runs:
+  using: composite
+  steps:
+    - name: Detect Trivy and configure cache
+      id: prepare
+      shell: bash
+      env:
+        HM_TRIVY_VERSION: ${{ inputs.version }}
+        HM_TRIVY_JAVA_DB: ${{ inputs.java-db }}
+        HM_TRIVY_RUNNER_ENV: ${{ runner.environment }}
+        HM_TRIVY_RUNNER_OS: ${{ runner.os }}
+        HM_TRIVY_RUNNER_ARCH: ${{ runner.arch }}
+      run: bash "${{ github.action_path }}/prepare.sh"
+
+    - name: Install pinned Trivy when unavailable
+      if: steps.prepare.outputs.installed != 'true'
+      uses: aquasecurity/setup-trivy@e07451d2e059ed86c2870430ea286b3a9e0bf241
+      with:
+        version: ${{ inputs.version }}
+        cache: ${{ runner.environment == 'github-hosted' }}
+
+    - name: Verify Trivy version and retain self-hosted install
+      shell: bash
+      env:
+        HM_TRIVY_VERSION: ${{ inputs.version }}
+        HM_TRIVY_RUNNER_ENV: ${{ runner.environment }}
+        HM_TRIVY_TOOL_DIR: ${{ steps.prepare.outputs.tool-dir }}
+      run: bash "${{ github.action_path }}/verify-install.sh"
+
+    # Only database directories are cached, never source or scan results.
+    # Use restore/save separately so a vulnerability finding does not prevent
+    # the database from being saved for the next run.
+    - name: Restore Trivy databases on GitHub-hosted runners
+      id: db-cache
+      if: runner.environment == 'github-hosted'
+      uses: actions/cache/restore@v4
+      with:
+        path: ${{ steps.prepare.outputs.cache-paths }}
+        key: ${{ steps.prepare.outputs.cache-key }}
+        restore-keys: ${{ steps.prepare.outputs.cache-prefix }}
+
+    - name: Ensure Trivy databases are ready
+      shell: bash
+      env:
+        HM_TRIVY_JAVA_DB: ${{ inputs.java-db }}
+      run: bash "${{ github.action_path }}/ensure-db.sh"
+
+    - name: Save Trivy databases on GitHub-hosted runners
+      if: runner.environment == 'github-hosted' && steps.db-cache.outputs.cache-hit != 'true'
+      uses: actions/cache/save@v4
+      with:
+        path: ${{ steps.prepare.outputs.cache-paths }}
+        key: ${{ steps.prepare.outputs.cache-key }}

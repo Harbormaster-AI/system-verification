@@ -1,109 +1,112 @@
-# Harbormaster Redis OM verification integration
+# Harbormaster shared Trivy verification preparation
 
-This package extends the previously prepared Confluent-enabled shared workflows
-to support Redis as a Spring Boot persistence technology, without requiring
-Confluent or changing the default database behavior.
+## Installation
 
-Redis OM Spring is a Java library, not a separate server. The official Redis 8
-image includes JSON and Query Engine features previously shipped through Redis
-Stack. The first blueprint should use Spring Boot 4.x, Java 21, Redis OM Spring
-2.x and a tested, exact Redis 8.x.y release.
+Merge these files into the system-verification repository:
 
-## Install
+- `.github/actions/security/trivy/action.yml`
+- `.github/actions/security/trivy/prepare.sh`
+- `.github/actions/security/trivy/verify-install.sh`
+- `.github/actions/security/trivy/ensure-db.sh`
+- `.github/workflows/spring-prebuild-verification.yml`
 
-Copy/merge the following files into the system-verification repository:
+The workflow is based on the user's uploaded `spring-prebuild-verification(2).yml`. The main
+`verify.yml` does not need to change: it already forwards the runner input and uses
+the canonical Spring PRE_BUILD workflow. Do **not** replace it or any Redis/Confluent action.
 
-- `.github/actions/infrastructure/redis/` (new, including cleanup sub-action)
-- `.github/workflows/verify.yml`
-- `.github/workflows/spring-build-verification.yml`
-- `.github/workflows/spring-runtime-verification.yml`
-- `.github/workflows/delivery-verification.yml`
+The PRE_BUILD overlay fetches the new action from the trusted verification
+workflow commit alongside `report.sh`. The application branch does not supply the
+action implementation. Its existing scan and certification steps remain in the
+workflow. The composite action itself is language-neutral.
 
-The workflow versions are derived from the previously delivered Confluent-enabled
-files, not a fresh checkout of the current live repository. Review/merge any
-subsequent Copilot changes rather than overwriting them. Keep the existing
-Confluent infrastructure directory, common reporting action and other workflows.
-No PRE_BUILD or PUBLISH changes are needed for this integration. Workflow names
-remain technology-neutral wherever they already were.
+## Usage in other reusable workflows
 
-## Dispatch options
+Add `.github/actions/security/trivy` to the trusted overlay's sparse-checkout paths,
+then use:
 
-Merge these fields into the usual full verificationOptions payload:
-
-```json
-{
-  "technology": "springboot",
-  "languageVersion": "21",
-  "databaseType": "redis",
-  "databaseVersion": "8.0.0"
-}
+```yaml
+- name: Prepare Trivy
+  id: trivy_setup
+  uses: ./.hm-verification-overlay/.github/actions/security/trivy
 ```
 
-8.0.0 is an example release tag, not a recommendation to use an old patch in
-production. Select a supported patch tested with the blueprint and pin it.
-No new fields are necessary for Redis. Use the existing optional messagingType
-and messagingVersion if Confluent is also needed. Redis + Confluent delivery
-requires Docker Engine and CLI 25+ (API 1.44+). Redis is the primary persistence
-choice in this revision. A cache alongside another primary datastore would be
-a separate, independently configured capability.
+The action defaults to the exact release **v0.77.0** (official release as of the
+review date) rather than a floating latest. A caller can explicitly select an
+approved exact version with `version: vX.Y.Z`; update the central default when
+approving upgrades. The official setup-trivy action is pinned to the commit
+advertised by its upstream README. GitHub cache actions use v4 for compatibility.
+Upgrade and validate these pins under your normal supply-chain policy.
 
-## What we verify
+## Runner behavior
 
-- BUILD, RUNTIME and DELIVERY each start a fresh authenticated Redis container
-  on a unique Docker bridge network, with an ephemeral runner-loopback port.
-- Readiness requires PING, JSON document write/read, JSON index creation, actual
-  indexed search and removal of the disposable probe document and index.
-- BUILD runs the existing Maven/Gradle tests, then checks the real Redis
-  instance for an application-created JSON index. The probe index never counts.
-- RUNTIME starts the packaged application with runner Redis connection settings.
-- DELIVERY starts the built application image with Redis's network DNS alias
-  redis:6379 and the appropriate network attachment, plus Confluent if selected.
-- Always-run cleanup removes only resources bearing the job's unique ownership
-  label, including any anonymous volumes associated with the Redis container.
-- Redis prerequisite checks are zero-point checks: failures block verification
-  without changing the existing point allocation or publication policy.
+| Stage | Self-hosted Linux | GitHub-hosted Linux |
+| --- | --- | --- |
+| Binary | Reuse matching runner-local or PATH version; download on cold start, retain a versioned copy | Reuse matching PATH version or use official setup action's versioned binary cache |
+| Vulnerability DB | Persistent, runner-specific cache beneath the service account's home | Restore compatible DB snapshot from GitHub Actions cache |
+| DB initialization | Trivy checks freshness and downloads only when needed | Same, after cache restore |
+| Cache save | Files remain on runner; no database cache upload | Save only DB directories, before scanning, on cache-key miss |
+| Scan | Existing filesystem vulnerability scan | Existing filesystem vulnerability scan |
 
-## Application contract
+The first execution on each self-hosted runner/version may be cold because this
+uses a new versioned cache. There is no sudo setup or manually scheduled DB
+maintenance requirement. Optionally install the approved Trivy binary on the
+runner's PATH in advance. A matching binary will be reused. The action creates
+a retained copy for subsequent jobs even if the official installer used a
+temporary path.
 
-The application must read standard external Spring Boot properties
-(`spring.data.redis.host`, `port`, `username`, `password`). The workflow supplies
-`SPRING_DATA_REDIS_HOST`, `SPRING_DATA_REDIS_PORT`,
-`SPRING_DATA_REDIS_USERNAME` (default), `SPRING_DATA_REDIS_PASSWORD`.
-Do not hardcode localhost or use an independent Testcontainers Redis instance
-when running verification tests. Isolated local-development configurations are
-fine if the verification profile uses the supplied service.
+The self-hosted cache is scoped by runner name plus RUNNER_TEMP and version:
+`$HOME/.cache/harbormaster/trivy/<runner-key>/<version>/cache`.
+Separate runner installations on the same machine should keep unique names/temp
+paths. The actions/cache key rotates in six-hour buckets, uses a version/OS/arch
+prefix, and restores older compatible snapshots when no exact hit exists.
+GitHub cache availability depends on workflow ref/branch scope, repository
+cache policy, eviction and connectivity. There is no guaranteed warm cache.
+The scan still allows native DB updates even on a cache hit. No skip-update
+optimization or stale-cache exception was introduced.
 
-Use Redis OM Spring document/repository abstractions, indexed fields and
-the appropriate annotation processing for repository/metamodel generation.
-Provide tests that create, retrieve, update and delete a document, plus at least
-one indexed query with assertions on results. Leave at least one application JSON
-index after the tests; the test records themselves may be removed. An index is
-evidence of actual index creation, not by itself proof of full CRUD/query behavior.
-Keep the existing application health endpoint contract for RUNTIME/DELIVERY;
-where possible make health dependent on Redis connectivity.
+The existing PRE_BUILD workflow only pre-initializes the vulnerability database.
+Java index DB is still downloaded lazily by Trivy if needed. For a JAR-scanning
+workflow, set `java-db: 'true'` to prewarm and also cache that database on hosted
+runners. This avoids needlessly downloading a large Java database when scanning
+only dependency descriptors.
 
-The service password is random per job, masked in GitHub Actions and passed to
-the application via environment variables (not action outputs). Docker daemon
-administrators can inspect container configuration; this is disposable CI
-infrastructure, not a production Redis deployment.
+## Verification behavior
 
-## Local tests
+Existing HIGH/CRITICAL severity, ignored unfixed vulnerabilities, existing
+ignore-file selection, mirrors, timeout, exit-code 1, log capture and 30-point
+DEPENDENCY_SECURITY success report are unchanged. Explicit memory scan cache
+prevents persistent filesystem analysis results/lock contention. The cache
+paths are outside the generated application tree. A failed setup reports a
+zero-point SECURITY_SCAN failure and blocks PRE_BUILD. A failed scan now also
+explicitly exits 1 even if the existing reporting helper returns.
+
+Only use a persistent self-hosted runner/cache among jobs with the same trust
+level. A process that can run arbitrary code under the runner account can
+alter its local executable and DB cache, as well as other runner files. For
+untrusted third-party intake, use isolated runners or a separately managed
+trusted scanner/cache. Do not treat local/GitHub caches as a security boundary.
+The database caches contain security tool data, not generated application source
+or scan logs; the GitHub-hosted binary cache contains the scanner.
+
+## Tests
+
+From the extracted package root:
 
 ```sh
 python -m unittest discover -s tests -v
 ```
 
-Python 3 and PyYAML are required for the test suite. The 20 test cases check
-lifecycle, mock protocol, option validation, index evidence, runner variables and
-Docker launch logic, including an older Docker API rejection and legacy paths.
-All passed locally. Docker was not available in the authoring environment:
-no real Redis image or GitHub Actions run was executed. Perform a live verification
-with the exact selected image and reference application before certification.
-Rerun legacy MySQL/MongoDB/Neo4j and Confluent-only profiles for regression
-confidence. This package is not itself a certified blueprint.
+Requires Python 3, Bash, GNU coreutils, and PyYAML. All 13 local tests passed
+using a simulated Trivy CLI. They cover runner selection, local binary reuse,
+version mismatch, per-runner cache isolation, cold/warm DB preparation, optional
+Java DB, retry exhaustion, missing DB, remote-cache conditions and scan
+pass/fail reporting. The real Trivy binary, network downloads, GitHub cache
+service and GitHub Actions composite execution were not exercised locally.
+Run once cold and once warm on both runner types before rollout. Compare timing
+and report outcomes; confirm a vulnerability still blocks certification.
 
-## References
-
-- https://redis.io/docs/latest/operate/oss_and_stack/stack-with-enterprise/modules-lifecycle/
-- https://redis.github.io/redis-om-spring/redis-om-spring/current/setup.html
-- https://github.com/redis/redis-om-spring
+References:
+- https://github.com/aquasecurity/setup-trivy
+- https://github.com/aquasecurity/trivy/releases/
+- https://trivy.dev/docs/latest/guide/configuration/db/
+- https://github.com/actions/cache

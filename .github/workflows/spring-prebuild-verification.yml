@@ -107,6 +107,7 @@ jobs:
           path: .hm-verification-overlay
           sparse-checkout: |
             .github/actions/common
+            .github/actions/security/trivy
           sparse-checkout-cone-mode: false
 
       - name: Install verification report.sh
@@ -767,34 +768,23 @@ jobs:
         ###########################################################################
         # Setup Trivy
         ###########################################################################
-      - name: Setup Trivy
-        uses: aquasecurity/setup-trivy@v0.2.6
+      - name: Prepare Trivy
+        id: trivy_setup
+        uses: ./.hm-verification-overlay/.github/actions/security/trivy
+        # PRE_BUILD currently scans dependencies, not a packaged JAR.
+        # Keep Java index DB download on demand as in the original workflow.
 
-      - name: Initialize Trivy Vulnerability Database
+      - name: Report Trivy Setup Failure
+        if: ${{ failure() && steps.trivy_setup.outcome == 'failure' }}
         shell: bash
         run: |
-          for attempt in {1..3}; do
-
-            if trivy image \
-                --download-db-only \
-                --timeout 10m \
-                --db-repository ghcr.io/aquasecurity/trivy-db:2 \
-                --db-repository mirror.gcr.io/aquasec/trivy-db:2; then
-
-              echo "Trivy vulnerability database ready."
-              exit 0
-
-            fi
-
-            echo "Database download failed (attempt $attempt)."
-            if [ "$attempt" -lt 3 ]; then
-              sleep 15
-            fi
-
-          done
-
-          echo "Unable to initialize Trivy vulnerability database."
+          source .github/actions/common/report.sh
+          post_fail "PRE_BUILD" "SECURITY_SCAN" 0 \
+            "Trivy setup or database initialization failed." \
+            "See the shared Trivy preparation action logs."
+          post_terminate_prebuild
           exit 1
+
         ###########################################################################
         # Security Check
         ###########################################################################
@@ -820,6 +810,10 @@ jobs:
           fi
           
           if ! trivy fs "${TRIVY_IGNORE_ARGS[@]}" . \
+              --cache-dir "$TRIVY_CACHE_DIR" \
+              --cache-backend memory \
+              --skip-db-update=false \
+              --skip-java-db-update=false \
               --scanners vuln \
               --severity HIGH,CRITICAL \
               --ignore-unfixed \
@@ -839,6 +833,7 @@ jobs:
               "Trivy vulnerability scan failed: ${MESSAGE}"
           
             post_terminate_prebuild
+            exit 1
           fi
           
           echo "Trivy vulnerability scan passed."
