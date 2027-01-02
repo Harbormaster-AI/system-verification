@@ -1,0 +1,8 @@
+{"type":"record","namespace":"com.globalbank.events","name":"BranchCommand","fields":[
+{"name":"name","type":["null","string"
+],"default":null},{"name":"branchCode","type":["null","string"
+],"default":null},{"name":"address","type":["null",{"type":"record","name":"BranchCommandAddress","fields":[
+{"name":"street","type":"string"},{"name":"city","type":"string"},{"name":"state","type":"string"},{"name":"postalCode","type":"string"},{"name":"country","type":"string"}]}
+],"default":null},{"name":"phone","type":["null","string"
+],"default":null},{"name":"openingHours","type":["null","string"
+],"default":null}]}
