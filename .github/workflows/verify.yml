@@ -173,8 +173,8 @@ jobs:
           messaging_type = options.get("messagingType", "")
           messaging_version = options.get("messagingVersion", "")
           if isinstance(messaging_type, str):
-              if messaging_type not in ("", "none", "confluent"):
-                  errors.append('messagingType must be empty, "none", or "confluent".')
+              if messaging_type not in ("", "none", "kafka", "confluent"):
+                  errors.append('messagingType must be empty, "none", "kafka", or "confluent".')
               elif messaging_type == "confluent":
                   if not spring_target:
                       errors.append("Confluent verification is currently supported only for Spring Boot targets.")
