@@ -1,8 +1,9 @@
 package com.globalbank;
 
-import static org.assertj.core.api.Assertions.assertThat;
-import com.github.tomakehurst.wiremock.WireMockServer;
 import static com.github.tomakehurst.wiremock.client.WireMock.*;
+import static org.assertj.core.api.Assertions.assertThat;
+
+import com.github.tomakehurst.wiremock.WireMockServer;
 import io.confluent.kafka.schemaregistry.client.rest.entities.SchemaString;
 import io.confluent.kafka.serializers.KafkaAvroDeserializer;
 import io.confluent.kafka.serializers.KafkaAvroDeserializerConfig;
@@ -24,29 +25,48 @@ import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
 
-@SpringBootTest(properties = {"kafka.inbound-topic=integration-command","kafka.outbound-topic=integration-event","kafka.listener-auto-startup=true"})
+@SpringBootTest(
+    properties = {
+      "kafka.inbound-topic=integration-command",
+      "kafka.outbound-topic=integration-event",
+      "kafka.listener-auto-startup=true"
+    })
 @ActiveProfiles("test")
-@EmbeddedKafka(topics = {"integration-command","integration-event"}, partitions = 1)
+@EmbeddedKafka(
+    topics = {"integration-command", "integration-event"},
+    partitions = 1)
 class KafkaIntegrationTest {
   private static final WireMockServer registry = new WireMockServer(0);
-  static { registry.start(); }
-  @DynamicPropertySource static void properties(DynamicPropertyRegistry properties) {
+
+  static {
+    registry.start();
+  }
+
+  @DynamicPropertySource
+  static void properties(DynamicPropertyRegistry properties) {
     properties.add("kafka.schema-registry-url", registry::baseUrl);
     properties.add("kafka.schema.registry.url", registry::baseUrl);
   }
-  @AfterAll static void stopRegistry() { registry.stop(); }
+
+  @AfterAll
+  static void stopRegistry() {
+    registry.stop();
+  }
+
   @Autowired EmbeddedKafkaBroker broker;
   @Autowired EventCatalog catalog;
-  @Autowired KafkaTemplate<String,GenericRecord> template;
+  @Autowired KafkaTemplate<String, GenericRecord> template;
 
-  @Test void commandProducesAvroEvent() throws Exception {
+  @Test
+  void commandProducesAvroEvent() throws Exception {
     registry.resetAll();
     stub("integration-command", 1, catalog.commandSchema().toString());
     stub("integration-event", 2, catalog.eventSchema().toString());
     GenericRecord command = new GenericData.Record(catalog.commandSchema());
-    for (Schema.Field field : catalog.commandSchema().getFields()) command.put(field.name(), sample(field.schema()));
+    for (Schema.Field field : catalog.commandSchema().getFields())
+      command.put(field.name(), sample(field.schema()));
     String key = UUID.randomUUID().toString();
-    Map<String,Object> config = new HashMap<>();
+    Map<String, Object> config = new HashMap<>();
     config.put(ConsumerConfig.BOOTSTRAP_SERVERS_CONFIG, broker.getBrokersAsString());
     config.put(ConsumerConfig.GROUP_ID_CONFIG, "integration-" + UUID.randomUUID());
     config.put(ConsumerConfig.AUTO_OFFSET_RESET_CONFIG, "earliest");
@@ -54,7 +74,7 @@ class KafkaIntegrationTest {
     config.put(ConsumerConfig.VALUE_DESERIALIZER_CLASS_CONFIG, KafkaAvroDeserializer.class);
     config.put(KafkaAvroDeserializerConfig.SCHEMA_REGISTRY_URL_CONFIG, registry.baseUrl());
     config.put(KafkaAvroDeserializerConfig.SPECIFIC_AVRO_READER_CONFIG, true);
-    try (var consumer = new KafkaConsumer<String,GenericRecord>(config)) {
+    try (var consumer = new KafkaConsumer<String, GenericRecord>(config)) {
       consumer.subscribe(List.of("integration-event"));
       template.send("integration-command", key, command).get();
       long deadline = System.currentTimeMillis() + 15000;
@@ -73,18 +93,34 @@ class KafkaIntegrationTest {
   private void stub(String topic, int id, String schema) {
     String subject = topic + "-value";
     String body = new SchemaString(schema).toJson();
-    registry.stubFor(post(urlPathEqualTo("/subjects/" + subject)).willReturn(okJson("{\"id\":" + id + "}")));
-    registry.stubFor(get(urlPathEqualTo("/subjects/" + subject + "/versions/latest")).willReturn(okJson("{\"id\":" + id + "," + body.substring(1))));
+    registry.stubFor(
+        post(urlPathEqualTo("/subjects/" + subject)).willReturn(okJson("{\"id\":" + id + "}")));
+    registry.stubFor(
+        get(urlPathEqualTo("/subjects/" + subject + "/versions/latest"))
+            .willReturn(okJson("{\"id\":" + id + "," + body.substring(1))));
     registry.stubFor(get(urlPathEqualTo("/schemas/ids/" + id)).willReturn(okJson(body)));
   }
 
   private Object sample(Schema schema) {
-    if (schema.getType() == Schema.Type.UNION) return sample(schema.getTypes().stream().filter(s -> s.getType() != Schema.Type.NULL).findFirst().orElseThrow());
+    if (schema.getType() == Schema.Type.UNION)
+      return sample(
+          schema.getTypes().stream()
+              .filter(s -> s.getType() != Schema.Type.NULL)
+              .findFirst()
+              .orElseThrow());
     if (schema.getType() == Schema.Type.RECORD) {
       GenericRecord record = new GenericData.Record(schema);
-      for (Schema.Field field : schema.getFields()) record.put(field.name(), sample(field.schema()));
+      for (Schema.Field field : schema.getFields())
+        record.put(field.name(), sample(field.schema()));
       return record;
     }
-    return switch (schema.getType()) { case STRING -> "sample"; case INT -> 1; case LONG -> 1L; case DOUBLE -> 1.0; case BOOLEAN -> true; default -> null; };
+    return switch (schema.getType()) {
+      case STRING -> "sample";
+      case INT -> 1;
+      case LONG -> 1L;
+      case DOUBLE -> 1.0;
+      case BOOLEAN -> true;
+      default -> null;
+    };
   }
 }

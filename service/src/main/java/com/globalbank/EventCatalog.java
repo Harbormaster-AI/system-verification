@@ -8,9 +8,9 @@ import org.springframework.stereotype.Component;
 @Component
 public class EventCatalog {
   private final KafkaOptions options;
-  private final Map<String,Schema> commands = new TreeMap<>();
-  private final Map<String,Schema> events = new TreeMap<>();
-  private final Map<String,Set<String>> required = new HashMap<>();
+  private final Map<String, Schema> commands = new TreeMap<>();
+  private final Map<String, Schema> events = new TreeMap<>();
+  private final Map<String, Set<String>> required = new HashMap<>();
 
   public EventCatalog(KafkaOptions options) {
     this.options = options;
@@ -239,26 +239,55 @@ public class EventCatalog {
     required.get("ThirdPartyProvider").add("website");
   }
 
-  public List<String> entities() { return new ArrayList<>(commands.keySet()); }
+  public List<String> entities() {
+    return new ArrayList<>(commands.keySet());
+  }
+
   public String selected() {
     String value = options.getEventEntity();
     if (value != null && !value.isBlank()) {
       if (!commands.containsKey(value)) throw new IllegalArgumentException("Unknown event entity");
       return value;
     }
-    return entities().stream().findFirst().orElseThrow(() -> new IllegalStateException("No model entities"));
+    return entities().stream()
+        .findFirst()
+        .orElseThrow(() -> new IllegalStateException("No model entities"));
   }
-  public Schema commandSchema() { return commands.get(selected()); }
-  public Schema eventSchema() { return events.get(selected()); }
-  public Set<String> requiredFields() { return required.getOrDefault(selected(), Set.of()); }
-  public String inboundTopic() { return options.getInboundTopic() == null || options.getInboundTopic().isBlank() ? selected().toLowerCase(Locale.ROOT) + "-command" : options.getInboundTopic(); }
-  public String outboundTopic() { return options.getOutboundTopic() == null || options.getOutboundTopic().isBlank() ? selected().toLowerCase(Locale.ROOT) + "-event" : options.getOutboundTopic(); }
-  public String groupId() { return options.getGroupId(); }
+
+  public Schema commandSchema() {
+    return commands.get(selected());
+  }
+
+  public Schema eventSchema() {
+    return events.get(selected());
+  }
+
+  public Set<String> requiredFields() {
+    return required.getOrDefault(selected(), Set.of());
+  }
+
+  public String inboundTopic() {
+    return options.getInboundTopic() == null || options.getInboundTopic().isBlank()
+        ? selected().toLowerCase(Locale.ROOT) + "-command"
+        : options.getInboundTopic();
+  }
+
+  public String outboundTopic() {
+    return options.getOutboundTopic() == null || options.getOutboundTopic().isBlank()
+        ? selected().toLowerCase(Locale.ROOT) + "-event"
+        : options.getOutboundTopic();
+  }
+
+  public String groupId() {
+    return options.getGroupId();
+  }
 
   private Schema schema(String name) {
     try (InputStream stream = getClass().getResourceAsStream("/avro/" + name + ".avsc")) {
       if (stream == null) throw new IllegalStateException("Missing generated Avro schema " + name);
       return new Schema.Parser().parse(stream);
-    } catch (Exception error) { throw new IllegalStateException("Unable to parse generated Avro schema " + name, error); }
+    } catch (Exception error) {
+      throw new IllegalStateException("Unable to parse generated Avro schema " + name, error);
+    }
   }
 }
