@@ -1,0 +1,11 @@
+{"type":"record","namespace":"com.globalbank.events","name":"RepaymentScheduleEvent","fields":[
+{"name":"installmentNumber","type":["null","int"
+],"default":null},{"name":"dueDate","type":["null","string"
+],"default":null},{"name":"principalDue","type":["null",{"type":"record","name":"RepaymentScheduleEventPrincipalDue","fields":[
+{"name":"amount","type":"string"},{"name":"currency","type":"string"}]}
+],"default":null},{"name":"interestDue","type":["null",{"type":"record","name":"RepaymentScheduleEventInterestDue","fields":[
+{"name":"amount","type":"string"},{"name":"currency","type":"string"}]}
+],"default":null},{"name":"totalDue","type":["null",{"type":"record","name":"RepaymentScheduleEventTotalDue","fields":[
+{"name":"amount","type":"string"},{"name":"currency","type":"string"}]}
+],"default":null},{"name":"status","type":["null","string"
+],"default":null}]}
