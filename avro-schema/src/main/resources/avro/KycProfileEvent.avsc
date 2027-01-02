@@ -1,0 +1,5 @@
+{"type":"record","namespace":"com.globalbank.events","name":"KycProfileEvent","fields":[
+{"name":"profileId","type":["null","string"
+],"default":null},{"name":"status","type":["null","string"
+],"default":null},{"name":"lastReviewedOn","type":["null","string"
+],"default":null}]}

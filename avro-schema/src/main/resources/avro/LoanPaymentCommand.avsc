@@ -1,0 +1,8 @@
+{"type":"record","namespace":"com.globalbank.events","name":"LoanPaymentCommand","fields":[
+{"name":"paymentReference","type":["null","string"
+],"default":null},{"name":"amount","type":["null",{"type":"record","name":"LoanPaymentCommandAmount","fields":[
+{"name":"amount","type":"string"},{"name":"currency","type":"string"}]}
+],"default":null},{"name":"paymentDate","type":["null","string"
+],"default":null},{"name":"method","type":["null","string"
+],"default":null},{"name":"status","type":["null","string"
+],"default":null}]}
