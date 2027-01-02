@@ -1,0 +1,7 @@
+{"type":"record","namespace":"com.globalbank.events","name":"FeeChargeCommand","fields":[
+{"name":"feeCode","type":["null","string"
+],"default":null},{"name":"feeType","type":["null","string"
+],"default":null},{"name":"amount","type":["null",{"type":"record","name":"FeeChargeCommandAmount","fields":[
+{"name":"amount","type":"string"},{"name":"currency","type":"string"}]}
+],"default":null},{"name":"appliedOn","type":["null","string"
+],"default":null}]}

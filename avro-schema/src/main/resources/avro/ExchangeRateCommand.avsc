@@ -1,0 +1,7 @@
+{"type":"record","namespace":"com.globalbank.events","name":"ExchangeRateCommand","fields":[
+{"name":"baseCurrency","type":["null","string"
+],"default":null},{"name":"counterCurrency","type":["null","string"
+],"default":null},{"name":"rate","type":["null","string"
+],"default":null},{"name":"asOf","type":["null","string"
+],"default":null},{"name":"source","type":["null","string"
+],"default":null}]}

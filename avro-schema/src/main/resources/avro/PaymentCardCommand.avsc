@@ -1,0 +1,10 @@
+{"type":"record","namespace":"com.globalbank.events","name":"PaymentCardCommand","fields":[
+{"name":"cardNumber","type":["null",{"type":"record","name":"PaymentCardCommandCardNumber","fields":[
+{"name":"value","type":"string"}]}
+],"default":null},{"name":"cardType","type":["null","string"
+],"default":null},{"name":"cardStatus","type":["null","string"
+],"default":null},{"name":"embossedName","type":["null","string"
+],"default":null},{"name":"expiryMonth","type":["null","int"
+],"default":null},{"name":"expiryYear","type":["null","int"
+],"default":null},{"name":"network","type":["null","string"
+],"default":null}]}

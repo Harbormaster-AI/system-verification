@@ -1,0 +1,10 @@
+{"type":"record","namespace":"com.globalbank.events","name":"AccountStatementEvent","fields":[
+{"name":"statementNumber","type":["null","string"
+],"default":null},{"name":"periodStart","type":["null","string"
+],"default":null},{"name":"periodEnd","type":["null","string"
+],"default":null},{"name":"openingBalance","type":["null",{"type":"record","name":"AccountStatementEventOpeningBalance","fields":[
+{"name":"amount","type":"string"},{"name":"currency","type":"string"}]}
+],"default":null},{"name":"closingBalance","type":["null",{"type":"record","name":"AccountStatementEventClosingBalance","fields":[
+{"name":"amount","type":"string"},{"name":"currency","type":"string"}]}
+],"default":null},{"name":"deliveryMethod","type":["null","string"
+],"default":null}]}
