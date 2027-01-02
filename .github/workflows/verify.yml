@@ -770,10 +770,15 @@ jobs:
       destinationRepoOwner: ${{ (fromJSON(inputs.verificationOptions).destinationRepoOwner || '') }}
 
   cloud:
+    if: >-
+      ${{
+        !cancelled() &&
+        format('{0}', fromJSON(inputs.verificationOptions).cloudDeploy) == 'true' &&
+        needs.delivery.result == 'success' &&
+        needs.publish.result == 'success'
+      }}
 
-    if: ${{ !always() && (format('{0}', fromJSON(inputs.verificationOptions).cloudDeploy) != 'false') && needs.delivery.result == 'success'  }}
-
-    needs: publish
+    needs: [publish, delivery]
 
     uses: ./.github/workflows/cloud-verification.yml
     secrets: inherit
