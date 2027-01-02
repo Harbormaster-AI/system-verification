@@ -1,0 +1,10 @@
+name: Clean up Redis
+description: Remove only the Redis infrastructure owned by this verification job.
+runs:
+  using: composite
+  steps:
+    - name: Remove Redis container and network
+      shell: bash
+      env:
+        HM_REDIS_CLEANUP_ACTION_PATH: ${{ github.action_path }}
+      run: bash "$HM_REDIS_CLEANUP_ACTION_PATH/../cleanup.sh"

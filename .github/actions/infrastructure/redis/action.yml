@@ -1,0 +1,38 @@
+name: Provision Redis
+description: Start an isolated Redis 8 service with verified JSON and Search capabilities.
+inputs:
+  version:
+    description: Exact Redis 8 release (8.x.y) for the official redis Docker image.
+    required: true
+outputs:
+  host:
+    description: Redis hostname for processes running on the runner.
+    value: ${{ steps.provision.outputs.host }}
+  port:
+    description: Redis port assigned on the runner loopback interface.
+    value: ${{ steps.provision.outputs.port }}
+  dockerHost:
+    description: Redis hostname for containers on the verification network.
+    value: ${{ steps.provision.outputs.dockerHost }}
+  dockerPort:
+    description: Redis port for containers on the verification network.
+    value: ${{ steps.provision.outputs.dockerPort }}
+  networkName:
+    description: Isolated Docker network to which the application may attach.
+    value: ${{ steps.provision.outputs.networkName }}
+  containerId:
+    description: Redis container ID for verification evidence.
+    value: ${{ steps.provision.outputs.containerId }}
+  redisImage:
+    description: Selected Redis image reference.
+    value: ${{ steps.provision.outputs.redisImage }}
+runs:
+  using: composite
+  steps:
+    - name: Provision and check Redis
+      id: provision
+      shell: bash
+      env:
+        HM_REDIS_VERSION: ${{ inputs.version }}
+        HM_REDIS_ACTION_PATH: ${{ github.action_path }}
+      run: bash "$HM_REDIS_ACTION_PATH/start.sh"

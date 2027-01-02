@@ -33,6 +33,7 @@ on:
 # mongoImage is derived internally for the existing reusable workflows.
 # Neo4j uses databaseVersion to select neo4j:<version> inside the Spring workflows.
 # A Neo4j request must explicitly declare its version; no silent MySQL fallback.
+# Redis OM verification uses databaseType "redis" and an exact Redis 8.x.y release.
 # For non-MongoDB requests the existing mongoImage default is retained but unused.
 # Spring Boot supports databaseType "none" to explicitly skip database provisioning;
 # an omitted or empty databaseType retains the legacy database default.
@@ -152,6 +153,14 @@ jobs:
           spring_target = isinstance(technology, str) and technology.lower() in (
               "spring", "springboot", "spring-boot"
           )
+          if isinstance(db_type, str) and db_type.lower() == "redis":
+              if db_type != "redis":
+                  errors.append('Use lowercase "redis" for databaseType.')
+              if not spring_target:
+                  errors.append("Redis OM verification is currently supported only for Spring Boot targets.")
+              if not isinstance(db_version, str) or not re.fullmatch(r"8\.[0-9]{1,3}\.[0-9]{1,3}", db_version):
+                  errors.append("Redis requires an explicit databaseVersion in 8.x.y release format.")
+
           if isinstance(db_type, str) and db_type.lower() == "none":
               if db_type != "none":
                   errors.append('Use lowercase "none" for databaseType.')

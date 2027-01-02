@@ -1,206 +1,234 @@
-#!/usr/bin/env python3
-"""Mock Docker and network calls to exercise the real shell lifecycle scripts."""
+"""Exercise Redis lifecycle scripts with fake Docker and a local RESP test double."""
 import json
 import os
 from pathlib import Path
 import re
+import socketserver
 import subprocess
 import sys
 import tempfile
+import threading
 import unittest
 
-ACTION = Path(__file__).resolve().parents[1] / ".github/actions/infrastructure/confluent"
-DOCKER_MOCK = r'''
+ACTION = Path(__file__).resolve().parents[1] / ".github/actions/infrastructure/redis"
+ID = "c" * 64
+DOCKER = r'''
 import json, os, sys
 from pathlib import Path
+p = Path(os.environ["MOCK_STATE"])
+state = json.loads(p.read_text())
 args = sys.argv[1:]
-state_file = Path(os.environ["MOCK_STATE"])
-state = json.loads(state_file.read_text())
 state["calls"].append(args)
-def save():
-    state_file.write_text(json.dumps(state))
-def output(value=""):
-    save()
-    print(value)
-    sys.exit(0)
-def fail(message):
-    save()
-    print(message, file=sys.stderr)
-    sys.exit(1)
-def arg(opt):
-    return args[args.index(opt)+1]
-def selected(resources):
-    label = arg("--filter").removeprefix("label=")
-    return [name for name, info in resources.items() if info["label"] == label]
-fault = os.environ.get("MOCK_FAULT")
+fault = os.environ.get("MOCK_FAULT", "")
+def end(out="", code=0):
+    p.write_text(json.dumps(state))
+    print(out)
+    sys.exit(code)
+def value(flag):
+    return args[args.index(flag)+1]
+def selected(key):
+    label = value("--filter").removeprefix("label=")
+    return "\n".join(k for k,v in state[key].items() if v["label"] == label)
 if args[0] == "pull":
-    if fault == "pull": fail("Cannot pull image")
-    output("pulled")
+    end("mock pulled", 1 if fault == "pull" else 0)
+if args[:2] == ["image","inspect"]:
+    end(json.dumps(["not-redis"] if fault == "command" else
+                   ["redis-server", "/etc/redis/redis-full.conf", "--loadmodule", "/module with space.so"]))
 if args[:2] == ["network","create"]:
-    name = args[-1]
-    state["networks"][name] = {"label": arg("--label")}
-    output(name)
+    state["networks"][args[-1]] = {"label":value("--label")}
+    end(args[-1])
 if args[0] == "run":
-    name = arg("--name")
-    image = args[-1]
-    is_registry = "cp-schema-registry" in image
-    if is_registry and fault == "registry":
-        fail("Registry failed to start")
-    binding = "127.0.0.1:45678" if is_registry else arg("--publish").removesuffix(":9092")
-    state["containers"][name] = {"label": arg("--label"), "binding": binding, "image": image}
-    output(name)
+    if fault == "start": end("mock start failed", 1)
+    state["containers"]["c"*64] = {"label":value("--label"), "password":value("--requirepass")}
+    end("c"*64)
 if args[0] == "port":
-    name = args[1]
-    if fault == "binding": output("0.0.0.0:45678")
-    output(state["containers"][name]["binding"])
-if args[0] == "exec":
-    output("")
+    end(("0.0.0.0:" if fault == "binding" else "127.0.0.1:") + os.environ["MOCK_PORT"])
 if args[0] == "ps":
-    output("\n".join(selected(state["containers"])))
-if args[0] == "logs":
-    output("mock logs")
-if args[0] == "rm":
-    if fault == "cleanup": fail("daemon unavailable")
-    state["containers"].pop(args[-1])
-    output(args[-1])
+    end(selected("containers"))
 if args[:2] == ["network","ls"]:
-    output("\n".join(selected(state["networks"])))
+    end(selected("networks"))
+if args[0] == "logs":
+    end("mock logs")
+if args[0] == "rm":
+    if fault == "cleanup": end("cleanup failed",1)
+    state["containers"].pop(args[-1])
+    end(args[-1])
 if args[:2] == ["network","rm"]:
-    if fault == "cleanup": fail("network in use")
+    if fault == "cleanup": end("cleanup failed",1)
     state["networks"].pop(args[-1])
-    output(args[-1])
-fail("Unexpected Docker call: " + repr(args))
+    end(args[-1])
+end("Unexpected Docker call",1)
 '''
 
-class LifecycleTest(unittest.TestCase):
+def bulk(value):
+    value = value.encode() if isinstance(value, str) else value
+    return b"$%d\r\n" % len(value) + value + b"\r\n"
+
+def array(*values):
+    return b"*%d\r\n" % len(values) + b"".join(
+        b":%d\r\n" % v if isinstance(v, int) else bulk(v) for v in values
+    )
+
+class RedisStub(socketserver.StreamRequestHandler):
+    def handle(self):
+        authorized = False
+        while True:
+            line = self.rfile.readline()
+            if not line:
+                return
+            if not line.startswith(b"*"):
+                return
+            args = []
+            for _ in range(int(line[1:])):
+                length = int(self.rfile.readline()[1:])
+                args.append(self.rfile.read(length).decode())
+                self.rfile.read(2)
+            command = args[0]
+            s = self.server
+            s.commands.append(command)
+            if command == "AUTH":
+                expected = json.loads(s.state.read_text())["containers"][ID]["password"]
+                authorized = args[1] == expected
+                reply = b"+OK\r\n" if authorized else b"-ERR auth\r\n"
+            elif not authorized:
+                reply = b"-NOAUTH authentication required\r\n"
+            elif command == "PING":
+                reply = b"+PONG\r\n"
+            elif command == "FT.CREATE":
+                if s.fault == "search":
+                    reply = b"-ERR unknown command\r\n"
+                else:
+                    s.index = args[1]
+                    reply = b"+OK\r\n"
+            elif command == "JSON.SET":
+                s.doc = args[1]
+                reply = b"+OK\r\n"
+            elif command == "JSON.GET":
+                reply = bulk('["wrong"]' if s.fault == "json" else '["ready"]')
+            elif command == "FT.SEARCH":
+                reply = array(1, s.doc)
+            elif command == "FT.DROPINDEX":
+                s.index = None
+                reply = b"+OK\r\n"
+            elif command == "DEL":
+                s.doc = None
+                reply = b":1\r\n"
+            elif command == "EXISTS":
+                reply = b":0\r\n"
+            elif command == "FT._LIST":
+                reply = array(*([s.index] if s.index else []))
+            else:
+                reply = b"-ERR unexpected\r\n"
+            self.wfile.write(reply)
+            self.wfile.flush()
+
+class TestLifecycle(unittest.TestCase):
     def setUp(self):
-        self.temp = tempfile.TemporaryDirectory()
-        self.addCleanup(self.temp.cleanup)
-        self.root = Path(self.temp.name)
-        self.state_path = self.root / "state.json"
-        self.env_file = self.root / "github-env"
-        self.output_file = self.root / "github-output"
-        self.env_file.touch()
-        self.output_file.touch()
-        self.initial = {
-            "containers": {"unrelated-container": {"label": "unrelated", "binding": "", "image": "unrelated"}},
-            "networks": {"unrelated-network": {"label": "unrelated"}},
-            "calls": [],
-        }
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.root = Path(tmp.name)
+        self.state_path = self.root / "state"
+        self.initial = {"containers":{"unrelated":{"label":"other"}},
+                        "networks":{"unrelated":{"label":"other"}},"calls":[]}
         self.state_path.write_text(json.dumps(self.initial))
-        self.write_executable("docker", f"#!{sys.executable}\n" + DOCKER_MOCK)
-        self.write_executable("curl", "#!/bin/bash\nprintf '[]\\n'\n")
-        # Only the real socket connection check is mocked. UUID/port allocation
-        # and the JSON validation run in the real Python interpreter.
-        self.write_executable("python3", f'#!/bin/bash\nif [[ "$#" == 2 && "$1" == "-" && "$2" =~ ^[0-9]+$ ]]; then\n cat >/dev/null; exit 0\nfi\nexec "{sys.executable}" "$@"\n')
+        self.env_file = self.root/"env"
+        self.out_file = self.root/"out"
+        self.env_file.touch()
+        self.out_file.touch()
+        docker = self.root/"docker"
+        docker.write_text("#!"+sys.executable+"\n"+DOCKER)
+        docker.chmod(0o755)
+        self.server = socketserver.ThreadingTCPServer(("127.0.0.1",0), RedisStub)
+        self.server.daemon_threads = True
+        self.server.state = self.state_path
+        self.server.commands = []
+        self.server.fault = ""
+        self.server.doc = None
+        self.server.index = None
+        threading.Thread(target=self.server.serve_forever,daemon=True).start()
+        self.addCleanup(self.server.server_close)
+        self.addCleanup(self.server.shutdown)
         self.env = os.environ.copy()
-        self.env.pop("HM_CONFLUENT_RESOURCE_ID", None)
-        self.env.update(PATH=f"{self.root}:{self.env['PATH']}", MOCK_STATE=str(self.state_path),
-                        GITHUB_ENV=str(self.env_file), GITHUB_OUTPUT=str(self.output_file),
-                        HM_CONFLUENT_VERSION="7.9.0")
-
-    def write_executable(self, name, content):
-        f = self.root / name
-        f.write_text(content)
-        f.chmod(0o755)
-
+        self.env.pop("HM_REDIS_RESOURCE_ID",None)
+        self.env.pop("HM_REDIS_PASSWORD",None)
+        self.env.update(PATH=str(self.root)+":"+self.env["PATH"], HM_REDIS_VERSION="8.0.0",
+                        MOCK_STATE=str(self.state_path), MOCK_PORT=str(self.server.server_address[1]),
+                        GITHUB_ENV=str(self.env_file), GITHUB_OUTPUT=str(self.out_file))
+    def run_script(self, name, **overrides):
+        return subprocess.run(["bash",str(ACTION/name)], env=self.env|overrides, capture_output=True,
+                              text=True,timeout=10)
     def state(self):
         return json.loads(self.state_path.read_text())
-
     def env_values(self):
-        return dict(line.split("=", 1) for line in self.env_file.read_text().splitlines())
-
+        return dict(s.split("=",1) for s in self.env_file.read_text().splitlines())
     def outputs(self):
-        return dict(line.split("=", 1) for line in self.output_file.read_text().splitlines())
+        return dict(s.split("=",1) for s in self.out_file.read_text().splitlines())
+    def clean(self):
+        self.assertEqual(self.state()["containers"],self.initial["containers"])
+        self.assertEqual(self.state()["networks"],self.initial["networks"])
+    def test_success(self):
+        p=self.run_script("start.sh")
+        self.assertEqual(p.returncode,0)
+        outputs=self.outputs()
+        env=self.env_values()
+        self.assertEqual(outputs["host"],"127.0.0.1")
+        self.assertEqual(outputs["port"],str(self.server.server_address[1]))
+        self.assertEqual(outputs["dockerHost"],"redis")
+        self.assertEqual(outputs["dockerPort"],"6379")
+        self.assertEqual(outputs["redisImage"],"redis:8.0.0")
+        self.assertEqual(outputs["containerId"],ID)
+        self.assertEqual(outputs["networkName"],"hm-redis-"+env["HM_REDIS_RESOURCE_ID"])
+        self.assertRegex(env["HM_REDIS_PASSWORD"],r"^[a-f0-9]{64}$")
+        self.assertNotIn(env["HM_REDIS_PASSWORD"],self.out_file.read_text())
+        self.assertIsNone(self.server.doc)
+        self.assertIsNone(self.server.index)
+        self.assertEqual(self.server.commands,["AUTH","PING","FT.CREATE","JSON.SET","JSON.GET","FT.SEARCH","FT.DROPINDEX","DEL","EXISTS","FT._LIST"])
+        launch=next(cmd for cmd in self.state()["calls"] if cmd[0]=="run")
+        self.assertIn("/etc/redis/redis-full.conf",launch)
+        self.assertIn("/module with space.so",launch)
+        self.assertIn("127.0.0.1::6379",launch)
+        self.assertEqual(self.run_script("cleanup.sh",**env).returncode,0)
+        self.clean()
+        self.assertEqual(self.run_script("cleanup.sh",**env).returncode,0)
+        self.clean()
+    def test_invalid_versions(self):
+        for v in ("latest","8","7.4.0","8.0","redis:8.0.0","8.0.0\ninvalid"):
+            self.assertNotEqual(self.run_script("start.sh",HM_REDIS_VERSION=v).returncode,0)
+        self.assertEqual(self.state()["calls"],[])
+    def test_pull_failure(self):
+        self.assertNotEqual(self.run_script("start.sh",MOCK_FAULT="pull").returncode,0)
+        self.clean()
+        self.assertEqual(self.outputs(),{})
+    def test_unexpected_image_command(self):
+        self.assertNotEqual(self.run_script("start.sh",MOCK_FAULT="command").returncode,0)
+        self.clean()
+    def test_start_failure(self):
+        self.assertNotEqual(self.run_script("start.sh",MOCK_FAULT="start").returncode,0)
+        self.clean()
+    def test_non_loopback(self):
+        self.assertNotEqual(self.run_script("start.sh",MOCK_FAULT="binding").returncode,0)
+        self.clean()
+    def test_search_not_available(self):
+        self.server.fault="search"
+        self.assertNotEqual(self.run_script("start.sh").returncode,0)
+        self.clean()
+        self.assertEqual(self.outputs(),{})
+    def test_wrong_json(self):
+        self.server.fault="json"
+        self.assertNotEqual(self.run_script("start.sh").returncode,0)
+        self.clean()
+        self.assertEqual(self.outputs(),{})
+    def test_cleanup_failure_retriable(self):
+        self.assertEqual(self.run_script("start.sh").returncode,0)
+        env=self.env_values()
+        self.assertNotEqual(self.run_script("cleanup.sh",MOCK_FAULT="cleanup",**env).returncode,0)
+        self.assertEqual(self.env_values()["HM_REDIS_RESOURCE_ID"],env["HM_REDIS_RESOURCE_ID"])
+        self.assertEqual(self.run_script("cleanup.sh",**env).returncode,0)
+        self.clean()
+    def test_invalid_cleanup_id(self):
+        self.assertEqual(self.run_script("cleanup.sh").returncode,0)
+        self.assertNotEqual(self.run_script("cleanup.sh",HM_REDIS_RESOURCE_ID="unrelated").returncode,0)
+        self.clean()
 
-    def run_script(self, name, **env):
-        return subprocess.run(["bash", str(ACTION/name)], env=self.env | env, text=True,
-                              capture_output=True, timeout=15)
-
-    def assert_no_owned_resources(self):
-        state = self.state()
-        self.assertEqual(state["containers"], self.initial["containers"])
-        self.assertEqual(state["networks"], self.initial["networks"])
-
-    def test_success_and_cleanup(self):
-        p = self.run_script("start.sh")
-        self.assertEqual(p.returncode, 0, p.stdout + p.stderr)
-        outputs = self.outputs()
-        self.assertEqual(set(outputs), {"bootstrapServers", "schemaRegistryUrl",
-                         "dockerBootstrapServers", "dockerSchemaRegistryUrl", "networkName",
-                         "kafkaImage", "schemaRegistryImage"})
-        self.assertRegex(outputs["bootstrapServers"], r"^127\.0\.0\.1:[0-9]+$")
-        self.assertEqual(outputs["dockerBootstrapServers"], "kafka:29092")
-        self.assertEqual(outputs["schemaRegistryUrl"], "http://127.0.0.1:45678")
-        self.assertEqual(outputs["dockerSchemaRegistryUrl"], "http://schema-registry:8081")
-        self.assertEqual(outputs["kafkaImage"], "confluentinc/cp-kafka:7.9.0")
-        self.assertEqual(outputs["schemaRegistryImage"], "confluentinc/cp-schema-registry:7.9.0")
-        resource_id = self.env_values()["HM_CONFLUENT_RESOURCE_ID"]
-        self.assertRegex(resource_id, r"^[a-f0-9]{32}$")
-        self.assertEqual(outputs["networkName"], "hm-confluent-" + resource_id)
-        calls = self.state()["calls"]
-        kafka_run = next(c for c in calls if c[0] == "run" and "cp-kafka:" in c[-1])
-        self.assertIn("KAFKA_ADVERTISED_LISTENERS=INTERNAL://kafka:29092,EXTERNAL://" +
-                      outputs["bootstrapServers"], kafka_run)
-        registry_run = next(c for c in calls if c[0] == "run" and "cp-schema-registry:" in c[-1])
-        self.assertIn("SCHEMA_REGISTRY_KAFKASTORE_BOOTSTRAP_SERVERS=PLAINTEXT://kafka:29092",
-                      registry_run)
-        self.assertTrue(any(c[0] == "exec" and "kafka-topics" in c for c in calls))
-        self.assertEqual(len(self.state()["containers"]), 3)
-        p = self.run_script("cleanup.sh", HM_CONFLUENT_RESOURCE_ID=resource_id)
-        self.assertEqual(p.returncode, 0, p.stdout + p.stderr)
-        self.assert_no_owned_resources()
-        # A second cleanup using the old ownership id must be harmless.
-        self.assertEqual(self.run_script("cleanup.sh", HM_CONFLUENT_RESOURCE_ID=resource_id).returncode, 0)
-        self.assert_no_owned_resources()
-
-    def test_reject_floating_and_injection_like_versions(self):
-        for version in ["latest", "7.9", "confluentinc/cp-kafka:7.9.0", "7.9.0\ninvalid"]:
-            with self.subTest(version=version):
-                self.assertNotEqual(self.run_script("start.sh", HM_CONFLUENT_VERSION=version).returncode, 0)
-        self.assertEqual(self.state()["calls"], [])
-        self.assert_no_owned_resources()
-
-    def test_pull_failure_creates_nothing(self):
-        self.assertNotEqual(self.run_script("start.sh", MOCK_FAULT="pull").returncode, 0)
-        self.assertEqual(self.outputs(), {})
-        self.assertEqual(self.env_values(), {})
-        self.assert_no_owned_resources()
-
-    def test_wrong_binding_rolls_back(self):
-        p = self.run_script("start.sh", MOCK_FAULT="binding")
-        self.assertNotEqual(p.returncode, 0)
-        self.assertIn("unexpected host port binding", p.stdout)
-        self.assert_no_owned_resources()
-        self.assertEqual(self.outputs(), {})
-
-    def test_registry_failure_rolls_back(self):
-        p = self.run_script("start.sh", MOCK_FAULT="registry")
-        self.assertNotEqual(p.returncode, 0)
-        self.assertIn("Registry failed", p.stderr)
-        self.assert_no_owned_resources()
-        self.assertEqual(self.outputs(), {})
-
-    def test_cleanup_failure_is_reported_and_retriable(self):
-        self.assertEqual(self.run_script("start.sh").returncode, 0)
-        resource_id = self.env_values()["HM_CONFLUENT_RESOURCE_ID"]
-        p = self.run_script("cleanup.sh", HM_CONFLUENT_RESOURCE_ID=resource_id, MOCK_FAULT="cleanup")
-        self.assertNotEqual(p.returncode, 0)
-        self.assertIn("Confluent cleanup failed", p.stdout)
-        self.assertEqual(self.env_values()["HM_CONFLUENT_RESOURCE_ID"], resource_id)
-        self.assertEqual(self.run_script("cleanup.sh", HM_CONFLUENT_RESOURCE_ID=resource_id).returncode, 0)
-        self.assert_no_owned_resources()
-
-    def test_cleanup_without_id_is_noop_but_invalid_id_fails(self):
-        self.assertEqual(self.run_script("cleanup.sh").returncode, 0)
-        self.assertNotEqual(self.run_script("cleanup.sh", HM_CONFLUENT_RESOURCE_ID="unrelated").returncode, 0)
-        self.assertEqual(self.state()["calls"], [])
-        self.assert_no_owned_resources()
-
-    def test_existing_id_prevents_overlapping_stack(self):
-        p = self.run_script("start.sh", HM_CONFLUENT_RESOURCE_ID="a"*32)
-        self.assertNotEqual(p.returncode, 0)
-        self.assertEqual(self.state()["calls"], [])
-
-if __name__ == "__main__":
+if __name__=="__main__":
     unittest.main(verbosity=2)

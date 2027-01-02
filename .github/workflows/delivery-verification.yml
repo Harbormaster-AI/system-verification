@@ -89,7 +89,7 @@ on:
 
       # Empty retains the existing MySQL behavior.
       databaseType:
-        description: Persistence technology selected for verification (mongodb, neo4j, none; otherwise legacy MySQL)
+        description: Persistence technology selected for verification (mongodb, neo4j, redis, none; otherwise legacy MySQL)
         required: false
         default: ""
         type: string
@@ -154,6 +154,9 @@ jobs:
       HM_MONGODB_CONTAINER_ID: ""
       HM_NEO4J_CONTAINER_ID: ""
       HM_NEO4J_NETWORK_ID: ""
+      HM_REDIS_RESOURCE_ID: ""
+      HM_REDIS_PASSWORD: ""
+      HM_REDIS_NETWORK_NAME: ""
       HM_CONFLUENT_RESOURCE_ID: ""
       HM_CONFLUENT_NETWORK_NAME: ""
       HM_CONFLUENT_KAFKA_ENDPOINT: ""
@@ -167,7 +170,7 @@ jobs:
       mysql:
 
         # Preserve existing MySQL service except for MongoDB, Neo4j and database-free targets.
-        image: ${{ inputs.databaseType != 'mongodb' && inputs.databaseType != 'neo4j' && inputs.databaseType != 'none' && 'mysql:8.4' || '' }}
+        image: ${{ inputs.databaseType != 'mongodb' && inputs.databaseType != 'neo4j' && inputs.databaseType != 'redis' && inputs.databaseType != 'none' && 'mysql:8.4' || '' }}
 
         env:
 
@@ -209,6 +212,7 @@ jobs:
           sparse-checkout: |
             .github/actions/common
             .github/actions/infrastructure/confluent
+            .github/actions/infrastructure/redis
           sparse-checkout-cone-mode: false
 
       - name: Install verification report.sh
@@ -497,7 +501,7 @@ jobs:
       ###############################################################################
 
       - name: Wait For MySQL
-        if: inputs.databaseType != 'mongodb' && inputs.databaseType != 'neo4j' && inputs.databaseType != 'none'
+        if: inputs.databaseType != 'mongodb' && inputs.databaseType != 'neo4j' && inputs.databaseType != 'redis' && inputs.databaseType != 'none'
 
         shell: bash
 
@@ -714,6 +718,67 @@ jobs:
               "Authenticated Cypher RETURN 1 query passed; Neo4j image: $NEO4J_IMAGE."
 
       ###############################################################################
+      # Redis provisioning - prerequisite, 0 points
+      # Redis is the service; Redis OM Spring is an application dependency.
+      ###############################################################################
+
+      - name: Provision Redis
+        id: redis
+        if: inputs.databaseType == 'redis'
+        uses: ./.hm-verification-overlay/.github/actions/infrastructure/redis
+        with:
+          version: ${{ inputs.databaseVersion }}
+
+      - name: Report Redis Provisioning Failure
+        if: ${{ failure() && steps.redis.outcome == 'failure' }}
+        shell: bash
+        run: |
+          source .github/actions/common/report.sh
+          post_fail "DELIVERY" "REDIS_PROVISIONING" 0 \
+              "Redis provisioning failed." "See the shared infrastructure action logs."
+          post_terminate_delivery
+          exit 1
+
+      - name: Configure Redis for Docker
+        if: inputs.databaseType == 'redis'
+        shell: bash
+        env:
+          REDIS_HOST: ${{ steps.redis.outputs.dockerHost }}
+          REDIS_PORT: ${{ steps.redis.outputs.dockerPort }}
+          REDIS_NETWORK: ${{ steps.redis.outputs.networkName }}
+          REDIS_IMAGE: ${{ steps.redis.outputs.redisImage }}
+        run: |
+          source .github/actions/common/report.sh
+
+          fail_redis_configuration() {
+              post_fail "DELIVERY" "REDIS_PROVISIONING" 0 \
+                  "Redis verification configuration failed." "$1"
+              post_terminate_delivery
+              exit 1
+          }
+
+          if [[ "$REDIS_HOST" != "redis" || "$REDIS_PORT" != "6379" ||
+                ! "$HM_REDIS_RESOURCE_ID" =~ ^[a-f0-9]{32}$ ||
+                "$REDIS_NETWORK" != "hm-redis-$HM_REDIS_RESOURCE_ID" ||
+                ! "$HM_REDIS_PASSWORD" =~ ^[a-f0-9]{64}$ || -z "$REDIS_IMAGE" ]]; then
+              fail_redis_configuration "Invalid Redis Docker network or connection settings."
+          fi
+
+          if ! {
+              printf 'HM_REDIS_NETWORK_NAME=%s\n' "$REDIS_NETWORK"
+              printf 'SPRING_DATA_REDIS_HOST=%s\n' "$REDIS_HOST"
+              printf 'SPRING_DATA_REDIS_PORT=%s\n' "$REDIS_PORT"
+              printf 'SPRING_DATA_REDIS_USERNAME=default\n'
+              printf 'SPRING_DATA_REDIS_PASSWORD=%s\n' "$HM_REDIS_PASSWORD"
+          } >> "$GITHUB_ENV"; then
+              fail_redis_configuration "Unable to configure the Redis Docker connection."
+          fi
+
+          post_pass "DELIVERY" "REDIS_PROVISIONING" 0 \
+              "Redis verification database is ready." \
+              "Authenticated PING, JSON document storage/retrieval and indexed search passed; image: $REDIS_IMAGE."
+
+      ###############################################################################
       # Confluent provisioning - prerequisite, 0 points
       # A fresh job-local Kafka broker and Schema Registry are provisioned by the
       # trusted shared action. Database and messaging selections are independent.
@@ -842,6 +907,21 @@ jobs:
                   -e DB_NAME=neo4j
               )
 
+          elif [ "${HM_DATABASE_TYPE,,}" = "redis" ]; then
+              if [[ ! "$HM_REDIS_RESOURCE_ID" =~ ^[a-f0-9]{32}$ ||
+                    "$HM_REDIS_NETWORK_NAME" != "hm-redis-$HM_REDIS_RESOURCE_ID" ||
+                    "${SPRING_DATA_REDIS_HOST:-}" != "redis" ||
+                    "${SPRING_DATA_REDIS_PORT:-}" != "6379" ||
+                    ! "${SPRING_DATA_REDIS_PASSWORD:-}" =~ ^[a-f0-9]{64}$ ]]; then
+                  fail_container "Redis verification network or settings are missing."
+              fi
+              NETWORK_ARGS=(--network "$HM_REDIS_NETWORK_NAME")
+              DATABASE_ARGS=(
+                  -e SPRING_DATA_REDIS_HOST
+                  -e SPRING_DATA_REDIS_PORT
+                  -e SPRING_DATA_REDIS_USERNAME
+                  -e SPRING_DATA_REDIS_PASSWORD
+              )
           elif [ "${HM_DATABASE_TYPE,,}" = "none" ]; then
               # Explicit database-free targets receive no database configuration.
               NETWORK_ARGS=()
@@ -875,10 +955,10 @@ jobs:
               fi
 
               # Docker Engine 25 / API 1.44 introduced creating a container
-              # with multiple --network flags. For MongoDB or Neo4j plus
+              # with multiple --network flags. For MongoDB, Neo4j or Redis plus
               # Confluent, fail closed on older clients/daemons rather than
               # silently connecting to only one dependency network.
-              if [ "${HM_DATABASE_TYPE,,}" = "mongodb" ] || [ "${HM_DATABASE_TYPE,,}" = "neo4j" ]; then
+              if [ "${HM_DATABASE_TYPE,,}" = "mongodb" ] || [ "${HM_DATABASE_TYPE,,}" = "neo4j" ] || [ "${HM_DATABASE_TYPE,,}" = "redis" ]; then
                   if ! DOCKER_APIS=$(docker version --format '{{.Client.APIVersion}} {{.Server.APIVersion}}'); then
                       fail_container "Unable to determine Docker API versions for multi-network verification."
                   fi
@@ -889,7 +969,7 @@ jobs:
                       fi
                       if (( 10#${BASH_REMATCH[1]} < 1 ||
                             (10#${BASH_REMATCH[1]} == 1 && 10#${BASH_REMATCH[2]} < 44) )); then
-                          fail_container "Combined Confluent and MongoDB/Neo4j delivery requires Docker Engine and CLI 25 or later (API 1.44+)."
+                          fail_container "Combined Confluent and MongoDB/Neo4j/Redis delivery requires Docker Engine and CLI 25 or later (API 1.44+)."
                       fi
                   done
               fi
@@ -1164,9 +1244,28 @@ jobs:
                   "DELIVERY" \
                   "CLEANUP" \
                   0 \
-                  "Application and database resources cleaned up." \
-                  "CLEANUP: Application/database Docker resources and registry session cleaned up."
+                  "Application and inline database resources cleaned up." \
+                  "CLEANUP: Application and inline database Docker resources and registry session cleaned up."
           fi
+
+      ###############################################################################
+      # Redis cleanup - 0 points
+      ###############################################################################
+
+      - name: Stop Redis
+        id: redis_cleanup
+        if: ${{ always() && inputs.databaseType == 'redis' && env.HM_REDIS_RESOURCE_ID != '' }}
+        uses: ./.hm-verification-overlay/.github/actions/infrastructure/redis/cleanup
+
+      - name: Report Redis Cleanup Failure
+        if: ${{ always() && steps.redis_cleanup.outcome == 'failure' }}
+        shell: bash
+        run: |
+          source .github/actions/common/report.sh
+          post_fail "DELIVERY" "REDIS_CLEANUP" 0 \
+              "Redis cleanup failed." "See the shared infrastructure cleanup logs."
+          post_terminate_delivery
+          exit 1
 
       ###############################################################################
       # Confluent cleanup - 0 points
