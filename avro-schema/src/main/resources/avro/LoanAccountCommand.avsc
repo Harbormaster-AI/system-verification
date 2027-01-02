@@ -1,0 +1,17 @@
+{"type":"record","namespace":"com.globalbank.events","name":"LoanAccountCommand","fields":[
+{"name":"loanNumber","type":["null","string"
+],"default":null},{"name":"loanType","type":["null","string"
+],"default":null},{"name":"principalAmount","type":["null",{"type":"record","name":"LoanAccountCommandPrincipalAmount","fields":[
+{"name":"amount","type":"string"},{"name":"currency","type":"string"}]}
+],"default":null},{"name":"outstandingPrincipal","type":["null",{"type":"record","name":"LoanAccountCommandOutstandingPrincipal","fields":[
+{"name":"amount","type":"string"},{"name":"currency","type":"string"}]}
+],"default":null},{"name":"interestRate","type":["null",{"type":"record","name":"LoanAccountCommandInterestRate","fields":[
+{"name":"value","type":"string"}]}
+],"default":null},{"name":"rateType","type":["null","string"
+],"default":null},{"name":"compounding","type":["null","string"
+],"default":null},{"name":"status","type":["null","string"
+],"default":null},{"name":"originationDate","type":["null","string"
+],"default":null},{"name":"maturityDate","type":["null","string"
+],"default":null},{"name":"paymentDayOfMonth","type":["null","int"
+],"default":null},{"name":"currency","type":["null","string"
+],"default":null}]}

@@ -1,0 +1,5 @@
+{"type":"record","namespace":"com.globalbank.events","name":"ThirdPartyProviderEvent","fields":[
+{"name":"name","type":["null","string"
+],"default":null},{"name":"registrationId","type":["null","string"
+],"default":null},{"name":"website","type":["null","string"
+],"default":null}]}

@@ -1,0 +1,6 @@
+{"type":"record","namespace":"com.globalbank.events","name":"IdentityDocumentEvent","fields":[
+{"name":"documentType","type":["null","string"
+],"default":null},{"name":"documentNumber","type":["null","string"
+],"default":null},{"name":"issuingCountry","type":["null","string"
+],"default":null},{"name":"expirationDate","type":["null","string"
+],"default":null}]}

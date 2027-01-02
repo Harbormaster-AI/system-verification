@@ -1,0 +1,6 @@
+{"type":"record","namespace":"com.globalbank.events","name":"DisputeEvent","fields":[
+{"name":"disputeReference","type":["null","string"
+],"default":null},{"name":"raisedOn","type":["null","string"
+],"default":null},{"name":"reason","type":["null","string"
+],"default":null},{"name":"status","type":["null","string"
+],"default":null}]}
